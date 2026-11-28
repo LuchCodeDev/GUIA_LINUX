@@ -1,0 +1,24 @@
+/* ==========================================================================
+   utilities.css — ayudantes de una sola responsabilidad.
+   t-*  → tono de color semántico     u-*  → tipografía/aspecto puntual
+   ========================================================================== */
+.t-green  { --tone: var(--tone-green);  color: var(--tone-green); }
+.t-blue   { --tone: var(--tone-blue);   color: var(--tone-blue); }
+.t-cyan   { --tone: var(--tone-cyan);   color: var(--tone-cyan); }
+.t-amber  { --tone: var(--tone-amber);  color: var(--tone-amber); }
+.t-orange { --tone: var(--tone-orange); color: var(--tone-orange); }
+.t-violet { --tone: var(--tone-violet); color: var(--tone-violet); }
+.t-red    { --tone: var(--tone-red);    color: var(--tone-red); }
+.t-muted  { color: var(--c-muted); }
+
+.u-bold     { font-weight: 700; }
+.u-semibold { font-weight: 600; }
+.u-mono     { font-family: var(--font-mono); }
+.u-upper    { text-transform: uppercase; letter-spacing: 0.06em; }
+.u-italic   { font-style: italic; }
+.u-underline { text-decoration: underline; text-underline-offset: 3px; }
+.u-block    { display: block; }
+.u-center   { text-align: center; }
+.u-right    { text-align: right; }
+.u-xs       { font-size: var(--fs-xs); }
+.u-sm       { font-size: var(--fs-sm); }

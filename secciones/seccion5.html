@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sección 5 · Sistema de Ficheros — Linux Core Engine</title>
+    <meta name="description" content="Navegación, ficheros, editores, visualización, manipulación y búsqueda en Linux.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion5" data-root="../">
+
+    <main id="content" class="content">
+        <section id="navegacion" class="card" data-toc>
+            <h2 class="card__title">1. Navegación: Rutas Absolutas y Relativas</h2>
+            <p>En Linux todo el sistema de ficheros parte de un único directorio raíz llamado <code class="t-green u-mono">/</code> (slash). Para moverte entre directorios debes entender la diferencia entre rutas absolutas y relativas.</p>
+            <div class="auto-grid">
+                <div class="stack">
+                    <h4 class="eyebrow">// Ruta ABSOLUTA</h4>
+                    <p>Siempre empieza desde la raíz <code class="t-green">/</code>.</p>
+                    <p class="t-muted u-mono">Funciona sin importar donde estés actualmente.</p>
+                    <div class="u-mono">$ cd /home/ruben/Escritorio/</div>
+                </div>
+                <div class="stack">
+                    <h4 class="eyebrow">// Ruta RELATIVA</h4>
+                    <p>Parte desde donde estás ahora mismo.</p>
+                    <p class="t-muted u-mono">Depende del directorio actual de trabajo.</p>
+                    <div class="u-mono">$ cd Escritorio/</div>
+                </div>
+            </div>
+            <h4 class="eyebrow">Símbolos especiales de navegación</h4>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper">
+                        <tr>
+                            <th>Opción</th>
+                            <th>Descripción</th>
+                        </tr>
+                    </thead>
+                    <tbody class="t-muted">
+                        <tr>
+                            <td class="u-bold t-green">/</td>
+                            <td>Directorio raíz del sistema. Punto de partida de todas las rutas absolutas.</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">~</td>
+                            <td>Directorio home del usuario actual. Equivalente a /home/usuario.</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">.</td>
+                            <td>El directorio actual en el que te encuentras.</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">..</td>
+                            <td>El directorio padre (un nivel arriba) del directorio actual.</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">-</td>
+                            <td>El directorio anterior (vuelve al último directorio visitado).</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="stack divided">
+                <article class="cmd">
+                    <header class="cmd__head">
+                        <span class="badge badge--blue">COMANDO</span>
+                        <h3 class="cmd__name">pwd — Print Working Directory</h3>
+                    </header>
+                    <p class="meta"><strong class="meta__label">Descripción:</strong>Muestra la ruta absoluta de la ubicación de trabajo actual.</p>
+                    <div class="term" data-sim="pwd-check" data-title="tty // pwd-check" data-cwd="~"></div>
+                </article>
+                <article class="cmd">
+                    <header class="cmd__head">
+                        <span class="badge badge--blue">COMANDO</span>
+                        <h3 class="cmd__name">cd / — Ir a la Raíz</h3>
+                    </header>
+                    <div class="term" data-sim="cd-root" data-title="tty // cd-root" data-cwd="~"></div>
+                </article>
+                <article class="cmd">
+                    <header class="cmd__head">
+                        <span class="badge badge--blue">COMANDO</span>
+                        <h3 class="cmd__name">cd Escritorio/ — Navegación Relativa</h3>
+                    </header>
+                    <div class="term" data-sim="cd-relative" data-title="tty // cd-relative" data-cwd="~"></div>
+                </article>
+                <article class="cmd">
+                    <header class="cmd__head">
+                        <span class="badge badge--blue">COMANDO</span>
+                        <h3 class="cmd__name">cd .. — Directorio Padre</h3>
+                    </header>
+                    <div class="term" data-sim="cd-father" data-title="tty // cd-father" data-cwd="~"></div>
+                </article>
+                <article class="cmd">
+                    <header class="cmd__head">
+                        <span class="badge badge--blue">COMANDO</span>
+                        <h3 class="cmd__name">cd ~ — Regresar al Home</h3>
+                    </header>
+                    <div class="term" data-sim="cd-home" data-title="tty // cd-home" data-cwd="~"></div>
+                </article>
+                <article class="cmd">
+                    <header class="cmd__head">
+                        <span class="badge badge--blue">COMANDO</span>
+                        <h3 class="cmd__name">cd - — Directorio Anterior</h3>
+                    </header>
+                    <div class="term" data-sim="cd-previous" data-title="tty // cd-previous" data-cwd="~"></div>
+                </article>
+            </div>
+            <div class="stack u-mono">
+                <h5 class="eyebrow">Diferencia entre cd . y cd ..</h5>
+                <ul class="stack">
+                    <li><code class="t-green u-bold">cd .</code> → Se mantiene en la misma posición (no genera cambios prácticos).</li>
+                    <li><code class="t-green u-bold">cd ..</code> → Retorna un nivel hacia la estructura contenedora padre.</li>
+                </ul>
+            </div>
+        </section>
+        <section id="ficheros-tipo" class="card" data-toc>
+            <div class="stack">
+                <h2 class="card__title">2. Ficheros en Linux</h2>
+                <p>En Linux <span class="t-green u-semibold">"todo es un fichero"</span>: los directorios, dispositivos, procesos, conexiones de red... todo se representa y gestiona de manera unificada bajo la misma abstracción dentro del sistema.</p>
+            </div>
+            <div class="stack">
+                <h4 class="eyebrow">Tipos de Ficheros en el Sistema</h4>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr class="t-muted">
+                                <th>Tipo / Opción</th>
+                                <th>Descripción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="u-bold">Fichero regular</td>
+                                <td class="t-muted">El tipo más común: texto, binarios, scripts, imágenes, etc.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold">Directorio</td>
+                                <td class="t-muted">Un fichero especial que contiene referencias a otros ficheros.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold">Enlace simbólico</td>
+                                <td class="t-muted">Un puntero (acceso directo) que apunta a otro fichero o directorio.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold">Fichero de bloque</td>
+                                <td class="t-muted">Representa dispositivos de almacenamiento físico como discos duros (<code class="t-blue">/dev/sda</code>).</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold">Fichero de carácter</td>
+                                <td class="t-muted">Representa dispositivos de flujo secuencial como terminales o puertos serie.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold">Socket</td>
+                                <td class="t-muted">Canal de red o socket local usado para comunicación interna entre procesos.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold">Named pipe (FIFO)</td>
+                                <td class="t-muted">Canal de comunicación unidireccional entre procesos en estricto orden FIFO.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="stack divided">
+                <div class="stack">
+                    <h3 class="subhead">ls — Listar Contenido Básico</h3>
+                    <p class="t-muted"><span class="u-semibold">Descripción:</span> Permite visualizar los archivos presentes en el directorio actual. Dependiendo de la distribución, el nombre de los directorios predeterminados del Home del usuario puede variar.</p>
+                </div>
+                <div class="term" data-sim="ls-check" data-title="tty // ls-check" data-cwd="~"></div>
+                <div class="u-mono auto-grid">
+                    <div>
+                        <span class="t-red u-bold"><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu </span>
+                        <p class="t-muted">El Home mapea carpetas traducidas en español de manera predeterminada como <code>Escritorio/</code>.</p>
+                    </div>
+                    <div>
+                        <span class="t-blue u-bold"><i class="fas fa-laptop-code t-blue"></i> Arch Linux </span>
+                        <p class="t-muted">Por defecto las rutas de entorno e inicialización se configuran estrictamente en inglés como <code>Desktop/</code>.</p>
+                    </div>
+                    <div>
+                        <span class="t-cyan u-bold"><i class="fab fa-fedora t-blue"></i> Fedora </span>
+                        <p class="t-muted">Suele heredar los localismos completos del instalador de sistema, asignando <code>Escritorio/</code>.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="stack divided">
+                <div class="stack">
+                    <h3 class="subhead">ls -la — Listar Todo Detalladamente</h3>
+                    <p class="t-muted"><span class="u-semibold">Descripción:</span> Despliega una vista extendida incluyendo permisos, tamaños legibles y ficheros ocultos (aquellos cuyo nombre arranca por un punto (<code>.</code>)).</p>
+                </div>
+                <div class="term" data-sim="ls-la" data-title="tty // ls-la" data-cwd="~"></div>
+            </div>
+            <div class="stack divided">
+                <div class="stack">
+                    <h3 class="subhead">tree — Árbol de Directorios</h3>
+                    <p class="t-muted"><span class="u-semibold">Descripción:</span> Muestra de forma jerárquica y visual la arquitectura interna de un directorio sin tener que navegar iterativamente con comandos secuenciales. <span class="t-amber u-bold">Nota de Dependencia:</span> No suele venir preinstalado nativamente en los entornos mínimos.</p>
+                </div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr class="t-muted">
+                                <th>Opción</th>
+                                <th>Efecto Operativo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="u-bold">-L [n]</td>
+                                <td>Limita el árbol a n niveles de profundidad de escaneo (Ej: <code>tree -L 2 /</code>).</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold">-d</td>
+                                <td>Omite el listado de archivos individuales; despliega únicamente los directorios.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold">-a</td>
+                                <td>Fuerza la inclusión de ramas que contengan ficheros ocultos dentro de la estructura.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold">-h</td>
+                                <td>Acompaña las etiquetas de tamaño con formato legible para humanos (KB, MB, GB).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="tree-check" data-title="tty // tree-check" data-cwd="~"></div>
+                <div class="u-xs u-mono auto-grid">
+                    <div><span class="u-bold u-block">📦 APT (Debian/Ubuntu)</span> <code class="t-red u-block">$ sudo apt install tree</code></div>
+                    <div><span class="u-bold u-block">📦 PACMAN (Arch Linux)</span> <code class="t-blue u-block">$ sudo pacman -S tree</code></div>
+                    <div><span class="u-bold u-block">📦 DNF (Fedora)</span> <code class="t-cyan u-block">$ sudo dnf install tree</code></div>
+                </div>
+            </div>
+            <div class="stack divided">
+                <div class="stack">
+                    <h3 class="subhead">file — Firma E Identidad de Ficheros</h3>
+                    <p class="t-muted"><span class="u-semibold">Descripción:</span> Determina de forma precisa la naturaleza de un elemento analizando su cabecera y búfer de metadatos internos. <span class="t-green u-semibold">Recuerda:</span> Linux es agnóstico a las extensiones; un archivo <code>.jpeg</code> renombrado a <code>.txt</code> seguirá siendo detectado por su tipo real.</p>
+                </div>
+                <div class="term" data-sim="file-check" data-title="tty // file-check" data-cwd="~"></div>
+                <div class="stack">
+                    <span class="u-bold u-mono t-muted u-block u-upper">Resultados Típicos de Inspección en Logs e Imágenes </span>
+                    <div class="u-mono auto-grid">
+                        <div class="cluster"><span class="t-amber">auth.log </span> <span class="t-muted">→ ASCII text (Texto Plano) </span></div>
+                        <div class="cluster"><span class="t-amber">lastlog </span> <span class="t-muted">→ data (Fichero Binario) </span></div>
+                        <div class="cluster"><span class="t-amber">images.jpeg </span> <span class="t-muted">→ JPEG image data (Imagen Mapeada) </span></div>
+                        <div class="cluster"><span class="t-amber">/bin/bash </span> <span class="t-muted">→ ELF 64-bit executable (Binario Nativo) </span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="creacion-editores" class="card" data-toc>
+            <div class="stack">
+                <h2 class="card__title">3. Creación de Ficheros y Editores de Texto</h2>
+                <p>Asignación de espacio lógico, inicialización de estructuras de directorios y manipulación de buffers de texto plano directamente en el sistema de archivos. Linux ofrece múltiples editores internos con características y curvas de aprendizaje adaptadas a cada necesidad.</p>
+            </div>
+            <div class="u-mono cluster">
+                <i class="fas fa-exclamation-triangle t-amber"></i>
+                <div class="stack">
+                    <span class="t-amber u-bold u-upper u-block">Sensibilidad a Mayúsculas (Case Sensitive)</span>
+                    <p class="t-muted">El sistema de archivos de Linux distingue estrictamente entre mayúsculas y minúsculas. Por ejemplo, las carpetas <code class="u-bold">test</code> y <code class="u-bold">Test</code> son tratadas como directorios totalmente distintos e independientes.</p>
+                </div>
+            </div>
+            <div class="stack divided">
+                <div class="stack">
+                    <h3 class="subhead">mkdir — Make Directory</h3>
+                    <p class="t-muted"><span class="u-semibold">Descripción:</span> Crea uno o varios directorios dentro del árbol jerárquico del sistema.</p>
+                </div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr class="t-muted">
+                                <th>Opción</th>
+                                <th>Efecto Operativo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="u-bold">-p</td>
+                                <td class="t-muted">Crea directorios padres intermedios de forma automática si no existen, evitando errores si la ruta ya está creada.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold">-v</td>
+                                <td class="t-muted">Modo informativo (Verbose): Imprime un mensaje de confirmación por cada directorio creado.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="mkdir-simple" data-title="tty // mkdir-simple" data-cwd="~"></div>
+                <div class="term" data-sim="mkdir-parents" data-title="tty // mkdir-parents" data-cwd="~"></div>
+            </div>
+            <div class="stack divided">
+                <div class="stack">
+                    <h3 class="subhead">Ecosistema de Editores de Texto en Linux</h3>
+                    <p class="t-muted">Diferentes entornos de software disponibles para administrar archivos sin salir de la shell:</p>
+                </div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr class="t-muted">
+                                <th>Editor</th>
+                                <th class="u-center">Dificultad</th>
+                                <th>Descripción y Uso Básico</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="u-bold t-green">nano</td>
+                                <td class="u-center"><span class="t-green u-xs u-bold u-upper">Fácil</span></td>
+                                <td class="t-muted">El más intuitivo para principiantes. Expone su barra de atajos visibles en la parte inferior de la pantalla. Salida rápida con <code>Ctrl+X</code>.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-cyan">pico</td>
+                                <td class="u-center"><span class="t-green u-xs u-bold u-upper">Fácil</span></td>
+                                <td class="t-muted">Antecesor histórico de nano. En entornos actuales suele estar enlazado o redirigido directamente a nano debido a su uso equivalente.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-amber">vi / vim</td>
+                                <td class="u-center"><span class="t-red u-xs u-bold u-upper">Avanzado</span></td>
+                                <td class="t-muted">Herramienta de edición por modos (*Normal, Inserción, Visual*). Requiere pulsar <code>i</code> para insertar datos , <code>:q!</code> para salir sin salvar y <code>:wq</code> para guardar.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-blue">emacs</td>
+                                <td class="u-center"><span class="t-red u-xs u-bold u-upper">Avanzado</span></td>
+                                <td class="t-muted">Extensible y complejo. Se puede invocar en interfaz gráfica o en consola con la bandera <code>-nw</code>. Finaliza ejecución mediante <code>Ctrl+X Ctrl+C</code>.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="stack divided">
+                <div class="stack">
+                    <h3 class="subhead">nano — Editor Recomendado para Principiantes</h3>
+                    <p class="t-muted"><span class="u-semibold">Descripción:</span> Permite inicializar o modificar documentos de texto plano. Si el archivo especificado no existe en la ruta de trabajo, nano lo creará automáticamente al confirmar el guardado de los búfers.</p>
+                </div>
+                <div class="term" data-sim="nano-edit" data-title="tty // nano-edit" data-cwd="~"></div>
+                <div class="stack">
+                    <span class="u-bold u-mono t-muted u-block u-upper">Atajos Operativos Esenciales (Combinaciones Clave)</span>
+                    <div class="u-mono auto-grid">
+                        <div class="u-center"><code class="t-green u-bold u-block">Ctrl + O</code> <span class="t-muted u-xs">Guardar archivo </span></div>
+                        <div class="u-center"><code class="t-red u-bold u-block">Ctrl + X</code> <span class="t-muted u-xs">Salir del editor </span></div>
+                        <div class="u-center"><code class="t-blue u-bold u-block">Ctrl + K</code> <span class="t-muted u-xs">Cortar línea </span></div>
+                        <div class="u-center"><code class="t-amber u-bold u-block">Ctrl + W</code> <span class="t-muted u-xs">Buscar palabra </span></div>
+                    </div>
+                </div>
+                <div class="u-xs u-mono auto-grid">
+                    <div>
+                        <span class="t-red u-bold u-block"><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</span>
+                        <p class="t-muted">Viene incorporado de forma nativa e integrada por defecto en el sistema operativo.</p>
+                    </div>
+                    <div>
+                        <span class="t-blue u-bold u-block"><i class="fas fa-laptop-code t-blue"></i> Arch Linux</span>
+                        <p class="t-muted">Puede no venir preinstalado en despliegues mínimos. Requiere instalación manual:</p>
+                        <code class="t-blue u-block">$ sudo pacman -S nano</code>
+                    </div>
+                    <div>
+                        <span class="t-cyan u-bold u-block"><i class="fab fa-fedora t-blue"></i> Fedora</span>
+                        <p class="t-muted">No se incluye en ciertas imágenes Core. Requiere aprovisionamiento explícito:</p>
+                        <code class="t-cyan u-block">$ sudo dnf install nano</code>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="visualizacion" class="card" data-toc>
+            <div class="stack">
+                <h2 class="card__title">4. Visualización de Contenido</h2>
+                <p>Inspección del contenido interno de los ficheros de datos directamente en la consola sin necesidad de editores de texto. Linux implementa comandos diferenciados según el volumen de datos y la libertad de navegación requerida en el búfer.</p>
+            </div>
+            <div class="stack divided">
+                <span class="u-bold t-muted u-upper u-mono u-block">Matriz Operativa: Diferencias entre cat, more y less</span>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr class="t-muted u-xs">
+                                <th>Comando</th>
+                                <th>Comportamiento Operativo</th>
+                                <th>Caso de Uso Recomendado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="u-bold t-green">cat</td>
+                                <td class="t-muted">Vuelca la totalidad del contenido del archivo en la terminal de una sola vez.</td>
+                                <td class="t-muted">Lectura rápida de ficheros de texto pequeños.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-amber">more</td>
+                                <td class="t-muted">Paginación secuencial básica. Solo permite avanzar hacia adelante.</td>
+                                <td class="t-muted">Alternativa básica integrada para archivos medianos.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-blue">less</td>
+                                <td class="u-semibold">Paginación avanzada con navegación bidireccional libre y búsquedas.</td>
+                                <td class="t-green">Recomendado para ficheros grandes, documentación larga y logs del sistema.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="stack divided">
+                <div class="stack">
+                    <h3 class="subhead">cat — Concatenate</h3>
+                    <p class="t-muted"><span class="u-semibold">Uso:</span> <code>cat [fichero]</code> | Su nombre deriva de "concatenate", debido a su capacidad intrínseca para unificar múltiples flujos de archivos.</p>
+                    <div class="u-xs t-amber u-mono">⚠️ <span class="u-bold">Advertencia de rendimiento:</span> No es idóneo para archivos de gran escala (como logs masivos), ya que arroja todo el flujo sin pausas ni control visual en la pantalla.</div>
+                </div>
+                <div class="term" data-sim="cat-check" data-title="tty // cat-check" data-cwd="~"></div>
+            </div>
+            <div class="stack divided">
+                <div class="stack">
+                    <h3 class="subhead">more — Visualización Paginada Básica</h3>
+                    <p class="t-muted"><span class="u-semibold">Uso:</span> <code>more [fichero]</code> | Segmenta el contenido en bloques según el tamaño vertical de la terminal activa, deteniendo el flujo al final de cada página. Su principal limitación es la imposibilidad de retroceder en el historial de lectura.</p>
+                </div>
+                <div class="u-xs u-mono auto-grid">
+                    <div class="cluster"><span class="t-muted">Siguiente Página:</span> <code class="t-amber u-bold">Espacio</code></div>
+                    <div class="cluster"><span class="t-muted">Siguiente Línea:</span> <code class="t-amber u-bold">Enter</code></div>
+                    <div class="cluster"><span class="t-muted">Terminar/Salir:</span> <code class="t-red u-bold">q</code></div>
+                </div>
+                <div class="term" data-sim="more-check" data-title="tty // more-check" data-cwd="~"></div>
+            </div>
+            <div class="stack divided">
+                <div class="stack">
+                    <h3 class="subhead">less — Visualización Paginada Avanzada</h3>
+                    <p class="t-muted"><span class="u-semibold">Uso:</span> <code>less [fichero]</code> | Constituye un programa binario externo independiente (no builtin) que se erige como la evolución directa y optimizada de <code class="t-muted">more</code>. Garantiza navegación libre interactiva en todas las direcciones dentro del búfer de datos.</p>
+                </div>
+                <div class="stack">
+                    <span class="u-xs u-bold u-mono t-muted u-block u-upper">Atajos Operativos de Interfaz (Navegación Interactiva)</span>
+                    <div class="u-mono auto-grid">
+                        <div class="u-center"><code class="t-blue u-bold u-block">Flechas / j / k</code> <span class="t-muted u-xs">Desplazar línea a línea</span></div>
+                        <div class="u-center"><code class="t-blue u-bold u-block">Espacio / b</code> <span class="t-muted u-xs">Avanzar / Retroceder Página</span></div>
+                        <div class="u-center"><code class="t-green u-bold u-block">/palabra</code> <span class="t-muted u-xs">Buscar cadena en el texto</span></div>
+                        <div class="u-center"><code class="t-amber u-bold u-block">n / N</code> <span class="t-muted u-xs">Resultado sig / ant</span></div>
+                    </div>
+                </div>
+                <div class="u-xs u-mono cluster">
+                    <div class="stack">
+                        <span class="t-blue u-bold u-block">Disponibilidad en Distribuciones</span>
+                        <p class="t-muted">Si bien se incluye de forma estándar, en despliegues mínimos de Arch Linux se instala manualmente mediante administradores de paquetes:</p>
+                    </div>
+                    <code class="t-blue">$ sudo pacman -S less</code>
+                </div>
+                <div class="term" data-sim="less-check" data-title="tty // less-check" data-cwd="~"></div>
+            </div>
+        </section>
+        <section id="manipulacion-busqueda" class="card" data-toc>
+            <div class="stack">
+                <h2 class="card__title">5. Manipulación, Borrado y Búsqueda</h2>
+                <p>Operaciones transaccionales básicas sobre la estructura de inodos para mover, duplicar, purgar o localizar ficheros de datos dentro del árbol jerárquico del sistema.</p>
+            </div>
+            <div class="stack divided">
+                <span class="u-bold t-muted u-upper u-mono u-block">Matriz de Comportamiento: cp vs mv</span>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr class="t-muted u-xs">
+                                <th>Comando</th>
+                                <th>Efecto en el Fichero Original</th>
+                                <th>Acción en Destino</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="u-bold t-green">cp</td>
+                                <td class="t-muted">Lo deja completamente intacto en su ruta raíz.</td>
+                                <td class="t-muted">Duplica y genera un nuevo registro binario independiente.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-blue">mv</td>
+                                <td class="t-red">Lo elimina de la ubicación de origen de forma inmediata.</td>
+                                <td>Lo coloca en la nueva ruta o cambia su nombre (renombrado).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="stack divided">
+                <div class="stack">
+                    <h3 class="subhead">cp — Copiar Fichero (Copy)</h3>
+                    <p class="t-muted"><span class="u-semibold">Uso:</span> <code>cp [opciones] origen destino</code> | Duplica un archivo regular en otra ubicación. Por defecto, si el destino ya existe, lo sobrescribe sin emitir advertencias previas.</p>
+                    <div class="u-xs u-mono auto-grid">
+                        <div class="t-amber">⚠️ <span class="u-bold">Modo Seguro (-i):</span> Añade confirmación interactiva antes de sobrescribir.</div>
+                        <div class="t-muted">📋 <span class="u-bold">Atributos (-p):</span> Conserva permisos estructurales, propietarios y marcas de tiempo originales.</div>
+                    </div>
+                </div>
+                <div class="term" data-sim="cp-file" data-title="tty // cp-file" data-cwd="~"></div>
+            </div>
+            <div class="stack divided">
+                <div class="stack">
+                    <h3 class="subhead">cp -r — Copia Recursiva de Carpetas</h3>
+                    <p class="t-muted">El comando base <code>cp</code> no es capaz de procesar directorios de forma nativa e interrumpe el flujo emitiendo un error. Es imperativo inyectar el flag <code class="t-green u-bold">-r</code> o <code class="t-green u-bold">--recursive</code> para replicar jerárquicamente carpetas enteras y todo su contenido interno.</p>
+                </div>
+                <div class="term" data-sim="cp-dir" data-title="tty // cp-dir" data-cwd="~"></div>
+            </div>
+            <div class="stack divided">
+                <div class="stack">
+                    <h3 class="subhead">mv — Mover o Renombrar (Move / Rename)</h3>
+                    <p class="t-muted"><span class="u-semibold">Uso:</span> <code>mv [opciones] origen destino</code> | Reubica archivos o directorios dentro del árbol de almacenamiento. Si la operación se ejecuta dentro de la misma ruta de trabajo pero asignando un nombre diferente, actúa de forma nativa como una rutina de <strong>renombrado</strong>.</p>
+                    <div class="u-xs t-muted u-mono">⚙️ <span class="u-semibold">Flag estratégico (-u / Update):</span> Mueve de manera selectiva únicamente si el archivo origen cuenta con una fecha de modificación más reciente que el fichero homónimo en el destino.</div>
+                </div>
+                <div class="term" data-sim="mv-file" data-title="tty // mv-file" data-cwd="~"></div>
+            </div>
+            <div class="stack divided">
+                <div class="stack">
+                    <h3 class="subhead">rm — Eliminar Archivo (Remove)</h3>
+                    <p class="t-muted"><span class="u-semibold">Uso:</span> <code>rm [opciones] fichero</code> | Elimina registros de datos de forma directa y permanente.</p>
+                    <div class="u-xs t-red u-mono">🛑 <span class="u-bold">Principio Crítico de la Consola:</span> En la terminal de Linux <span class="u-underline">no existe papelera de reciclaje</span>. Cualquier borrado es irreversible y purga las referencias de almacenamiento del sistema para siempre. Para directorios completos, arrojará un error a menos que se use el flag de recursividad <code>-r</code>.</div>
+                </div>
+                <div class="term" data-sim="rm-file" data-title="tty // rm-file" data-cwd="~"></div>
+            </div>
+            <div class="stack divided">
+                <div class="stack">
+                    <h3 class="subhead t-red">rm -rf — Eliminación Forzada (Crítico)</h3>
+                    <p class="t-muted">Fusión destructiva de los modificadores <code class="u-bold">-r</code> (recursivo) y <code class="u-bold">-f</code> (fuerza). Ordena al sistema la purga total de estructuras de directorios completas, anulando de forma absoluta cualquier confirmación interactiva o alerta por archivos inexistentes.</p>
+                    <div class="u-xs t-amber u-mono">🚨 <span class="u-bold u-upper">Restricción Absoluta:</span> Jamás ejecute un comando estructurado como <code class="t-red u-bold">rm -rf /</code>, ya que iniciará la destrucción en cadena de la totalidad del sistema de ficheros desde el directorio raíz.</div>
+                </div>
+                <div class="term" data-sim="rm-rf" data-title="tty // rm-rf" data-cwd="~"></div>
+            </div>
+            <div class="stack divided">
+                <div class="stack">
+                    <h3 class="subhead">find — Búsqueda Avanzada Multi-Criterio</h3>
+                    <p class="t-muted"><span class="u-semibold">Uso:</span> <code>find [directorio_inicio] [criterios]</code> | Rastrea de forma exhaustiva el almacenamiento aplicando filtros dinámicos como patrones de nombres, tipo de objeto, propietarios o tamaños.</p>
+                </div>
+                <div class="stack u-mono">
+                    <span class="u-xs u-bold t-muted u-block u-upper">Modificadores Avanzados de Rastreo</span>
+                    <div class="auto-grid">
+                        <div class="stack"><code class="t-green u-bold u-block">-name / -iname</code> <span class="t-muted u-xs">Filtra por nombre completo o patrón con comodines (*). <code class="t-muted u-xs">-iname</code> ignora mayúsculas.</span></div>
+                        <div class="stack"><code class="t-blue u-bold u-block">-type f / -type d</code> <span class="t-muted u-xs">Segmenta la salida discriminando por tipo de inodo: <code class="t-muted">f</code> para ficheros regulares o <code class="t-muted">d</code> para directorios.</span></div>
+                        <div class="stack"><code class="t-amber u-bold u-block">2&gt; /dev/null</code> <span class="t-muted u-xs">Redirige los flujos de error (ej: 'Permission denied') hacia el dispositivo virtual nulo, limpiando el output.</span></div>
+                    </div>
+                </div>
+                <div class="term" data-sim="find-name" data-title="tty // find-name" data-cwd="~"></div>
+            </div>
+        </section>
+        <section id="busqueda" class="card" data-toc>
+            <div class="stack">
+                <h2 class="card__title">6. Métodos de Búsqueda Exhaustiva</h2>
+                <p>Localización avanzada e indexación en tiempo real de recursos del sistema. Linux provee herramientas para auditar inodos basándose tanto en metadatos del archivo como en expresiones regulares aplicadas a su contenido interno.</p>
+            </div>
+            <div class="stack divided">
+                <span class="u-bold t-muted u-upper u-mono u-block">Estrategias de Rastreo: Infraestructura vs Contenido</span>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr class="t-muted u-xs">
+                                <th>Herramienta</th>
+                                <th>Mecánica de Rastreo</th>
+                                <th>Criterios Clave de Filtrado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="u-bold t-blue">find</td>
+                                <td class="t-muted">Inspecciona el sistema de archivos buscando objetos que coincidan con metadatos específicos.</td>
+                                <td class="t-muted">Nombre, extensión, permisos, tamaño, inodos, fechas de modificación.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-green">grep</td>
+                                <td class="t-muted">Escanea líneas de texto plano dentro de ficheros buscando patrones o expresiones regulares.</td>
+                                <td class="t-muted">Cadenas de caracteres, palabras exactas, exclusión de líneas, patrones Regex.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="stack divided">
+                <article class="cmd">
+                    <header class="cmd__head">
+                        <span class="badge badge--blue">COMANDO</span>
+                        <h3 class="cmd__name">find — Auditoría de Metadatos</h3>
+                    </header>
+                    <p class="meta">
+                        <strong class="meta__label">Descripción:</strong> <span class="u-semibold">Sintaxis:</span> <code>find [ruta_búsqueda] [criterios]</code><br>
+                        Escanea de manera recursiva e interactiva el árbol de directorios cruzando restricciones lógicas complejas en tiempo real.
+                    </p>
+                </article>
+                <div class="u-mono u-xs auto-grid">
+                    <div class="stack">
+                        <span class="u-bold u-block">Filtros por Atributo Físico</span>
+                        <ul class="t-muted stack">
+                            <li><code class="t-blue u-bold">-size +50M</code>: Archivos de tamaño mayor a 50 Megabytes.</li>
+                            <li><code class="t-blue u-bold">-mtime -7</code>: Modificados en los últimos 7 días.</li>
+                            <li><code class="t-blue u-bold">-user root</code>: Recursos que pertenezcan al usuario root.</li>
+                        </ul>
+                    </div>
+                    <div class="stack">
+                        <span class="u-bold u-block">Filtrado Seguro de Mensajes</span>
+                        <p class="t-muted">Al buscar desde la raíz (<code>/</code>), agregar <code class="t-green">2&gt; /dev/null</code> al final canaliza los errores de permisos denegados al dispositivo nulo del kernel, limpiando el output.</p>
+                    </div>
+                </div>
+                <div class="term" data-sim="find-engine" data-title="tty // find-engine" data-cwd="~"></div>
+            </div>
+            <div class="stack divided">
+                <article class="cmd">
+                    <header class="cmd__head">
+                        <span class="badge badge--green">COMANDO</span>
+                        <h3 class="cmd__name">grep — Global Regular Expression Print</h3>
+                    </header>
+                    <p class="meta">
+                        <strong class="meta__label">Descripción:</strong> <span class="u-semibold">Sintaxis:</span> <code>grep [opciones] "patrón" [fichero]</code><br>
+                        Procesa ficheros de texto línea por línea en busca de coincidencias con un patrón específico, imprimiendo únicamente los registros válidos.
+                    </p>
+                </article>
+                <div class="stack u-mono">
+                    <span class="u-xs u-bold t-muted u-block u-upper">Modificadores de Filtrado de Cadenas</span>
+                    <div class="auto-grid">
+                        <div class="u-center"><code class="t-green u-bold u-block">-i</code> <span class="t-muted u-xs">Ignora mayúsculas/minúsculas</span></div>
+                        <div class="u-center"><code class="t-blue u-bold u-block">-r</code> <span class="t-muted u-xs">Búsqueda recursiva en directorios</span></div>
+                        <div class="u-center"><code class="t-amber u-bold u-block">-v</code> <span class="t-muted u-xs">Invierte la selección (excluir)</span></div>
+                        <div class="u-center"><code class="t-violet u-bold u-block">-n</code> <span class="t-muted u-xs">Muestra el número de línea exacto</span></div>
+                    </div>
+                </div>
+                <div class="term" data-sim="grep-engine" data-title="tty // grep-engine" data-cwd="~"></div>
+            </div>
+        </section>
+        <section id="fhs" class="card" data-toc>
+            <div class="stack">
+                <h2 class="card__title">7. Estándar de Jerarquía del Sistema (FHS)</h2>
+                <p>Las distribuciones corporativas de Linux implementan el estándar <span class="t-blue u-semibold">FHS (Filesystem Hierarchy Standard)</span>. Esta convención rígida organiza el propósito exacto de cada directorio para garantizar la portabilidad, interoperabilidad y predictibilidad de las aplicaciones y subsistemas.</p>
+            </div>
+            <div class="stack u-mono">
+                <div class="t-muted u-bold">// Estructura integral de la raíz (tree -L 1 /)</div>
+                <div class="stack">
+                    / <span class="t-muted">(Raíz absoluta del sistema de ficheros)</span><br>
+                    ├── bin <span class="t-muted">→ Binarios fundamentales de los comandos globales (ls, cp, cat)</span><br>
+                    ├── sbin <span class="t-muted">→ Binarios del sistema para tareas de administración (reboot, fdisk)</span><br>
+                    ├── etc <span class="t-muted">→ Ficheros de configuración estáticos de servicios y del sistema</span><br>
+                    ├── home <span class="t-muted">→ Carpetas personales aisladas para los usuarios estándar</span><br>
+                    ├── root <span class="t-muted">→ Directorio doméstico exclusivo y privado del superusuario root</span><br>
+                    ├── usr <span class="t-muted">→ Jerarquía secundaria de lectura para usuarios (programas, librerías)</span><br>
+                    ├── var <span class="t-muted">→ Datos variables dinámicos (ficheros de log, colas de impresión, bases de datos)</span><br>
+                    ├── dev <span class="t-muted">→ Nodos lógicos de dispositivos físicos e interfaces de hardware</span><br>
+                    ├── proc <span class="t-muted">→ Sistema de archivos virtual basado en memoria que expone el estado del Kernel</span><br>
+                    └── sys <span class="t-muted">→ Subsistema virtual jerárquico para interactuar con los controladores del núcleo</span>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="table">
+                    <slot name="thead"> <thead class="u-upper"> <tr> <th>Directorio</th> <th>Propósito Crítico en Arquitectura</th> </tr> </thead> </slot>
+                    <tbody class="t-muted">
+                        <tr>
+                            <td class="u-bold t-green">/</td>
+                            <td><span class="u-semibold">Raíz absoluta (Root Partition):</span> El punto de partida de todo el sistema jerárquico. Cualquier elemento físico, lógico o montado en red arranca desde este nodo principal.</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">/bin</td>
+                            <td><span class="u-semibold">Binarios Esenciales de Usuario:</span> Ejecutables fundamentales y globales utilizables por cualquier rol o cuenta del sistema (<code class="t-blue">cat</code>, <code class="t-blue">ls</code>, <code class="t-blue">mkdir</code>, <code class="t-blue">cp</code>).</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">/sbin</td>
+                            <td><span class="u-semibold">Binarios del Sistema (System Binaries):</span> Comandos de administración y mantenimiento esenciales reservados para el administrador (<code class="t-blue">reboot</code>, <code class="t-blue">fdisk</code>, <code class="t-blue">ifconfig</code>). Suelen requerir privilegios de superusuario.</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">/etc</td>
+                            <td><span class="u-semibold">Configuración del Sistema (Etcétera):</span> Ficheros de configuración planos y específicos del host para controlar servicios locales y subsistemas esenciales (<code class="t-amber">/etc/hosts</code>, <code class="t-amber">/etc/fstab</code>, <code class="t-amber">/etc/passwd</code>).</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">/home</td>
+                            <td><span class="u-semibold">Directorios de Usuarios:</span> Espacio de almacenamiento doméstico y persistente aislado jerárquicamente para que los usuarios estándar salven sus configuraciones personales y datos de trabajo.</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">/root</td>
+                            <td><span class="u-semibold">Home del Superusuario:</span> El directorio doméstico privado asignado en exclusividad al usuario administrativo root. Se sitúa fuera de <code class="t-muted">/home</code> para garantizar disponibilidad si la partición de usuarios no se puede montar.</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">/usr</td>
+                            <td><span class="u-semibold">Utilidades de Usuario (User System Resources):</span> Históricamente la jerarquía secundaria compartida. Almacena la gran mayoría de programas, librerías compartidas (<code class="t-muted">/usr/lib</code>) y documentación técnica no esencial para el arranque mínimo.</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">/var</td>
+                            <td><span class="u-semibold">Datos Variables:</span> Contenedor para archivos de crecimiento dinámico y transitorio en producción, tales como logs de auditoría (<code class="t-violet">/var/log</code>), bases de datos activas y colas de impresión o correo electrónico.</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">/tmp</td>
+                            <td><span class="u-semibold">Archivos Temporales:</span> Espacio reservado para que las aplicaciones almacenen datos volátiles de corta duración. En muchos sistemas modernos se monta directamente sobre memoria RAM (<code class="t-muted">tmpfs</code>) y se purga automáticamente en cada reinicio.</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">/opt</td>
+                            <td><span class="u-semibold">Paquetes Opcionales (Optional):</span> Ubicación estandarizada para instalar paquetes de software y aplicaciones de terceros monolíticas o comerciales que no siguen la estructura tradicional de distribución.</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">/dev</td>
+                            <td><span class="u-semibold">Nodos de Dispositivos (Devices):</span> Ficheros especiales que actúan como interfaces directas con el hardware conectado al sistema (ej: discos duros en <code class="t-muted">/dev/sda</code>, terminales virtuales en <code class="t-muted">/dev/tty1</code>). En Linux, todo hardware se gestiona como un archivo.</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">/proc</td>
+                            <td><span class="u-semibold">Procesos del Sistema (Virtual FS):</span> Sistema de ficheros pseudo-virtual generado dinámicamente en memoria RAM por el núcleo. Expone información detallada en tiempo real de los procesos activos e hilos de ejecución (<code class="t-muted">/proc/$PID</code>).</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">/sys</td>
+                            <td><span class="u-semibold">Subsistema del Kernel (Virtual FS):</span> Interfaz del kernel estructurada jerárquicamente en memoria que sirve para consultar y alterar dinámicamente los parámetros operativos de los controladores de dispositivos y funciones avanzadas del núcleo.</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">/mnt /media</td>
+                            <td><span class="u-semibold">Puntos de Montaje:</span> <code class="t-muted">/mnt</code> está destinado al montaje manual y temporal de sistemas de archivos por el administrador. <code class="t-muted">/media</code> se utiliza para el automontaje dinámico de medios extraíbles como unidades USB o lectores de CD-ROM.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section id="cheatsheet" class="card" data-toc>
+            <div class="stack">
+                <h2 class="card__title">8. Resumen Rápido — Cheatsheet Sección 5</h2>
+                <p>Matriz de referencia rápida y consulta técnica avanzada para comandos esenciales de gestión, administración, navegación y auditoría del sistema de archivos:</p>
+            </div>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper">
+                        <tr>
+                            <th>Comando de Control</th>
+                            <th>Acción Operativa Inmediata</th>
+                            <th>Categoría del Sistema</th>
+                        </tr>
+                    </thead>
+                    <tbody class="t-muted">
+                        <tr>
+                            <td class="u-bold t-green">pwd</td>
+                            <td>Imprime la ruta absoluta del directorio de trabajo actual (<span class="t-muted">Print Working Directory</span>).</td>
+                            <td><span class="u-xs u-bold t-blue">Navegación</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">tree -L 1 /</td>
+                            <td>Visualiza la estructura jerárquica de directorios acotada exclusivamente al nivel 1.</td>
+                            <td><span class="u-xs u-bold t-blue">Navegación</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">cd /ruta</td>
+                            <td>Transfiere el entorno de la shell utilizando una ruta absoluta desde el nodo raíz <code class="t-muted">/</code>.</td>
+                            <td><span class="u-xs u-bold t-blue">Navegación</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">cd carpeta/</td>
+                            <td>Navega hacia un subdirectorio utilizando una ruta relativa al directorio de trabajo actual.</td>
+                            <td><span class="u-xs u-bold t-blue">Navegación</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">cd ..</td>
+                            <td>Asciende un nivel jerárquico desplazando la shell directo hacia el directorio padre.</td>
+                            <td><span class="u-xs u-bold t-blue">Navegación</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">cd ~</td>
+                            <td>Retorna de forma directa a la carpeta de trabajo personal (<code class="t-muted">home</code>) del usuario activo.</td>
+                            <td><span class="u-xs u-bold t-blue">Navegación</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">cd -</td>
+                            <td>Conmuta de regreso al último directorio de trabajo visitado con efecto de retorno.</td>
+                            <td><span class="u-xs u-bold t-blue">Navegación</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">file fichero</td>
+                            <td>Inspecciona y determina el tipo de datos real de un fichero analizando sus encabezados mágicos.</td>
+                            <td><span class="u-xs u-bold t-violet">Ficheros</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">nano fichero.txt</td>
+                            <td>Abre o genera un archivo de texto utilizando el editor interactivo ligero e intuitivo Nano.</td>
+                            <td><span class="u-xs u-bold t-amber">Editores</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">vi fichero.txt</td>
+                            <td>Inicializa el editor modal avanzado estándar Vi/Vim para modificaciones en consola.</td>
+                            <td><span class="u-xs u-bold t-amber">Editores</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">mkdir nombre</td>
+                            <td>Crea un directorio vacío en la ubicación de trabajo actual.</td>
+                            <td><span class="u-xs u-bold t-violet">Creación</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">mkdir -p ruta/sub</td>
+                            <td>Genera de forma recursiva toda la estructura de directorios padres intermedios faltantes sin errores.</td>
+                            <td><span class="u-xs u-bold t-violet">Creación</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">cat fichero.txt</td>
+                            <td>Vuelca y concatena el contenido íntegro del fichero directamente sobre la salida estándar de la shell.</td>
+                            <td><span class="u-xs u-bold t-cyan">Visualización</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">more fichero.txt</td>
+                            <td>Abre un paginador básico unidireccional que permite la lectura del texto únicamente hacia adelante.</td>
+                            <td><span class="u-xs u-bold t-cyan">Visualización</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">less archivo.txt</td>
+                            <td>Abre un visor paginado interactivo avanzado bidireccional, óptimo para auditar ficheros masivos de configuración.</td>
+                            <td><span class="u-xs u-bold t-cyan">Visualización</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">cp orig dest</td>
+                            <td>Copia ficheros duplicando los datos originales hacia una nueva ruta de destino elegida.</td>
+                            <td><span class="u-xs u-bold t-violet">Manipulación</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">cp -r dir1/ dir2/</td>
+                            <td>Duplica colecciones estructurales completas procesando directorios y subcarpetas de modo recursivo.</td>
+                            <td><span class="u-xs u-bold t-violet">Manipulación</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">cp -i orig dest</td>
+                            <td>Modo interactivo preventivo; solicita confirmación de seguridad explícita antes de sobrescribir cualquier archivo.</td>
+                            <td><span class="u-xs u-bold t-violet">Manipulación</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">mv orig dest</td>
+                            <td>Desplaza la ubicación física de un recurso o efectúa un renombrado directo sobre el inodo original.</td>
+                            <td><span class="u-xs u-bold t-violet">Manipulación</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">rm fichero</td>
+                            <td>Desvincula el inodo eliminando ficheros del sistema de forma permanente.</td>
+                            <td><span class="u-xs u-bold t-red">Eliminación</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">rm -r directorio/</td>
+                            <td>Borra directorios enteros procesando recursivamente todos sus subdirectorios y ficheros internos.</td>
+                            <td><span class="u-xs u-bold t-red">Eliminación</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">rm -rf directorio/</td>
+                            <td class="t-red u-bold">Fuerza el borrado recursivo absoluto bloqueando alertas y solicitudes de confirmación del shell. <span class="t-red u-semibold">(Crítico / Peligroso)</span>.</td>
+                            <td><span class="u-xs u-bold t-red">Eliminación</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">find /ruta -name "x"</td>
+                            <td>Rastrea recursivamente en el árbol de inodos objetos que coincidan exactamente con la cadena de metadatos o nombre dado.</td>
+                            <td><span class="u-xs u-bold t-blue">Búsqueda</span></td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">grep -i "patrón" archivo</td>
+                            <td>Escanea líneas internas de texto localizando coincidencias sin discriminar entre mayúsculas y minúsculas.</td>
+                            <td><span class="u-xs u-bold t-blue">Búsqueda</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para mostrar la navegación y las terminales interactivas.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/data/simulations/seccion5.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/scroll-spy.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

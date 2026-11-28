@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sección 6 · Conceptos Avanzados del Sistema de Ficheros y Shell — Linux Core Engine</title>
+    <meta name="description" content="Inodos, enlaces, wildcards, expansiones, comillas y caracteres de escape en Linux.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion6" data-root="../">
+
+    <main id="content" class="content">
+        <section id="seccion6-inodos-dentries" class="card" data-toc>
+            <div class="stack">
+                <span class="u-bold t-green u-upper u-mono">Sección 6 — Conceptos Avanzados del Sistema de Ficheros y Shell</span>
+                <h2 class="card__title">1. Inodos y Dentries</h2>
+            </div>
+            <p>El sistema de ficheros de Linux no guarda archivos de la forma que solemos imaginar de manera convencional. Internamente separa por completo la identidad de un archivo de su nombre utilizando dos estructuras fundamentales: <strong class="t-green">los inodos</strong> y <strong class="t-green">los dentries</strong>.</p>
+            <div class="stack">
+                <h4 class="eyebrow">// Estructura interna del Layout de Ficheros:</h4>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead class="u-upper">
+                            <tr>
+                                <th>📦 Inodo (inode)</th>
+                                <th>🏷️ Dentry (Directory Entry)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td>
+                                    <span class="u-bold u-block">Estructura que almacena los METADATOS de un fichero:</span>
+                                    <ul class="stack">
+                                        <li>Permisos de acceso (<code class="t-muted">rwx</code>)</li>
+                                        <li>Propietario del archivo (UID de usuario y GID de grupo)</li>
+                                        <li>Marcas temporales o fechas (creación, modificación, acceso)</li>
+                                        <li>Tamaño exacto del fichero</li>
+                                        <li>Número total de enlaces duros (hard links)</li>
+                                        <li>Punteros a los bloques de datos físicos en el disco</li>
+                                        <li class="t-amber u-bold">⚠️ NO almacena el nombre del fichero</li>
+                                    </ul>
+                                    <span class="u-block t-muted u-italic">Cada fichero individual en el sistema mapea a exactamente un único inodo.</span>
+                                </td>
+                                <td>
+                                    <span class="u-bold u-block">Entrada de directorio que asocia un NOMBRE con un inodo:</span>
+                                    <ul class="stack">
+                                        <li>Nombre explícito asignado al fichero o directorio</li>
+                                        <li>Número identificador de inodo exacto al que apunta</li>
+                                    </ul>
+                                    <p class="u-block t-green">Un único archivo (un inodo) puede tener múltiples nombres o dentries en el disco. Este mecanismo constituye la base de funcionamiento de los enlaces duros.</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--neutral">Comando</span>
+                    <h3 class="cmd__name">df — Información del sistema de ficheros</h3>
+                </header>
+                <p class="meta">Muestra información sobre el uso del almacenamiento global. Al añadir la opción <code class="t-green">-i</code>, fuerza a la utilidad a listar el estado y consumo de los <strong class="meta__label">inodos</strong> en lugar del espacio métrico en bytes. Es crítico porque un sistema operativo puede quedarse bloqueado por agotar sus inodos disponibles, incluso si cuenta con gigabytes libres de almacenamiento físico.</p>
+                <div class="facts">
+                    <div class="fact">
+                        <span class="fact__label">// Uso sintáctico:</span><br>
+                        df -i
+                    </div>
+                    <div class="fact">
+                        <span class="fact__label">// Propósito de control:</span><br>
+                        Ver cuántos inodos están disponibles e identificar saturación en las tablas lógicas.
+                    </div>
+                </div>
+                <div class="term" data-sim="sec6-df-inodes" data-title="tty_register // simulate --df-inodes" data-cwd="~"></div>
+                <h4 class="eyebrow">Comportamiento por distribución:</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td>
+                                    <code class="t-green u-block">$ df -i</code> <span class="t-muted">Muestra campos estándar:</span><br>
+                                    <span class="t-muted">Inodes, IUsed, IFree, IUse%.</span>
+                                </td>
+                                <td><code class="t-green u-block">$ df -ih</code> <span class="t-green u-block">Soporte total de flags.</span> <span class="t-muted">La opción 'h' humaniza los valores con sufijos (K, M).</span></td>
+                                <td><code class="t-green u-block">$ df -i</code> <span class="t-green u-block">Mismo comportamiento.</span> <span class="t-muted">Mapea el pool global de inodos del sistema ext4 o Btrfs.</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--neutral">Comando</span>
+                    <h3 class="cmd__name">ls -i y ls -li — Ver número de inodo</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong> La opción <code class="t-green">-i</code> de <code>ls</code> extrae y muestra el identificador numérico de inodo asignado a cada fichero. Al combinarse con <code>-l</code> (formato extendido) o <code>-a</code> (archivos ocultos), nos permite auditar toda la tabla de inodos del directorio actual.</p>
+                <div class="facts">
+                    <div class="fact">
+                        <span class="fact__label">// Sintaxis operativa:</span><br>
+                        ls -li
+                    </div>
+                    <div class="fact">
+                        <span class="fact__label">// Regla de validación:</span><br>
+                        Muestra el inodo asignado. Dos nombres que devuelvan el mismo número de inodo son enlaces duros al mismo archivo físico.
+                    </div>
+                </div>
+                <div class="term" data-sim="sec6-ls-inodes" data-title="tty_register // simulate --ls-inodes" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--neutral">Comando</span>
+                    <h3 class="cmd__name">stat — Información detallada del inodo</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong> Muestra una radiografía completa del inodo de un archivo o directorio. Vuelca de forma estructurada parámetros críticos como el tamaño, bloques asignados, permisos en formato octal/carácter, IDs de propietario y el recuento exacto de enlaces lógicos.</p>
+                <div class="facts">
+                    <div class="fact">
+                        <span class="fact__label">// Uso:</span><br>
+                        stat archivo.txt
+                    </div>
+                    <div class="fact">
+                        <span class="fact__label">// Atributos clave:</span><br>
+                        Obtiene los metadatos completos y expone las 3 marcas de tiempo del archivo (atime, mtime, ctime).
+                    </div>
+                </div>
+                <div class="stack">
+                    <h4 class="eyebrow">// ⏳ Las tres fechas de un fichero (stat):</h4>
+                    <ul class="stack t-muted">
+                        <li><strong>Access (atime):</strong> Última vez que se <span class="t-green">leyó</span> el contenido del archivo mediante herramientas como <code>cat</code> o <code>less</code>.</li>
+                        <li><strong>Modify (mtime):</strong> Última vez que se <span class="t-green">modificó el CONTENIDO</span> explícito del archivo.</li>
+                        <li><strong>Change (ctime):</strong> Última vez que cambiaron los <span class="t-amber">METADATOS</span> en el inodo (permisos, propietario, nombre). <span class="u-bold t-amber">NO es la fecha de creación</span>.</li>
+                    </ul>
+                </div>
+                <div class="term" data-sim="sec6-stat-inode" data-title="tty_register // simulate --stat-inode" data-cwd="~"></div>
+            </article>
+        </section>
+        <section id="seccion6-enlaces-simbolicos-duros" class="card" data-toc>
+            <div class="stack">
+                <span class="u-bold t-green u-upper u-mono">Sección 6 — Conceptos Avanzados del Sistema de Ficheros y Shell</span>
+                <h2 class="card__title">2. Enlaces: Simbólicos y Duros</h2>
+            </div>
+            <p>Linux permite crear múltiples nombres o "accesos" para un mismo fichero o directorio. Existen dos tipos completamente distintos con mecánicas internas totalmente independientes: los <strong class="t-green">enlaces simbólicos (soft links)</strong> y los <strong class="t-green">enlaces duros (hard links)</strong>.</p>
+            <div class="stack">
+                <h4 class="eyebrow">// Comparación Técnica de Estructuras:</h4>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead class="u-upper">
+                            <tr>
+                                <th>🔗 Enlace Simbólico (soft link)</th>
+                                <th>🗂️ Enlace Duro (hard link)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td class="stack">
+                                    <p>Apunta al <strong>NOMBRE o RUTA</strong> del fichero original.</p>
+                                    <p class="t-red">⚠️ Si se borra el original, el enlace queda "roto" (broken symlink).</p>
+                                    <p class="t-green">✓ Puede apuntar a directorios de forma nativa.</p>
+                                    <p class="t-green">✓ Puede cruzar particiones y sistemas de ficheros diferentes.</p>
+                                    <p class="t-muted">Tiene su propio inodo diferente al archivo original.</p>
+                                    <p class="t-muted"><code>ls -la</code> muestra explícitamente: <code>nombre -&gt; destino</code>.</p>
+                                    <p><span class="t-blue">Sintaxis:</span> <code class="t-amber">ln -s origen enlace</code>.</p>
+                                </td>
+                                <td class="stack">
+                                    <p>Apunta directamente al mismo <strong>INODO</strong> que el original.</p>
+                                    <p class="t-green">✓ Si se borra el original, el contenido sigue accesible por este enlace.</p>
+                                    <p class="t-red">⚠️ NO puede apuntar a directorios en el sistema.</p>
+                                    <p class="t-red">⚠️ Solo funciona dentro de la misma partición/sistema de ficheros.</p>
+                                    <p class="t-muted">Comparte exactamente el mismo número de inodo que el original.</p>
+                                    <p class="t-muted"><code>ls -li</code> muestra el mismo identificador numérico en ambos archivos.</p>
+                                    <p><span class="t-blue">Sintaxis:</span> <code class="t-amber">ln origen enlace</code> <span class="t-muted">(sin -s)</span>.</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--neutral">Comando</span>
+                    <h3 class="cmd__name">ln -s — Crear enlace simbólico (soft link)</h3>
+                </header>
+                <p class="meta">Crea un acceso directo que apunta de forma lógica hacia el nombre o ruta de un archivo o directorio de destino. Es la práctica recomendada utilizar rutas <strong class="meta__label">absolutas</strong> al definir el origen para evitar fallos de resolución o enlaces rotos al reubicar el link.</p>
+                <div class="facts">
+                    <div class="fact">
+                        <span class="fact__label">// Sintaxis operativa:</span><br>
+                        ln -s ruta_origen nombre_enlace
+                    </div>
+                    <div class="fact">
+                        <span class="fact__label">// Áreas de aplicación:</span><br>
+                        Enlazar versiones de software, facilitar accesos rápidos a rutas extensas y configurar módulos del sistema.
+                    </div>
+                </div>
+                <div class="term" data-sim="sec6-ln-soft" data-title="tty_register // simulate --ln-soft" data-cwd="~"></div>
+                <div class="stack u-mono">
+                    <h4 class="eyebrow">// Cómo interpretar un enlace simbólico en la salida de ls -la:</h4>
+                    <div class="t-green">lrwxrwxrwx 1 usuario grupo 35 mayo 20 fich_simbolico -&gt; Escritorio/ficheroDesk.txt</div>
+                    <ul class="stack t-muted">
+                        <li>La letra <code>'l'</code> al inicio de la cadena de atributos identifica formalmente que es un enlace simbólico.</li>
+                        <li>Los permisos <code>lrwxrwxrwx</code> pertenecen de forma virtual al enlace; las restricciones reales aplicadas serán las del archivo destino.</li>
+                        <li>El número <code>35</code> refleja el tamaño en bytes del texto explícito de la ruta destino a la que está apuntando.</li>
+                        <li>Hacer lectura con comandos como <code>cat</code> sobre el enlace leerá el contenido del fichero original transparentemente.</li>
+                    </ul>
+                </div>
+                <h4 class="eyebrow">Comportamiento por distribución:</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td><code class="t-green u-block">$ ln -s /var/log acceso_logs</code> <code class="t-green u-block">$ ls -la</code> <span class="t-muted">Muestra la flecha apuntando hacia el destino en el listado extendido.</span></td>
+                                <td><code class="t-green u-block">$ ln -s /home/usuario/archivo.txt enlace</code> <code class="t-green u-block">$ ls -la</code> <span class="t-muted">Mismo comportamiento en Arch. Los enlaces se visualizan resaltados en color cian por defecto.</span></td>
+                                <td><code class="t-green u-block">$ ln -s /home/usuario/archivo.txt enlace</code> <code class="t-green u-block">$ ls -la</code> <span class="t-green u-block">Identificadores idénticos en Fedora.</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--neutral">Comando</span>
+                    <h3 class="cmd__name">ln — Crear enlace duro (hard link)</h3>
+                </header>
+                <p class="meta">Crea un segundo nombre mapeado en las tablas lógicas que apunta de manera directa hacia el <strong class="meta__label">mismo número de inodo</strong> del archivo original. Ambos nombres operan con idéntica prioridad para el sistema operativo; los datos físicos del archivo solo se eliminarán de los bloques de disco cuando la totalidad de los enlaces duros asociados hayan sido borrados.</p>
+                <div class="facts">
+                    <div class="fact">
+                        <span class="fact__label">// Sintaxis operativa:</span><br>
+                        ln fichero_origen nombre_enlace
+                    </div>
+                    <div class="fact">
+                        <span class="fact__label">// Mecanismo del contador:</span><br>
+                        El contador de enlaces reflejado en la segunda columna de <code>ls -l</code> incrementa su valor de forma automática al crear enlaces duros.
+                    </div>
+                </div>
+                <div class="term" data-sim="sec6-ln-hard" data-title="tty_register // simulate --ln-hard" data-cwd="~"></div>
+                <div class="stack">
+                    <h4 class="eyebrow t-amber">// 📂 ¿Por qué los directorios tienen al menos 2 hard links?</h4>
+                    <p>Todo directorio nuevo inicializa con <strong>2 enlaces duros</strong> automáticamente por diseño de sistema:</p>
+                    <ol class="stack t-muted">
+                        <li>Su propia entrada nominal dentro de la carpeta padre.</li>
+                        <li>El enlace interno autorreferencial conocido como punto <code>"."</code>.</li>
+                    </ol>
+                    <p class="t-muted u-italic divided">Al añadir subcarpetas anidadas, el contador del directorio padre incrementa: cada subdirectorio incorpora un puntero <code class="t-muted">".."</code> que apunta de vuelta al padre.</p>
+                </div>
+                <h4 class="eyebrow">Comportamiento por distribución:</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td><code class="t-green u-block">$ ln archivo.txt enlace_duro</code> <code class="t-green u-block">$ ls -li</code> <span class="t-muted">Permite verificar la asignación del mismo número de inodo exacto en ambos lados.</span></td>
+                                <td><code class="t-green u-block">$ ln archivo.txt enlace_duro</code> <code class="t-green u-block">$ ls -li</code> <span class="t-green u-block">Comportamiento idéntico en Arch.</span></td>
+                                <td><code class="t-green u-block">$ ln archivo.txt enlace_duro</code> <code class="t-green u-block">$ ls -li</code> <span class="t-green u-block">Comportamiento idéntico en Fedora.</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+        </section>
+        <section id="seccion6-wildcards-comodines" class="card" data-toc>
+            <div class="stack">
+                <span class="u-bold t-green u-upper u-mono">Sección 6 — Conceptos Avanzados del Sistema de Ficheros y Shell</span>
+                <h2 class="card__title">3. Wildcards (Comodines)</h2>
+            </div>
+            <p>Los wildcards (comodines) son caracteres especiales que la shell interpreta <strong>ANTES</strong> de ejecutar cualquier comando. La shell se encarga de sustituirlos de forma transparente por los nombres de los ficheros que coincidan exactamente con el patrón indicado. Es fundamental comprender que <strong class="t-green">no son una función de los comandos individuales</strong>, sino una característica nativa de la propia shell.</p>
+            <div class="stack">
+                <h4 class="eyebrow">// Sintaxis y Patrones de Comodines Disponibles:</h4>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead class="u-upper">
+                            <tr>
+                                <th>🔣 Opción / Patrón</th>
+                                <th>📝 Descripción Funcional</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td class="u-bold t-green">*</td>
+                                <td>Coincide con CUALQUIER cadena de caracteres (incluyendo una cadena vacía). Es el wildcard más utilizado en la shell.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-green">?</td>
+                                <td>Coincide exactamente con UN solo carácter cualquiera.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-amber">[abc]</td>
+                                <td>Coincide con cualquiera de los caracteres listados explícitamente entre los corchetes (a, b o c).</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-amber">[!abc]</td>
+                                <td>Coincide con cualquier carácter que NO sea ninguno de los listados en el grupo.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-amber">[a-z]</td>
+                                <td>Coincide con cualquier carácter que se encuentre dentro del rango alfabético de la "a" a la "z".</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-blue">[[:digit:]]</td>
+                                <td>Clase POSIX: Coincide con cualquier dígito numérico en el rango del 0 al 9.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-blue">[[:alpha:]]</td>
+                                <td>Clase POSIX: Coincide con cualquier letra (tanto minúsculas como mayúsculas: a-z, A-Z).</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-blue">[[:alnum:]]</td>
+                                <td>Clase POSIX: Coincide con cualquier carácter alfanumérico (cualquier letra o dígito).</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-blue">[[:upper:]]</td>
+                                <td>Clase POSIX: Coincide exclusivamente con cualquier letra en mayúscula.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-blue">[[:lower:]]</td>
+                                <td>Clase POSIX: Coincide exclusivamente con cualquier letra en minúscula.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-blue">[[:space:]]</td>
+                                <td>Clase POSIX: Coincide con espacios en blanco, tabuladores y saltos de línea.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="stack u-mono">
+                <h4 class="eyebrow t-amber">// ⚙️ Atención: La shell expande primero, el comando recibe el resultado</h4>
+                <p>Cuando escribes un comando como <code>$ cat fichero*</code>, la shell busca de manera autónoma todos los archivos del directorio actual que coincidan con el patrón. Si localiza <code class="t-muted">fichero1.txt</code>, <code class="t-muted">fichero2.txt</code> y <code class="t-muted">ficheroC.txt</code>, reconstruye la línea de comandos antes de invocar el binario, enviando exactamente:</p>
+                <div class="t-green">cat fichero1.txt fichero2.txt ficheroC.txt</div>
+                <p class="t-muted">Si ningún fichero coincide con el patrón en <strong>bash</strong>, la shell pasa por defecto el wildcard literal como argumento al comando. En <strong>zsh</strong>, el comportamiento predeterminado producirá un error inmediato bloqueando la ejecución si no hay coincidencias.</p>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--neutral">Uso Común</span>
+                    <h3 class="cmd__name">cat fichero* — Concatenar con comodín global</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong> Utiliza el comodín asterisco para leer o procesar de golpe todos los archivos cuyos nombres comiencen con una cadena específica, sin importar los caracteres que sigan o la longitud de su nombre.</p>
+                <div class="term" data-sim="sec6-wildcard-asterisk" data-title="tty_register // simulate --wildcard-asterisk" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--neutral">Uso Común</span>
+                    <h3 class="cmd__name">cat fichero?.txt — Coincidencia de carácter único</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong> Fuerza la coincidencia de nombres donde exista exactamente un único carácter variable en la posición del signo de interrogación.</p>
+                <div class="term" data-sim="sec6-wildcard-question" data-title="tty_register // simulate --wildcard-question" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--neutral">Uso Común</span>
+                    <h3 class="cmd__name">ls -d [[:upper:]]* — Filtrado por clases POSIX</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong> Lista únicamente los directorios o archivos que inicien formalmente con una letra mayúscula utilizando las clases estandarizadas POSIX.</p>
+                <div class="term" data-sim="sec6-wildcard-posix" data-title="tty_register // simulate --wildcard-posix" data-cwd="~"></div>
+            </article>
+            <h4 class="eyebrow">Comportamiento por distribución:</h4>
+            <div class="table-wrap">
+                <table class="table table--distro">
+                    <thead class="u-upper">
+                        <tr>
+                            <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                            <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                            <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                        </tr>
+                    </thead>
+                    <tbody class="t-muted">
+                        <tr>
+                            <td class="stack"><code class="t-green u-block">$ cat fichero*</code> <code class="t-green u-block">$ cat fichero?.txt</code> <code class="t-green u-block">$ ls -d D*</code> <span class="t-muted u-block">Los wildcards funcionan de manera idéntica en todas las distribuciones ya que son procesados por la shell Bash.</span></td>
+                            <td class="stack"><code class="t-green u-block">$ ls *.conf</code> <code class="t-green u-block">$ ls fichero?.txt</code> <code class="t-green u-block">$ ls [[:upper:]]*</code> <span class="t-muted u-block">Mismo comportamiento en Arch. Si se utiliza la shell Zsh, los comodines pueden presentar ligeras variaciones de control si no hay coincidencias en el disco.</span></td>
+                            <td class="stack"><code class="t-green u-block">$ ls *.conf</code> <code class="t-green u-block">$ ls fichero?.txt</code> <code class="t-green u-block">$ ls [[:upper:]]*</code> <span class="t-muted u-block">Comportamiento completamente idéntico en Fedora bajo la shell estándar Bash.</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section id="seccion6-expansiones-shell" class="card" data-toc>
+            <div class="stack">
+                <span class="u-bold t-green u-upper u-mono">Sección 6 — Conceptos Avanzados del Sistema de Ficheros y Shell</span>
+                <h2 class="card__title">4. Expansiones de la Shell (Shell Expansions)</h2>
+            </div>
+            <p>Las expansiones son transformaciones que la shell realiza en la línea de comandos antes de ejecutarlos. Existen varios tipos:</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--neutral">Comando</span>
+                    <h3 class="cmd__name">echo — Mostrar texto en pantalla</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong> Muestra texto o el resultado de expresiones en la terminal. Es un builtin de bash y también existe como programa externo. Es la herramienta principal para probar las expansiones de la shell.</p>
+                <div class="facts">
+                    <div class="fact">
+                        <span class="fact__label">// Uso sintáctico:</span><br>
+                        echo [opciones] [texto o expresión]
+                    </div>
+                    <div class="fact">
+                        <span class="fact__label">// Para qué sirve:</span><br>
+                        Mostrar texto, variables, resultados de operaciones y expansiones. Muy usado en scripts para imprimir mensajes y depurar.
+                    </div>
+                </div>
+                <div class="term" data-sim="sec6-echo-builtin" data-title="tty_register // simulate --echo-builtin" data-cwd="~"></div>
+                <div class="stack">
+                    <h4 class="eyebrow">// Opciones de echo:</h4>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead class="u-upper">
+                                <tr>
+                                    <th>Opción / Patrón</th>
+                                    <th>Descripción</th>
+                                </tr>
+                            </thead>
+                            <tbody class="t-muted">
+                                <tr>
+                                    <td class="u-bold t-green">-e</td>
+                                    <td>Habilita la interpretación de secuencias de escape (\n, \t, \a, etc.).</td>
+                                </tr>
+                                <tr>
+                                    <td class="u-bold t-green">-n</td>
+                                    <td>No imprime el salto de línea final.</td>
+                                </tr>
+                                <tr>
+                                    <td class="u-bold t-green">-E</td>
+                                    <td>Desactiva la interpretación de secuencias de escape (por defecto).</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <h4 class="eyebrow">Ejemplos de control general por distribución:</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td class="stack"><code class="t-green u-block">$ echo esto es un texto</code> <code class="t-green u-block">$ echo $((2 + 2))</code> <span class="t-muted">echo es un builtin. Verifica con: <code>type echo</code>.</span></td>
+                                <td class="stack"><code class="t-green u-block">$ echo hola mundo</code> <code class="t-green u-block">$ echo {A..Z}</code> <span class="t-muted">Idéntico en Arch. En zsh puede comportarse diferente con algunos wildcards.</span></td>
+                                <td class="stack"><code class="t-green u-block">$ echo hola mundo</code> <code class="t-green u-block">$ echo {A..Z}</code> <span class="t-muted">Idéntico en Fedora.</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+            <div class="stack divided">
+                <h3 class="subhead">📦 Expansión de Ruta (Pathname Expansion)</h3>
+                <p>Cuando la shell ve un wildcard (* ? []) lo sustituye automáticamente por los nombres de ficheros que coincidan. Esto ya se vio en la sección de wildcards.</p>
+                <div class="term" data-sim="sec6-expansion-pathname" data-title="tty_register // simulate --expansion-pathname" data-cwd="~"></div>
+                <div class="u-mono t-muted"><span class="t-amber u-bold u-block">// Regla del sistema:</span> La expansión la hace la shell, no echo. echo simplemente imprime lo que recibe.</div>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td class="stack"><code class="t-green u-block">$ echo fichero*</code> <span class="t-muted">Muestra: fichero1.txt fichero2.txt ficheroC.txt</span> <code class="t-green u-block">$ echo D*</code> <span class="t-muted">Muestra: Descargas Documentos</span> <code class="t-green u-block">$ echo /*/log</code> <span class="t-muted">Muestra: /var/log</span></td>
+                                <td class="stack"><code class="t-green u-block">$ echo *.conf</code> <code class="t-green u-block">$ echo /*/log</code> <span class="t-muted u-block">Idéntico en Arch.</span></td>
+                                <td class="stack"><code class="t-green u-block">$ echo *.conf</code> <code class="t-green u-block">$ echo /*/log</code> <span class="t-muted u-block">Idéntico en Fedora.</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="stack divided">
+                <h3 class="subhead">🏠 Expansión de Tilde (~)</h3>
+                <p>La shell sustituye el símbolo ~ por la ruta absoluta del directorio home del usuario actual.</p>
+                <div class="term" data-sim="sec6-expansion-tilde" data-title="tty_register // simulate --expansion-tilde" data-cwd="~"></div>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td class="stack"><code class="t-green u-block">$ echo ~</code> <span class="t-muted">Resultado: /home/luchdev</span> <code class="t-green u-block">$ cd ~</code> <code class="t-green u-block">$ ls ~</code> <span class="t-muted u-block">~ siempre se expande al home del usuario actual.</span></td>
+                                <td class="stack"><code class="t-green u-block">$ echo ~</code> <span class="t-muted">Resultado: /home/usuario</span> <span class="t-muted u-block">Idéntico en Arch.</span></td>
+                                <td class="stack"><code class="t-green u-block">$ echo ~</code> <span class="t-muted">Resultado: /home/usuario</span> <span class="t-muted u-block">Idéntico en Fedora.</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="stack divided">
+                <h3 class="subhead">🧮 Expansión Aritmética — $((expresión))</h3>
+                <p>La shell evalúa expresiones matemáticas dentro de $(( )) y las sustituye por su resultado numérico.</p>
+                <div class="term" data-sim="sec6-expansion-arithmetic" data-title="tty_register // simulate --expansion-arithmetic" data-cwd="~"></div>
+                <div class="u-mono t-muted"><span class="t-blue u-bold u-block">// Operadores soportados:</span> + suma, - resta, * multiplicación, / división entera, % módulo, ** potencia.</div>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td class="stack"><code class="t-green u-block">$ echo $((2 + 2))</code> <span class="t-muted">Resultado: 4</span> <code class="t-green u-block">$ echo $((2 - 2))</code> <code class="t-green u-block">$ echo $((2 * 2))</code> <code class="t-green u-block">$ echo $((2 % 2))</code> <code class="t-green u-block">$ echo $((2 ** 2))</code> <code class="t-green u-block">$ cat fichero$((1+1)).txt</code></td>
+                                <td class="stack"><code class="t-green u-block">$ echo $((10 / 3))</code> <code class="t-green u-block">$ echo $((2 ** 8))</code> <span class="t-muted u-block">Idéntico en Arch.</span></td>
+                                <td class="stack"><code class="t-green u-block">$ echo $((10 / 3))</code> <code class="t-green u-block">$ echo $((2 ** 8))</code> <span class="t-muted u-block">Idéntico en Fedora.</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="stack divided">
+                <h3 class="subhead">🔑 Expansión de Llaves — {lista} y {inicio..fin}</h3>
+                <p>La shell genera todas las combinaciones posibles de los elementos entre llaves. No necesita que existan ficheros (a diferencia de los wildcards).</p>
+                <div class="term" data-sim="sec6-expansion-braces" data-title="tty_register // simulate --expansion-braces" data-cwd="~"></div>
+                <div class="stack">
+                    <h4 class="eyebrow">// Diferencia clave: wildcards vs expansión de llaves</h4>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead class="u-upper">
+                                <tr>
+                                    <th>Wildcards (*, ?, [])</th>
+                                    <th>Expansión de llaves ({})</th>
+                                </tr>
+                            </thead>
+                            <tbody class="t-muted">
+                                <tr>
+                                    <td>
+                                        La shell busca ficheros existentes que coincidan. Si no hay coincidencia, pasa el patrón literal.<br>
+                                        <code class="t-amber u-block">$ echo *.txt</code> <span class="t-muted">Busca ficheros .txt; si no hay ninguno, produce: *.txt (el patrón literal).</span>
+                                    </td>
+                                    <td>
+                                        La shell GENERA las combinaciones sin buscar en el disco. Funciona aunque no existan ficheros.<br>
+                                        <code class="t-green u-block">$ echo {1..5}</code> <span class="t-muted">Siempre produce: 1 2 3 4 5 (no busca ficheros llamados 1, 2, 3...).</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td class="stack"><code class="t-green u-block">$ echo {1,2,3}</code> <span class="t-muted">Resultado: 1 2 3</span> <code class="t-green u-block">$ echo fichero{1,2,3}.txt</code> <span class="t-muted">Resultado: fichero1.txt fichero2.txt fichero3.txt</span> <code class="t-green u-block">$ echo {1..100}</code> <code class="t-green u-block">$ echo {A..Z}</code> <code class="t-green u-block">$ echo {A..z}</code> <code class="t-green u-block">$ echo {01..14}</code> <code class="t-green u-block">$ echo {A{1,2},B{2,4}}final</code> <code class="t-green u-block">$ mkdir {1..5}</code> <code class="t-green u-block">$ mkdir dir{1..5}</code> <code class="t-green u-block">$ mkdir {2020..2026}-{01..12}</code> <span class="t-muted u-block u-xs">Nota: mkdir {2020..2026}-{01..12} crea 84 carpetas de un golpe con nombres tipo 2020-01, 2020-02...</span></td>
+                                <td class="stack"><code class="t-green u-block">$ echo {a..z}</code> <code class="t-green u-block">$ mkdir dir{1..10}</code> <code class="t-green u-block">$ echo {A{1,2},B{3,4}}</code> <span class="t-muted u-block">Idéntico en Arch. Muy útil en scripting.</span></td>
+                                <td class="stack"><code class="t-green u-block">$ echo {a..z}</code> <code class="t-green u-block">$ mkdir dir{1..10}</code> <code class="t-green u-block">$ echo {A{1,2},B{3,4}}</code> <span class="t-muted u-block">Idéntico en Fedora.</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <section id="seccion6-sustitucion-comandos" class="card" data-toc>
+            <div class="stack">
+                <span class="u-bold t-green u-upper u-mono">Sección 6 — Conceptos Avanzados del Sistema de Ficheros y Shell</span>
+                <h2 class="card__title">5. Sustitución de Comandos (Command Substitution)</h2>
+            </div>
+            <p>La sustitución de comandos permite usar la <strong>SALIDA</strong> de un comando como argumento de otro. La shell ejecuta el comando interno y reemplaza la expresión por su resultado automáticamente en la línea de ejecución.</p>
+            <div class="stack">
+                <h4 class="eyebrow">// Comparación de Métodos de Sustitución:</h4>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead class="u-upper">
+                            <tr>
+                                <th>Sintaxis moderna: $(comando)</th>
+                                <th>Sintaxis clásica: `comando`</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td class="stack">
+                                    <code class="t-green u-block">$ ls -la $(which cat)</code> <code class="t-green u-block">$ echo $(python3 -c 'print("hola")')</code> <code class="t-green u-block">$ echo $(ls)</code>
+                                    <p class="t-muted"><span class="t-green u-bold">✓ Recomendada:</span> Es altamente legible y permite el anidamiento directo de comandos.</p>
+                                    <code class="t-muted u-block">echo "la ruta es: $(which cat)"</code>
+                                </td>
+                                <td class="stack">
+                                    <code class="t-amber u-block">$ ls -la `which cat`</code> <code class="t-amber u-block">$ echo `python3 -c 'print("hola")'`</code> <code class="t-amber u-block">$ echo `ls`</code>
+                                    <p class="t-muted"><span class="t-amber u-bold">⚠️ Antigua:</span> Es propensa a confusiones visuales y resulta difícil de anidar y leer.</p>
+                                    <code class="t-muted u-block">echo "la ruta es: `which cat`"</code>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--neutral">Mecanismo</span>
+                    <h3 class="cmd__name">$() y ` ` — Ejecución e Inyección</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong> Sustituye la expresión evaluada por la salida estándar del comando ejecutado. Su propósito fundamental radica en capturar dinámicamente el resultado de un comando secundario para transferirlo directamente como argumento de un comando principal.</p>
+                <div class="facts">
+                    <div class="fact">
+                        <span class="fact__label">// Sintaxis operativa:</span><br>
+                        comando1 $(comando2)<br>
+                        comando1 `comando2`
+                    </div>
+                    <div class="fact">
+                        <span class="fact__label">// Caso de aplicación práctica:</span><br>
+                        Encontrar de forma dinámica la ruta exacta del binario <code>cat</code> y pasársela a <code>ls</code> para validar sus metadatos detallados.
+                    </div>
+                </div>
+                <div class="term" data-sim="sec6-command-substitution" data-title="tty_register // simulate --command-substitution" data-cwd="~"></div>
+                <div class="stack u-mono">
+                    <h4 class="eyebrow">// Casos prácticos de command substitution:</h4>
+                    <div class="stack">
+                        <div class="stack"><code class="t-green">$ ls -la $(which cat)</code> <span class="t-muted"># Ver detalles del ejecutable cat.</span></div>
+                        <div class="stack"><code class="t-green">$ ls -la $(which python3)</code> <span class="t-muted"># Ver dónde está instalado python3.</span></div>
+                        <div class="stack"><code class="t-green">$ echo $(python3 -c 'print("hola mundo")')</code> <span class="t-muted"># Ejecutar Python desde bash de forma integrada.</span></div>
+                        <div class="stack"><code class="t-green">$ cat fichero$(( 1+1 )).txt</code> <span class="t-muted"># Abrir fichero2.txt combinando aritmética en la misma instrucción.</span></div>
+                    </div>
+                    <p class="u-xs t-muted u-italic divided">Nota: <code class="t-muted">$(which cat)</code> con un comando interno mal escrito producirá un error controlado del subproceso interno, pero bash continuará la ejecución global de la línea.</p>
+                </div>
+                <h4 class="eyebrow">Comportamiento por distribución:</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td class="stack"><code class="t-green u-block">$ ls -la $(which cat)</code> <code class="t-green u-block">$ ls -la `which cat`</code> <code class="t-green u-block">$ echo $(ls)</code> <span class="t-muted u-block"><code>$(which cat)</code> ejecuta internamente el comando, obtiene la cadena <code>/bin/cat</code>, e inmediatamente <code>ls -la</code> recibe y opera sobre esa ruta.</span></td>
+                                <td class="stack"><code class="t-green u-block">$ ls -la $(which bash)</code> <code class="t-green u-block">$ echo $(uname -r)</code> <span class="t-muted u-block">Comportamiento idéntico en Arch Linux.</span></td>
+                                <td class="stack"><code class="t-green u-block">$ ls -la $(which bash)</code> <code class="t-green u-block">$ echo $(uname -r)</code> <span class="t-muted u-block">Comportamiento idéntico en Fedora.</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+        </section>
+        <section id="seccion6-comillas-shell" class="card" data-toc>
+            <div class="stack">
+                <span class="u-bold t-green u-upper u-mono">Sección 6 — Conceptos Avanzados del Sistema de Ficheros y Shell</span>
+                <h2 class="card__title">6. Comillas en la Shell de Linux</h2>
+            </div>
+            <p>Las comillas controlan el nivel de <strong>interpretación</strong> o expansión que la shell aplica a los caracteres especiales dentro de una cadena de texto. Existen tres tipos de entrecomillado con comportamientos totalmente opuestos:</p>
+            <div class="stack">
+                <h4 class="eyebrow">// Tipos de Comillas y su Mecánica de Escape:</h4>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead class="u-upper">
+                            <tr>
+                                <th>Comillas Dobles (")</th>
+                                <th>Comillas Simples (')</th>
+                                <th>Invertida / Escape (\)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td class="stack">
+                                    <span class="u-bold u-block">Expansión Parcial (Weak Quoting):</span>
+                                    <p>Protege la mayoría de caracteres especiales, pero <strong>PERMITE</strong> expandir:</p>
+                                    <ul class="stack t-muted">
+                                        <li>Variables (<code class="t-green">$VAR</code>)</li>
+                                        <li>Sustituciones (<code class="t-green">$(comando)</code>)</li>
+                                        <li>Aritmética (<code class="t-green">$((op))</code>)</li>
+                                    </ul>
+                                    <p class="t-amber">Evita la expansión de rutas con wildcards como <code>*</code> y <code>?</code>.</p>
+                                </td>
+                                <td class="stack">
+                                    <span class="u-bold u-block">Literal Absoluto (Strong Quoting):</span>
+                                    <p>Protege <strong>TODOS</strong> los caracteres especiales de manera estricta.</p>
+                                    <p class="t-red">Todo lo que esté dentro se convierte en texto plano literal.</p>
+                                    <p class="t-muted">No se expanden variables, ni comandos, ni operaciones.</p>
+                                    <span class="t-muted u-block">Ideal para pasar cadenas íntegras a lenguajes como Python o AWK desde la terminal.</span>
+                                </td>
+                                <td class="stack">
+                                    <span class="u-bold u-block">Escape de Carácter Único:</span>
+                                    <p>Invalida el significado especial únicamente del <strong>SIGUIENTE</strong> carácter inmediato.</p>
+                                    <p class="t-muted">Permite usar espacios, signos de dólar o comillas dentro de textos sin romper la sintaxis.</p>
+                                    <span class="t-muted u-block">Equivale a envolver un solo carácter entre comillas simples.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--neutral">Uso Común</span>
+                    <h3 class="cmd__name">echo "..." — Entrecomillado doble con expansión</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong> Permite imprimir textos compuestos manteniendo intactos los espacios múltiples, pero dándole libertad a la shell para inyectar los valores dinámicos de las variables de entorno o sustituciones de comandos.</p>
+                <div class="term" data-sim="sec6-quotes-double" data-title="tty_register // simulate --quotes-double" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--neutral">Uso Común</span>
+                    <h3 class="cmd__name">echo '...' — Entrecomillado simple literal</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong> Anula de forma masiva cualquier superpoder que tengan los caracteres dentro de la cadena. Es la herramienta mandatoria cuando necesitas documentar o imprimir sintaxis de código de forma cruda sin interferencias de la shell.</p>
+                <div class="term" data-sim="sec6-quotes-single" data-title="tty_register // simulate --quotes-single" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--neutral">Uso Común</span>
+                    <h3 class="cmd__name">echo \ — Escape selectivo de caracteres</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong> Permite neutralizar un único carácter especial en una posición exacta sin necesidad de abrir o cerrar bloques completos de comillas en la línea de comandos.</p>
+                <div class="term" data-sim="sec6-quotes-escape" data-title="tty_register // simulate --quotes-escape" data-cwd="~"></div>
+            </article>
+            <div class="stack u-mono">
+                <h4 class="eyebrow">// Cuadro analítico de control de comillas:</h4>
+                <div class="stack">
+                    <div class="stack"><code class="t-green">$ echo "El usuario actual es $USER"</code> <span class="t-muted"># Expande a: El usuario actual es root</span></div>
+                    <div class="stack"><code class="t-green">$ echo 'El usuario actual es $USER'</code> <span class="t-muted"># Expande a: El usuario actual es $USER</span></div>
+                    <div class="stack"><code class="t-green">$ echo El usuario actual es \$USER</code> <span class="t-muted"># Expande a: El usuario actual es $USER</span></div>
+                    <div class="stack"><code class="t-green">$ echo "El total es \$5"</code> <span class="t-muted"># Combina comillas dobles con escape: El total es $5</span></div>
+                </div>
+            </div>
+            <h4 class="eyebrow">Comportamiento por distribución:</h4>
+            <div class="table-wrap">
+                <table class="table table--distro">
+                    <thead class="u-upper">
+                        <tr>
+                            <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                            <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                            <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                        </tr>
+                    </thead>
+                    <tbody class="t-muted">
+                        <tr>
+                            <td class="stack"><code class="t-green u-block">$ echo "Hola Mundo"</code> <code class="t-green u-block">$ echo 'Precio: $5'</code> <span class="t-muted u-block">El comportamiento de las comillas está unificado por completo bajo el estándar POSIX de la shell Bash.</span></td>
+                            <td class="stack"><code class="t-green u-block">$ echo "Hola Mundo"</code> <code class="t-green u-block">$ echo 'Precio: $5'</code> <span class="t-muted u-block">Idéntico en Arch Linux, aplicando las mismas reglas estrictas de filtrado de variables.</span></td>
+                            <td class="stack"><code class="t-green u-block">$ echo "Hola Mundo"</code> <code class="t-green u-block">$ echo 'Precio: $5'</code> <span class="t-muted u-block">Idéntico en Fedora Linux sin ninguna variación funcional.</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section id="seccion6-escapando-caracteres" class="card" data-toc>
+            <div class="stack">
+                <span class="u-bold t-green u-upper u-mono">Sección 6 — Conceptos Avanzados del Sistema de Ficheros y Shell</span>
+                <h2 class="card__title">7. Escapando Caracteres Especiales</h2>
+            </div>
+            <p>La barra invertida (<code class="t-green u-mono">\</code>) es el carácter de escape de la shell. Colocado antes de un carácter especial, le quita su significado especial y lo trata como un literal.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--neutral">Comando</span>
+                    <h3 class="cmd__name">\carácter — Carácter de escape</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong> La barra invertida escapa el siguiente carácter: lo convierte en un carácter literal sin significado especial para la shell. Es equivalente a encerrar ese único carácter entre comillas simples.</p>
+                <div class="facts">
+                    <div class="fact">
+                        <span class="fact__label">// Uso sintáctico:</span><br>
+                        \<span>carácter_especial</span>
+                    </div>
+                    <div class="fact">
+                        <span class="fact__label">// Para qué sirve:</span><br>
+                        Usar caracteres especiales como literales: espacios en nombres de ficheros, asteriscos literales, signos de dólar, etc.
+                    </div>
+                </div>
+                <div class="term" data-sim="sec6-backslash-escape" data-title="tty_register // simulate --backslash-escape" data-cwd="~"></div>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td class="stack"><code class="t-green u-block">$ ls -la nombre\ separado.txt</code> <code class="t-green u-block">$ echo \*</code> <code class="t-green u-block">$ echo \$((2+2))</code> <code class="t-green u-block">$ echo "expansion: $(which cat), no expansion: \$(which cat)"</code> <span class="t-muted u-block u-xs"><code>\$(which cat)</code> imprime literalmente: <code>$(which cat)</code> en lugar de ejecutarlo.</span></td>
+                                <td class="stack"><code class="t-green u-block">$ ls -la nombre\ separado.txt</code> <code class="t-green u-block">$ echo \*</code> <span class="t-muted u-block">Identico en Arch.</span></td>
+                                <td class="stack"><code class="t-green u-block">$ ls -la nombre\ separado.txt</code> <code class="t-green u-block">$ echo \*</code> <span class="t-muted u-block">Identico en Fedora.</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--neutral">Comando</span>
+                    <h3 class="cmd__name">echo -e — Secuencias de escape interpretadas</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong> Con la opción <code class="t-green u-mono">-e</code>, echo interpreta las secuencias de escape especiales dentro de las comillas dobles. Sin <code class="t-green u-mono">-e</code> estas secuencias se imprimen como texto literal.</p>
+                <div class="facts">
+                    <div class="fact">
+                        <span class="fact__label">// Uso sintáctico:</span><br>
+                        echo -e "texto con \n salto de línea"
+                    </div>
+                    <div class="fact">
+                        <span class="fact__label">// Para qué sirve:</span><br>
+                        Controlar el formato de salida en la terminal: saltos de línea, tabulaciones, alertas sonoras y otros caracteres de control.
+                    </div>
+                </div>
+                <div class="term" data-sim="sec6-echo-escape-sequences" data-title="tty_register // simulate --echo-escape-sequences" data-cwd="~"></div>
+                <div class="stack">
+                    <h4 class="eyebrow">// Secuencias de escape con echo -e:</h4>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead class="u-upper">
+                                <tr>
+                                    <th>Opción / Patrón</th>
+                                    <th>Descripción</th>
+                                </tr>
+                            </thead>
+                            <tbody class="t-muted">
+                                <tr>
+                                    <td class="u-bold t-green">\n</td>
+                                    <td>Nueva línea (newline). Salta al siguiente renglón.</td>
+                                </tr>
+                                <tr>
+                                    <td class="u-bold t-green">\t</td>
+                                    <td>Tabulador horizontal. Inserta un espacio de tabulación.</td>
+                                </tr>
+                                <tr>
+                                    <td class="u-bold t-green">\a</td>
+                                    <td>Alerta (alert/bell). Emite un pitido sonoro en la terminal.</td>
+                                </tr>
+                                <tr>
+                                    <td class="u-bold t-green">\r</td>
+                                    <td>Retorno de carro. Mueve el cursor al inicio de la línea actual.</td>
+                                </tr>
+                                <tr>
+                                    <td class="u-bold t-green">\\</td>
+                                    <td>Barra invertida literal (para imprimir una \ real).</td>
+                                </tr>
+                                <tr>
+                                    <td class="u-bold t-green">\"</td>
+                                    <td>Comilla doble literal dentro de una cadena entre comillas dobles.</td>
+                                </tr>
+                                <tr>
+                                    <td class="u-bold t-green">\0nnn</td>
+                                    <td>Carácter con valor octal nnn.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td class="stack"><code class="t-green u-block">$ echo -e "\t texto tabulado"</code> <code class="t-green u-block">$ echo -e "linea1\nlinea2"</code> <code class="t-green u-block">$ echo -e "\a"</code> <code class="t-green u-block">$ echo "texto\n" <span class="t-muted"># sin -e: literal</span></code> <code class="t-green u-block">$ echo -e "texto\n" <span class="t-muted"># con -e: salto</span></code> <span class="t-muted u-block u-xs">Sin -e: echo imprime \n como dos caracteres literales. Con -e: realiza el salto de línea.</span></td>
+                                <td class="stack"><code class="t-green u-block">$ echo -e "\t tabulado"</code> <code class="t-green u-block">$ echo -e "linea1\nlinea2"</code> <span class="t-muted u-block">Identico en Arch.</span></td>
+                                <td class="stack"><code class="t-green u-block">$ echo -e "\t tabulado"</code> <code class="t-green u-block">$ echo -e "linea1\nlinea2"</code> <span class="t-muted u-block">Identico en Fedora.</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+            <div class="stack">
+                <h4 class="eyebrow">// Resumen: qué suprime cada tipo de comilla</h4>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead class="u-upper">
+                            <tr>
+                                <th>Comillas dobles ""</th>
+                                <th>Comillas simples ''</th>
+                                <th>Barra invertida \</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td>Suprime wildcards, preserva espacios. Permite: $VAR $((expr)) $(comando) `comando`. <code class="t-amber u-block">$ echo "precio: $5"</code> <span class="t-muted u-xs">→ precio: (variable $5 probablemente vacía)</span></td>
+                                <td>Suprime TODO. Texto 100% literal. Nada se expande. <code class="t-green u-block">$ echo 'precio: $5'</code> <span class="t-muted u-xs">→ precio: $5 (literal, correcto para precios)</span></td>
+                                <td>Escapa exactamente UN carácter. Equivale a '' de un carácter.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <section id="seccion6-cheatsheet" class="card" data-toc>
+            <div class="stack">
+                <span class="u-bold t-green u-upper u-mono">Sección 6 — Conceptos Avanzados del Sistema de Ficheros y Shell</span>
+                <h2 class="card__title">8. Resumen Rápido — Cheatsheet Sección 6</h2>
+            </div>
+            <p>Guía de referencia rápida y comandos esenciales para repasar las estructuras del sistema de ficheros, enlaces, comodines y mecanismos de expansión de la shell.</p>
+            <div class="stack">
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead class="u-upper">
+                            <tr>
+                                <th>Comando / Expresión</th>
+                                <th>Función</th>
+                                <th>Categoría</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td class="u-bold t-green">df -i</td>
+                                <td>Ver uso de inodos del sistema de ficheros.</td>
+                                <td class="t-muted u-bold">Inodos</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-green">ls -i / ls -li</td>
+                                <td>Mostrar número de inodo de ficheros.</td>
+                                <td class="t-muted u-bold">Inodos</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-green">stat fichero</td>
+                                <td>Info detallada del inodo (permisos, fechas).</td>
+                                <td class="t-muted u-bold">Inodos</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-green u-mono">ln -s origen nombre</td>
+                                <td>Crear enlace simbólico (soft link).</td>
+                                <td class="t-blue u-bold">Enlaces</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-green">ln origen nombre</td>
+                                <td>Crear enlace duro (hard link).</td>
+                                <td class="t-blue u-bold">Enlaces</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-green">ls -la <span class="t-muted">(l al inicio)</span></td>
+                                <td>Identificar enlaces simbólicos en listado.</td>
+                                <td class="t-blue u-bold">Enlaces</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-green">ls -li <span class="t-muted">(mismo inode)</span></td>
+                                <td>Verificar que dos ficheros son hard links.</td>
+                                <td class="t-blue u-bold">Enlaces</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-amber">*</td>
+                                <td>Wildcard: cualquier cadena de caracteres.</td>
+                                <td class="t-amber u-bold">Wildcards</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-amber">?</td>
+                                <td>Wildcard: exactamente un carácter.</td>
+                                <td class="t-amber u-bold">Wildcards</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-amber">[abc] / [!abc]</td>
+                                <td>Wildcard: conjunto / negación de conjunto.</td>
+                                <td class="t-amber u-bold">Wildcards</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-amber">[[:digit:]] [[:alpha:]]</td>
+                                <td>Clases POSIX para wildcards.</td>
+                                <td class="t-amber u-bold">Wildcards</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-green">echo texto</td>
+                                <td>Mostrar texto o resultado de expansiones.</td>
+                                <td class="t-muted u-bold">Shell</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-green">echo -e "\n \t"</td>
+                                <td>Interpretar secuencias de escape.</td>
+                                <td class="t-muted u-bold">Shell</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-violet">echo ~</td>
+                                <td>Expansión de tilde al home del usuario.</td>
+                                <td class="t-violet u-bold">Expansiones</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-violet">echo $((2+2))</td>
+                                <td>Expansión aritmética.</td>
+                                <td class="t-violet u-bold">Expansiones</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-violet">echo {1..10}</td>
+                                <td>Expansión de llaves con rango.</td>
+                                <td class="t-violet u-bold">Expansiones</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-violet">echo {a,b,c}</td>
+                                <td>Expansión de llaves con lista.</td>
+                                <td class="t-violet u-bold">Expansiones</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-blue">$(comando)</td>
+                                <td>Sustitución de comandos (moderna).</td>
+                                <td class="t-blue u-bold">comando Subst.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-blue">`comando`</td>
+                                <td>Sustitución de comandos (clásica).</td>
+                                <td class="t-blue u-bold">comando Subst.</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-orange">"texto"</td>
+                                <td>Comillas dobles: permite expansiones.</td>
+                                <td class="t-orange u-bold">Comillas</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-orange">'texto'</td>
+                                <td>Comillas simples: todo literal.</td>
+                                <td class="t-orange u-bold">Comillas</td>
+                            </tr>
+                            <tr>
+                                <td class="u-bold t-orange">\carácter</td>
+                                <td>Escapa un solo carácter especial.</td>
+                                <td class="t-orange u-bold">Escape</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <div class="u-center">
+            <p class="t-muted u-mono">
+                ¡Fin de la Sección 6 — La Shell de Linux!<br>
+                <span class="t-green u-bold">Practica en tu terminal y domina estos comandos.</span>
+            </p>
+        </div>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para mostrar la navegación y las terminales interactivas.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/data/simulations/seccion6.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/scroll-spy.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

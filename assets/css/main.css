@@ -1,0 +1,19 @@
+/* ==========================================================================
+   main.css — punto de entrada de la hoja de estilos
+   Arquitectura en capas (ITCSS + @layer). El orden de las capas decide la
+   precedencia, no la especificidad:
+
+     tokens      → variables de diseño (colores, espacios, tipografía, temas)
+     base        → reset y estilos de elementos HTML sin clases
+     layout      → estructura de página (shell, header, sidebar, grid)
+     components  → piezas reutilizables (card, cmd, table, term, keycard…)
+     utilities   → ayudantes de una sola responsabilidad (t-*, u-*)
+   ========================================================================== */
+
+@layer tokens, base, layout, components, utilities;
+
+@import url('tokens.css') layer(tokens);
+@import url('base.css') layer(base);
+@import url('layout.css') layer(layout);
+@import url('components.css') layer(components);
+@import url('utilities.css') layer(utilities);

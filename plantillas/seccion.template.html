@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 1) Título y descripción de la sección nueva -->
+    <title>Sección N · Título — Linux Core Engine</title>
+    <meta name="description" content="Resumen de una línea de la sección.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<!-- 2) data-page debe coincidir con el `id` registrado en assets/js/config/site.js -->
+<body data-page="seccionN" data-root="../">
+
+    <!-- El header, el menú lateral, el paginador y el footer los genera app-shell.js.
+         Aquí solo va el contenido: un <section class="card" data-toc id="..."> por tema. -->
+    <main id="content" class="content">
+
+        <section id="tema-1" class="card" data-toc>
+            <h2 class="card__title">1. Título del tema</h2>
+            <p>Texto introductorio.</p>
+
+            <h4 class="eyebrow">Subtítulo pequeño</h4>
+            <ul>
+                <li><strong>Término</strong>: explicación.</li>
+            </ul>
+
+            <!-- Ficha de un comando -->
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">nombre — qué hace</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong> …</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong> <code>nombre [opciones]</code></p>
+
+                <!-- Tabla por distribución -->
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead>
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>$ nombre<br><span class="t-green">Nota.</span></td>
+                                <td>$ nombre</td>
+                                <td>$ nombre</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Terminal simulada: el comando y la salida van en assets/js/data/simulations/seccionN.js -->
+                <div class="term" data-sim="nombre-ejemplo" data-title="tty // nombre" data-cwd="~"></div>
+            </article>
+
+            <!-- Atajos de teclado (data-tone: green | blue | cyan | amber | orange | violet | red) -->
+            <div class="keygrid">
+                <div class="keycard" data-tone="green">
+                    <kbd class="keycard__key">Ctrl + A</kbd>
+                    <p class="keycard__desc">Mueve el cursor al <strong class="hl">PRINCIPIO</strong> de la línea.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript.</p></noscript>
+
+    <!-- 3) Scripts: el orden importa. Cambia seccionN por el nombre de tu archivo de simulaciones. -->
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/data/simulations/seccionN.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/scroll-spy.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>
