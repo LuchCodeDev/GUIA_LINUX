@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sección 4 · La Shell de Linux — Linux Core Engine</title>
+    <meta name="description" content="Comandos básicos, documentación, expresiones lógicas, alias y atajos de la shell de Linux.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion4" data-root="../">
+
+    <main id="content" class="content">
+        <section id="intro" class="card" data-toc>
+            <h2 class="card__title">1. La Shell de Linux</h2>
+            <p>La shell (o interfaz de línea de comandos) es un programa que permite al usuario interactuar con el sistema operativo mediante comandos de texto. Es el intermediario entre el usuario y el kernel de Linux.</p>
+            <div class="stack">
+                <h4 class="eyebrow">Tipos de shell más comunes:</h4>
+                <ul class="stack t-muted">
+                    <li><strong>bash (Bourne Again SHell)</strong>: La más utilizada por defecto en la mayoría de distribuciones Linux.</li>
+                    <li><strong>zsh (Z Shell)</strong>: Muy popular en Arch Linux y usada por defecto en macOS desde Catalina.</li>
+                    <li><strong>sh (Bourne Shell)</strong>: La shell original de Unix.</li>
+                    <li><strong>fish</strong>: Shell moderna con autocompletado avanzado.</li>
+                </ul>
+            </div>
+            <h4 class="eyebrow">Ejemplos por distribución</h4>
+            <div class="table-wrap">
+                <table class="table table--distro">
+                    <thead class="u-upper">
+                        <tr>
+                            <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                            <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                            <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                        </tr>
+                    </thead>
+                    <tbody class="t-muted">
+                        <tr>
+                            <td>
+                                $ echo $SHELL<br>
+                                # Generalmente bash<br>
+                                # /bin/bash<br>
+                                <span class="t-green">bash es la shell por defecto.</span>
+                            </td>
+                            <td>
+                                $SHELL<br>
+                                # bash o zsh según config<br>
+                                # /bin/bash o /bin/zsh<br>
+                                <span class="t-green">Arch usa bash; zsh es muy popular aquí.</span>
+                            </td>
+                            <td>
+                                $ echo $SHELL<br>
+                                # Generalmente bash<br>
+                                # /bin/bash<br>
+                                <span class="t-green">bash es la shell por defecto.</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <!-- Simulador de Terminal -->
+            <div class="term" data-sim="echo-shell" data-title="tty_register // simulate --echo-shell" data-cwd="~"></div>
+        </section>
+        <section id="basicos" class="card" data-toc>
+            <h2 class="card__title">2. Comandos Básicos de la Shell</h2>
+            <!-- history -->
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">history</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong> Muestra el historial de comandos ejecutados en la shell. Cada línea tiene un número de identificación.</p>
+                <p class="meta"><strong class="meta__label">Uso: </strong> <code>history [opciones]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve: </strong> Permite ver, buscar y reutilizar comandos que ya ejecutaste anteriormente. Muy útil para no tener que escribir comandos largos de nuevo.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td>
+                                    $ history<br>
+                                    $ history 20<br>
+                                    $ !55<br>
+                                    <span class="t-green">Muestra todo el historial. history 20 = últimos 20. !55 re-ejecuta el comando 55.</span>
+                                </td>
+                                <td>
+                                    $ history<br>
+                                    $ history 10<br>
+                                    $ !23<br>
+                                    <span class="t-green">Igual en Arch. El historial se guarda en ~/.bash_history o ~/.zsh_history según la shell.</span>
+                                </td>
+                                <td>
+                                    $ history<br>
+                                    $ history 5<br>
+                                    $ !10<br>
+                                    <span class="t-green">Igual en Fedora. El historial se guarda en ~/.bash_history.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="history" data-title="tty_register // simulate --history" data-cwd="~"></div>
+            </article>
+            <!-- clear -->
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">clear</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>  Limpia la pantalla de la terminal, dejando el cursor en la parte superior. Equivalente al atajo Ctrl + L.</p>
+                <p class="meta"><strong class="meta__label">Uso: </strong> <code>clear</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve: </strong> Limpiar la terminal cuando hay mucho texto acumulado para trabajar con mayor claridad.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td>
+                                    $ clear<br>
+                                    <span class="t-green">Identico en todas las distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ clear<br>
+                                    <span class="t-green">Identico en todas las distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ clear<br>
+                                    <span class="t-green">Identico en todas las distribuciones.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="clear" data-title="tty_register // simulate --clear" data-cwd="~"></div>
+            </article>
+            <!-- type -->
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">type</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong> Indica de qué tipo es un comando: si es un builtin de la shell, un alias, una función, o un programa externo con su ruta.</p>
+                <p class="meta"><strong class="meta__label">Uso: </strong> <code>type [comando]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve: </strong> Saber si un comando es interno de la shell (builtin), un alias creado por ti, o un ejecutable externo ubicado en el sistema de archivos.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td>
+                                    $ type cd<br>
+                                    $ type ls<br>
+                                    $ type which<br>
+                                    $ type cp<br>
+                                    <span class="t-green">cd: builtin | ls: alias (generalmente) | which: hashed | cp: /usr/bin/cp</span>
+                                </td>
+                                <td>
+                                    $ type cd<br>
+                                    $ type ls<br>
+                                    $ type which<br>
+                                    <span class="t-green">Mismo funcionamiento. En zsh puede dar resultados ligeramente distintos.</span>
+                                </td>
+                                <td>
+                                    $ type cd<br>
+                                    $ type ls<br>
+                                    $ type cp<br>
+                                    <span class="t-green">Mismo funcionamiento que en Debian.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div>
+                    <strong class="t-blue">Resultados posibles del comando type:</strong>
+                    <ul class="stack t-muted">
+                        <li><code>is a shell builtin: El comando es interno de la shell (ej: cd, help)</code></li>
+                        <li><code>is aliased to: El comando es un alias (ej: ls → ls --color=auto)</code></li>
+                        <li><code>is hashed: La ruta ya fue resuelta y guardada en la hash table para mayor velocidad</code></li>
+                        <li><code>is /ruta/al/ejecutable: Programa externo con su ubicacion en el sistema</code></li>
+                    </ul>
+                </div>
+                <div>
+                    <strong class="t-amber">Curiosidad: ¿Qué significa 'is hashed'?</strong><br/>
+                    <p class="t-muted">Cuando la shell dice que un comando 'is hashed', significa que ya resolvio su ruta y la guardo en una hash table para acceder a ella mas rapido en el futuro. Esto evita buscar el archivo en el sistema cada vez que se ejecuta.</p>
+                    <div class="u-mono">
+                        $ hash # Ver todos los comandos hasheados<br>
+                        $ hash -r # Limpiar la hash table
+                    </div>
+                </div>
+                <div class="term" data-sim="type" data-title="tty_register // simulate --type" data-cwd="~"></div>
+            </article>
+            <!-- ls -->
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">ls</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Lista el contenido de un directorio. Es uno de los comandos más utilizados en Linux.</p>
+                <p class="meta"><strong class="meta__label">Uso: </strong> <code>ls [opciones] [directorio]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve: </strong> Ver los archivos y carpetas de un directorio. Con distintas opciones se puede ver información detallada como permisos, propietario, tamaño y fecha de modificación.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td>
+                                    $ ls<br>
+                                    $ ls -l<br>
+                                    $ ls -la<br>
+                                    $ ls -lah<br>
+                                    $ ls -lah Escritorio/<br>
+                                    <span class="t-green">En Debian/Ubuntu la carpeta es 'Escritorio' en español.</span>
+                                </td>
+                                <td>
+                                    $ ls<br>
+                                    $ ls -l<br>
+                                    $ ls -la<br>
+                                    $ ls -lah<br>
+                                    $ ls -lah Desktop/<br>
+                                    <span class="t-green">En Arch el directorio por defecto suele ser 'Desktop' en inglés.</span>
+                                </td>
+                                <td>
+                                    $ ls<br>
+                                    $ ls -l<br>
+                                    $ ls -la<br>
+                                    $ ls -lah<br>
+                                    $ ls -lah Escritorio/<br>
+                                    <span class="t-green">En Fedora suele ser 'Escritorio' en español como en Debian.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div>
+                    <strong class="t-blue">Opciones más importantes de ls:</strong><br/>
+                    <ul class="stack t-muted">
+                        <li>
+                            -l → Muestra listado largo con permisos, propietario, tamaño y fecha.<br>
+                        </li>
+                        <li>
+                            -a → Muestra archivos ocultos (los que empiezan con punto).<br>
+                        </li>
+                        <li>
+                            -h → Muestra el tamaño en formato legible (KB, MB, GB).<br>
+                        </li>
+                        <li>
+                            -lah → Combinación de los tres anteriores. La más completa y usada.<br>
+                        </li>
+                    </ul>
+                </div>
+                <div class="term" data-sim="ls-lah" data-title="tty_register // simulate --ls-lah" data-cwd="~"></div>
+            </article>
+        </section>
+        <section id="documentacion" class="card" data-toc>
+            <h2 class="card__title">3. Obteniendo información de los Comandos</h2>
+            <p>Linux ofrece varios sistemas de documentación integrados. Aquí los vemos de menor a mayor profundidad:</p>
+            <!-- help -->
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">help</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong> Muestra información de ayuda sobre los comandos internos (builtins) de la shell bash. Solo funciona con builtins, no con programas externos.</p>
+                <p class="meta"><strong class="meta__label">Uso: </strong> <code>help [comando_builtin]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve: </strong>Consultar rapidamente como funciona un comando interno de bash, como cd, type, alias, echo, etc. Si intentas usarlo con un programa externo como ls, te dira que no lo conoce.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td>
+                                    $ help<br>
+                                    $ help type<br>
+                                    $ help help<br>
+                                    $ help cd<br>
+                                    <span class="t-green">Disponible en bash. Si usas zsh no existira este comando.</span>
+                                </td>
+                                <td>
+                                    $ help<br>
+                                    $ help type<br>
+                                    $ help cd<br>
+                                    <span class="t-green">Disponible solo en bash. En zsh usar 'man zshbuiltins'.</span>
+                                </td>
+                                <td>
+                                    $ help<br>
+                                    $ help type<br>
+                                    $ help cd<br>
+                                    <span class="t-green">Disponible en bash igual que en Debian.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="help-builtin" data-title="tty_register // simulate --help-builtin" data-cwd="~"></div>
+            </article>
+            <!-- man -->
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">man</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Abre el manual completo (manual pages) de un comando o programa. Es la forma más completa de obtener documentación en Linux.</p>
+                <p class="meta"><strong class="meta__label">Uso: </strong><code>man [comando]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve: </strong>Leer la documentacion detallada y oficial de cualquier comando del sistema. Incluye descripcion, todas las opciones, ejemplos y errores posibles. Para salir del manual presiona 'q'.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td>
+                                    $ man ls<br>
+                                    $ man cp<br>
+                                    $ man bash<br>
+                                    <span class="t-green">En Debian/Ubuntu puede ser necesario instalar: sudo apt install man-db</span>
+                                </td>
+                                <td>
+                                    $ man ls<br>
+                                    $ man pacman<br>
+                                    $ man bash<br>
+                                    <span class="t-green">En Arch: sudo pacman -S man-db man-pages</span>
+                                </td>
+                                <td>
+                                    $ man ls<br>
+                                    $ man dnf<br>
+                                    $ man bash<br>
+                                    <span class="t-green">En Fedora: sudo dnf install man-db</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div>
+                    <strong class="t-blue"> Navegación dentro del manual:</strong><br/>
+                    <ul class="stack t-muted">
+                        <li>
+                            q → Salir del manual.<br>
+                        </li>
+                        <li>
+                            Flechas o j/k → Moverse línea a línea.<br>
+                        </li>
+                        <li>
+                            Espacio → Avanzar una página.<br>
+                        </li>
+                        <li>/palabra → Buscar una palabra dentro del manual.</li>
+                        <li>n → Siguiente coincidencia de búsqueda. N: Anterior.</li>
+                    </ul>
+                </div>
+                <div class="term" data-sim="man" data-title="tty_register // simulate --man" data-cwd="~"></div>
+            </article>
+            <!-- info -->
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">info</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Sistema de documentación alternativo al manual (man). Provee información más detallada en formato hipertexto.</p>
+                <p class="meta"><strong class="meta__label">Uso: </strong>info [comando]</p>
+                <p class="meta"><strong class="meta__label">Para qué sirve: </strong> Para que sirve: Obtener documentación mas extensa que man para comandos del proyecto GNU. No todos los comandos tienen pagina info; en ese caso redirige al manual.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td>
+                                    $ info ls<br>
+                                    $ info bash<br>
+                                    $ info coreutils<br>
+                                    <span class="t-green">Puede requerir: sudo apt install info</span>
+                                </td>
+                                <td>
+                                    $ info ls<br>
+                                    $ info bash<br>
+                                    <span class="t-green">Puede requerir: sudo pacman -S texinfo</span>
+                                </td>
+                                <td>
+                                    $ info ls<br>
+                                    $ info bash<br>
+                                    <span class="t-green">Puede requerir: sudo dnf install info</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="info" data-title="tty_register // simulate --info" data-cwd="~"></div>
+            </article>
+            <!-- whatis -->
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">whatis</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Muestra una descripcion muy breve (una sola linea) de un comando. Consulta la base de datos del manual.</p>
+                <p class="meta"><strong class="meta__label">Uso: </strong> <code>whatis [comando]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve: </strong> Obtener en segundos una descripcion corta de para que sirve un comando, sin tener que abrir el manual completo.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td>
+                                    $ whatis ls<br>
+                                    $ whatis cd<br>
+                                    $ whatis type<br>
+                                    $ whatis cp<br>
+                                    <span class="t-green">Puede requerir ejecutar 'sudo mandb' para actualizar la base de datos.</span>
+                                </td>
+                                <td>
+                                    $ whatis ls<br>
+                                    $ whatis cd<br>
+                                    $ whatis type<br>
+                                    <span class="t-green">Puede requerir ejecutar 'sudo mandb' para actualizar la base de datos.</span>
+                                </td>
+                                <td>
+                                    $ whatis ls<br>
+                                    $ whatis cd<br>
+                                    $ whatis type<br>
+                                    <span class="t-green">Puede requerir ejecutar 'sudo mandb' para actualizar la base de datos.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="whatis" data-title="tty_register // simulate --whatis" data-cwd="~"></div>
+            </article>
+            <!-- apropos -->
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">apropos</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Busca en las descripciones de los manuales por una palabra clave. Devuelve todos los comandos relacionados con ese termino.</p>
+                <p class="meta"><strong class="meta__label">Uso: </strong> <code>apropos [palabra_clave]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve: </strong> Encontrar que comando usar cuando no recuerdas su nombre exacto pero sabes para que sirve. Por ejemplo, si no recuerdas como se lista un directorio, buscas 'apropos directory'.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td>
+                                    $ apropos directory<br>
+                                    $ apropos 'list directory'<br>
+                                    $ apropos copy<br>
+                                    <span class="t-green">Puede requerir 'sudo mandb' si la base de datos no esta actualizada.</span>
+                                </td>
+                                <td>
+                                    $ apropos directory<br>
+                                    $ apropos network<br>
+                                    $ apropos copy<br>
+                                    <span class="t-green">Puede requerir 'sudo mandb'. Equivalente a 'man -k'.</span>
+                                </td>
+                                <td>
+                                    $ apropos directory<br>
+                                    $ apropos network<br>
+                                    $ apropos copy<br>
+                                    <span class="t-green">Puede requerir 'sudo mandb'. Equivalente a 'man -k'.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div>
+                    <strong class="t-amber">Nota:</strong><br/>
+                    <p class="t-muted">apropos es equivalente a man -k. Ambos buscan en las descripciones de las páginas del manual.</p>
+                </div>
+                <div class="term" data-sim="apropos" data-title="tty_register // simulate --apropos" data-cwd="~"></div>
+            </article>
+            <!-- --help -->
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">help y -h (opciones de ayuda rápida)</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Muestra un resumen de ayuda del propio programa. La mayoría de programas externos lo soportan, a diferencia de 'help' que solo funciona con builtins.</p>
+                <p class="meta"><strong class="meta__label">Uso: </strong> comando --help | comando -h</p>
+                <p class="meta"><strong class="meta__label">Para qué sirve: </strong> Obtener rápidamente la lista de opciones disponibles de un programa sin abrir el manual completo.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td>
+                                    $ ls --help<br>
+                                    $ cp --help<br>
+                                    $ ls -h<br>
+                                    <span class="t-green">Nota: 'ls -h' NO es la ayuda; es la opcion 'human-readable' para tamanos legibles. Usar --help para la ayuda.</span>
+                                </td>
+                                <td>
+                                    $ ls --help<br>
+                                    $ pacman --help<br>
+                                    $ ls -h<br>
+                                    <span class="t-green">En Arch, 'ls -h' tambien es human-readable, no ayuda.</span>
+                                </td>
+                                <td>
+                                    $ ls --help<br>
+                                    $ dnf --help<br>
+                                    $ ls -h<br>
+                                    <span class="t-green">En Fedora igual; --help para ayuda, -h para tamanos legibles.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="program-help" data-title="tty_register // simulate --program-help" data-cwd="~"></div>
+            </article>
+        </section>
+        <section id="logica" class="card" data-toc>
+            <h2 class="card__title">4. Manejo de Comandos y Expresiones Lógicas</h2>
+            <p>La shell permite combinar varios comandos en una sola línea usando operadores. Esto hace posible crear flujos de ejecución condicionales o secuenciales.</p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper">
+                        <tr>
+                            <th>Operador</th>
+                            <th>Comportamiento</th>
+                            <th>Ejemplo</th>
+                        </tr>
+                    </thead>
+                    <tbody class="t-muted u-mono">
+                        <tr>
+                            <td class="u-bold t-green">&amp;&amp;</td>
+                            <td>AND: el segundo comando solo se ejecuta si el primero tuvo exito (exit code 0).</td>
+                            <td>clear &amp;&amp; ls -lah</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-orange">||</td>
+                            <td>OR: el segundo comando se ejecuta solo si el primero FALLO (exit code distinto de 0).</td>
+                            <td>comando_invalido || ls</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-blue">;</td>
+                            <td>Secuencial: ejecuta los comandos uno tras otro independientemente del resultado de cada uno.</td>
+                            <td>clear ; ls</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <!-- AND lógico -->
+            <div class="stack divided">
+                <h3 class="subhead t-green">Operador &amp;&amp; (AND lógico)</h3>
+                <p>Ejecuta el segundo comando SOLO si el primero fue exitoso. Si el primer comando falla, el segundo no se ejecuta.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td>
+                                    $ clear &amp;&amp; ls<br>
+                                    $ clear &amp;&amp; ls -lah<br>
+                                    $ mkdir test &amp;&amp; cd test<br>
+                                    <span class="t-green">Si 'clear' falla, 'ls' no se ejecuta. Util para encadenar operaciones que dependen entre si.</span>
+                                </td>
+                                <td>
+                                    $ clear &amp;&amp; ls<br>
+                                    $ pacman -Sy &amp;&amp; pacman -Su<br>
+                                    $ mkdir test &amp;&amp; cd test<br>
+                                    <span class="t-green">Usado mucho en Arch para actualizar: primero sincroniza, luego actualiza solo si tuvo exito</span>
+                                </td>
+                                <td>
+                                    $ clear &amp;&amp; ls<br>
+                                    $ dnf check-update &amp;&amp; dnf upgrade<br>
+                                    $ mkdir test &amp;&amp; cd test<br>
+                                    <span class="t-green">Mismo uso en Fedora con el gestor de paquetes dnf.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="and-operator" data-title="tty_register // simulate --operator-and" data-cwd="~"></div>
+            </div>
+            <!-- OR lógico -->
+            <div class="stack divided">
+                <h3 class="subhead t-orange">Operador || (OR lógico)</h3>
+                <p>Ejecuta el segundo comando SOLO si el primero FALLO. Es el comportamiento opuesto al &amp;&amp;.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td>
+                                    $ cleasadasd || ls<br>
+                                    $ ls /no_existe || echo 'Error'<br>
+                                    $ ls || ls -lah<br>
+                                    <span class="t-green">Como 'cleasadasd' no existe y falla, 'ls' SI se ejecuta. 'ls || ls -lah' → solo ejecuta 'ls', el segundo se omite porque el primero tuvo exito.</span>
+                                </td>
+                                <td>
+                                    $ comando_invalido || ls<br>
+                                    $ ls /no_existe || echo 'Error'<br>
+                                    <span class="t-green">Mismo comportamiento. El segundo comando actua como 'plan B'.</span>
+                                </td>
+                                <td>
+                                    $ comando_invalido || ls<br>
+                                    $ ls /no_existe || echo 'Error'<br>
+                                    <span class="t-green">Mismo comportamiento en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="or-operator" data-title="tty_register // simulate --operator-or" data-cwd="~"></div>
+            </div>
+            <!-- Secuencial -->
+            <div class="stack divided">
+                <h3 class="subhead">Operador ; (Secuencial)</h3>
+                <p>Ejecuta todos los comandos en orden, independientemente de si alguno falla o no. No hay condicion, simplemente se ejecutan uno tras otro.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted">
+                            <tr>
+                                <td>
+                                    $ clear ; ls<br>
+                                    $ date ; whoami ; ls<br>
+                                    $ echo 'Hola' ; ls<br>
+                                    <span class="t-green">Equivalente a escribir los comandos en lineas separadas. Se ejecutan todos aunque alguno falle.</span>
+                                </td>
+                                <td>
+                                    $ clear ; ls<br>
+                                    $ date ; whoami ; ls<br>
+                                    <span class="t-green">Mismo comportamiento en Arch.</span>
+                                </td>
+                                <td>
+                                    $ clear ; ls<br>
+                                    $ date ; whoami ; ls<br>
+                                    <span class="t-green">Mismo comportamiento en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="seq-operator" data-title="tty_register // simulate --operator-seq" data-cwd="~"></div>
+            </div>
+        </section>
+        <section id="alias" class="card" data-toc>
+            <h2 class="card__title">5. Creando Comandos Propios con alias</h2>
+            <p>Un alias es un nombre personalizado que le asignas a un comando o a una combinación de comandos. Son atajos que puedes definir tu mismo para no tener que escribir comandos largos repetidamente.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">alias</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Permite crear un nombre personalizado (alias) para un comando o serie de comandos. Ejecutado sin argumentos, lista todos los alias activos.</p>
+                <p class="meta"><strong class="meta__label">Uso: </strong> <code>alias [nombre]='comando'</code></p>
+                <p class="meta"><strong class="meta__label">Para que sirve: </strong>Crear atajos personalizados para comandos que usas frecuentemente. Por ejemplo, en lugar de escribir 'clear ; ls' cada vez, puedes crear el alias 'clist'.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted u-mono">
+                            <tr>
+                                <td>
+                                    $ alias<br>
+                                    $ alias clist='clear ; ls'<br>
+                                    $ clist<br>
+                                    $ alias ll='ls -lah'<br>
+                                    <span class="t-green u-block">Los alias creados solo duran mientras la sesion esta activa. Para hacerlos permanentes, agrega la linea al archivo ~/.bashrc</span>
+                                </td>
+                                <td>
+                                    $ alias<br>
+                                    $ alias clist='clear ; ls'<br>
+                                    $ clist<br>
+                                    $ alias ll='ls -lah'<br>
+                                    <span class="t-green u-block">En Arch con zsh, agrega los alias en ~/.zshrc para que sean permanentes.</span>
+                                </td>
+                                <td>
+                                    $ alias<br>
+                                    $ alias clist='clear ; ls'<br>
+                                    $ clist<br>
+                                    $ alias ll='ls -lah'<br>
+                                    <span class="t-green u-block">Igual en Fedora. Agrega en ~/.bashrc para persistencia</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="alias-setup" data-title="tty_register // simulate --alias-creation" data-cwd="~"></div>
+            </article>
+            <div class="stack">
+                <h4 class="eyebrow t-amber">Hacer un alias permanente:</h4>
+                <p class="t-muted">Los alias definidos en la terminal se pierden al cerrar la sesión. Para hacerlos permanentes debes agregarlos a tu archivo de configuración de la shell:</p>
+                <div class="u-mono stack t-muted">
+                    <div>$ nano ~/.bashrc → Abrir el archivo de configuracion</div>
+                    <div><span>alias clist='clear ; ls'</span> → Agregar esta linea al final del archivo</div>
+                    <div>$ source ~/.bashrc → Recargar la configuracion sin reiniciar</div>
+                </div>
+            </div>
+            <div>
+                <strong class="t-amber">Nota:</strong><br/>
+                <p class="t-muted">apropos es equivalente a man -k. Ambos buscan en las descripciones de las páginas del manual.</p>
+            </div>
+            <!-- Eliminar alias -->
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">unalias</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Elimina un alias creado previamente. El alias deja de existir inmediatamente.</p>
+                <p class="meta"><strong class="meta__label">Uso: </strong> <code>unalias [nombre_del_alias]</code></p>
+                <p class="meta"><strong class="meta__label">Opciones útiles: </strong>Borrar un alias que ya no necesitas o que quieres redefinir. Si intentas usar el alias despues de borrarlo, la shell dira que el comando no existe.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper">
+                            <tr>
+                                <th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th>
+                                <th><i class="fas fa-laptop-code t-blue"></i> Arch Linux</th>
+                                <th><i class="fab fa-fedora t-blue"></i> Fedora</th>
+                            </tr>
+                        </thead>
+                        <tbody class="t-muted u-mono">
+                            <tr>
+                                <td>
+                                    $ unalias clist<br>
+                                    $ type clist # Error: no existe<br>
+                                    $ unalias -a # Borra todos los alias<br>
+                                    <span class="t-green u-block">Tras ejecutar 'unalias clist', si escribes 'clist' obtendras: bash: clist: command not found</span>
+                                </td>
+                                <td>
+                                    $ unalias clist<br>
+                                    $ type clist # Error: no existe<br>
+                                    $ unalias -a<br>
+                                    <span class="t-green u-block">Mismo comportamiento en Arch.</span>
+                                </td>
+                                <td>
+                                    $ unalias clist<br>
+                                    $ type clist # Error: no existe<br>
+                                    $ unalias -a<br>
+                                    <span class="t-green u-block">Mismo comportamiento en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="alias-removal" data-title="tty_register // simulate --alias-destruction" data-cwd="~"></div>
+            </article>
+        </section>
+        <section id="atajos" class="card" data-toc>
+            <h2 class="card__title">6. Atajos útiles para la Shell de Linux</h2>
+            <p>Estos atajos de teclado funcionan en la shell bash (y en la mayoría de shells de Linux). Dominarlos aumenta significativamente la velocidad de trabajo en la terminal.</p>
+            <div class="stack">
+                <h3 class="subhead">// Navegación en la línea de comandos:</h3>
+                <div class="keygrid">
+                    <div class="keycard" data-tone="green">
+                        <kbd class="keycard__key">Ctrl + A</kbd>
+                        <p class="keycard__desc">Mueve el cursor al <strong class="hl">PRINCIPIO</strong> de la línea actual.</p>
+                    </div>
+                    <div class="keycard" data-tone="green">
+                        <kbd class="keycard__key">Ctrl + E</kbd>
+                        <p class="keycard__desc">Mueve el cursor al <strong class="hl">FINAL</strong> de la línea actual.</p>
+                    </div>
+                    <div class="keycard" data-tone="green">
+                        <kbd class="keycard__key">Alt + F</kbd>
+                        <p class="keycard__desc">Avanza el cursor <strong class="hl">UNA PALABRA</strong> hacia adelante.</p>
+                    </div>
+                    <div class="keycard" data-tone="green">
+                        <kbd class="keycard__key">Alt + B</kbd>
+                        <p class="keycard__desc">Retrocede el cursor <strong class="hl">UNA PALABRA</strong> hacia atrás.</p>
+                    </div>
+                    <div class="keycard" data-tone="green">
+                        <kbd class="keycard__key">Tab</kbd>
+                        <p class="keycard__desc"><strong class="hl">AUTOCOMPLETA</strong> automáticamente nombres de archivos, carpetas y comandos.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="stack divided">
+                <h3 class="subhead">// Edición y borrado:</h3>
+                <div class="keygrid">
+                    <div class="keycard" data-tone="orange">
+                        <kbd class="keycard__key">Ctrl + U</kbd>
+                        <p class="keycard__desc">Borra todo el texto desde el cursor hacia la <strong class="hl">IZQUIERDA</strong>.</p>
+                    </div>
+                    <div class="keycard" data-tone="orange">
+                        <kbd class="keycard__key">Ctrl + K</kbd>
+                        <p class="keycard__desc">Borra todo el texto desde el cursor hacia la <strong class="hl">DERECHA</strong>.</p>
+                    </div>
+                    <div class="keycard" data-tone="orange">
+                        <kbd class="keycard__key">Ctrl + W</kbd>
+                        <p class="keycard__desc">Borra la <strong class="hl">PALABRA ANTERIOR</strong> completa antes del cursor.</p>
+                    </div>
+                    <div class="keycard" data-tone="orange">
+                        <kbd class="keycard__key">Ctrl + H</kbd>
+                        <p class="keycard__desc">Borra el <strong class="hl">CARÁCTER ANTERIOR</strong> (equivalente a Backspace).</p>
+                    </div>
+                    <div class="keycard" data-tone="orange">
+                        <kbd class="keycard__key">Ctrl + T</kbd>
+                        <p class="keycard__desc"><strong class="hl">INTERCAMBIA</strong> la posición del carácter actual con el anterior.</p>
+                    </div>
+                    <div class="keycard" data-tone="orange">
+                        <kbd class="keycard__key">Esc + T</kbd>
+                        <p class="keycard__desc"><strong class="hl">INTERCAMBIA</strong> la posición de la palabra actual con la anterior.</p>
+                    </div>
+                    <div class="keycard" data-tone="orange">
+                        <kbd class="keycard__key">Alt + l/u</kbd>
+                        <p class="keycard__desc">Convertir la palabra actual a <strong class="hl">MINUSCULAS</strong> (l) o <strong class="hl">MAYUSCULAS</strong> (u).</p>
+                    </div>
+                </div>
+            </div>
+            <div class="stack divided">
+                <h3 class="subhead">// Control del programa y pantalla:</h3>
+                <div class="keygrid">
+                    <div class="keycard" data-tone="blue">
+                        <kbd class="keycard__key">Ctrl + L</kbd>
+                        <p class="keycard__desc"><strong class="hl">LIMPIAR</strong> la consola por completo (idéntico al comando <code>clear</code>).</p>
+                    </div>
+                    <div class="keycard" data-tone="blue">
+                        <kbd class="keycard__key">Ctrl + C</kbd>
+                        <p class="keycard__desc">Envía SIGINT para <strong class="hl">INTERRUMPIR/CANCELAR</strong> la ejecucion del programa actual.</p>
+                    </div>
+                    <div class="keycard" data-tone="blue">
+                        <kbd class="keycard__key">Ctrl + D</kbd>
+                        <p class="keycard__desc"><strong class="hl">CERRAR</strong> la shell actual (equivalente a escribir 'exit').</p>
+                    </div>
+                    <div class="keycard" data-tone="blue">
+                        <kbd class="keycard__key">Ctrl + R</kbd>
+                        <p class="keycard__desc"><strong class="hl">BUSCAR</strong> en el historial de comandos. Escribe parte del comando y lo encuentra automaticamente</p>
+                    </div>
+                    <div class="keycard" data-tone="blue">
+                        <kbd class="keycard__key">Alt + . o !$</kbd>
+                        <p class="keycard__desc">Inserta el <strong class="hl">ULTIMO ARGUMENTO</strong> del comando anterior. Muy util para no repetir rutas largas.</p>
+                    </div>
+                </div>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--amber">Alt + . o !$</span>
+                    <h3 class="cmd__name">Ejemplo práctico: Insertar último argumento</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Inserta de forma automatizada el último argumento del comando anterior. Ideal para optimizar flujos interactivos al manipular directorios y rutas anidadas complejas.</p>
+                <div class="u-mono">
+                    <div class="t-muted"># Paso 1: Examinar una ruta extensa</div>
+                    <div class="t-green">$ ls -lah /home/usuario/Documentos/proyectos/</div>
+                    <div class="t-muted"># Paso 2: Escribir comando y presionar el atajo</div>
+                    <div>$ cd <span class="t-amber u-bold">&lt;Alt + .&gt;</span></div>
+                    <div class="t-muted"># La terminal expande la cadena automáticamente a:</div>
+                    <div class="t-green">$ cd /home/usuario/Documentos/proyectos/</div>
+                </div>
+                <div class="term" data-sim="atajos-shell" data-title="tty_register // simulate --shell-shortcuts" data-cwd="~"></div>
+            </article>
+        </section>
+        <section id="cheatsheet" class="card" data-toc>
+            <h2 class="card__title">7. Resumen Rápido — Cheatsheet Sección 4</h2>
+            <p>Resumen estructural del módulo en consola:</p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper">
+                        <tr>
+                            <th>Comando</th>
+                            <th>Función</th>
+                            <th>Categoría</th>
+                        </tr>
+                    </thead>
+                    <tbody class="t-muted">
+                        <tr>
+                            <td class="u-bold t-green">history</td>
+                            <td>Ver historial de comandos</td>
+                            <td class="t-muted">Comandos básicos</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">clear</td>
+                            <td>Limpiar la terminal</td>
+                            <td class="t-muted">Comandos básicos</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">type [comando]</td>
+                            <td>Tipo e identidad de un comando</td>
+                            <td class="t-muted">Comandos básicos</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-green">ls / ls -lah</td>
+                            <td>Listar archivos y directorios</td>
+                            <td class="t-muted">Comandos básicos</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-blue">help [builtin]</td>
+                            <td>Ayuda de comandos internos bash</td>
+                            <td class="t-muted">Información</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-blue">man [comando]</td>
+                            <td>Manual completo de cualquier comando</td>
+                            <td class="t-muted">Información</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-blue">info [comando]</td>
+                            <td>Documentación extendida (GNU)</td>
+                            <td class="t-muted">Información</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-blue">whatis [comando]</td>
+                            <td>Descripción breve de un comando</td>
+                            <td class="t-muted">Información</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-blue">apropos [kw]</td>
+                            <td>Buscar comando por palabra clave</td>
+                            <td class="t-muted">Información</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-blue">comando --help</td>
+                            <td>Ayuda rápida del propio programa</td>
+                            <td class="t-muted">Información</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-amber">comando1 &amp;&amp; comando2</td>
+                            <td>Ejecutar comando2 si comando1 tuvo éxito</td>
+                            <td class="t-muted">Expresiones lógicas</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-amber">comando1 || comando2</td>
+                            <td>Ejecutar comando2 si comando1 falló</td>
+                            <td class="t-muted">Expresiones lógicas</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-amber">comando1 ; comando2</td>
+                            <td>Ejecutar ambos sin importar resultado</td>
+                            <td class="t-muted">Expresiones lógicas</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-violet">alias n='comando'</td>
+                            <td>Crear atajo personalizado de comando</td>
+                            <td class="t-muted">Alias</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-violet">unalias n</td>
+                            <td>Eliminar un alias</td>
+                            <td class="t-muted">Alias</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-violet">hash</td>
+                            <td>Ver comandos en la hash table</td>
+                            <td class="t-muted">Internos shell</td>
+                        </tr>
+                        <tr>
+                            <td class="u-bold t-violet">hash -r</td>
+                            <td>Limpiar la hash table</td>
+                            <td class="t-muted">Internos shell</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="u-center">
+                <p class="t-muted u-mono">
+                    ¡Fin de la Sección 4 — La Shell de Linux!<br>
+                    <span class="t-green u-bold">Practica en tu terminal y domina estos comandos.</span>
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para mostrar la navegación y las terminales interactivas.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/data/simulations/seccion4.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/scroll-spy.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>
