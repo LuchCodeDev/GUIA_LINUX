@@ -172,6 +172,35 @@
                 "<span class=\"t-muted\"># -i ignora mayúsculas/minúsculas y -n muestra el número de línea exacto.</span>",
             ],
         },
+        "s5x-ls-extra": {
+            cmd: "ls -lht",
+            out: [
+                "total 12K",
+                "-rw-r--r-- 1 ruben ruben 1.2K oct 31 10:02 notas.txt",
+                "drwxr-xr-x 2 ruben ruben 4.0K oct 30 18:40 Escritorio",
+                "-rw-r--r-- 1 ruben ruben  280 oct 29 09:15 datos.csv",
+            ],
+        },
+        "s5x-case": {
+            cmd: "mkdir test Test && ls",
+            out: [
+                "Test  test",
+            ],
+        },
+        "s5x-cp-i": {
+            cmd: "cp -i a.txt b.txt",
+            out: [
+                "cp: ¿sobreescribir 'b.txt'? n",
+            ],
+        },
+        "s5x-find-extra": {
+            cmd: "find /etc -type d -name \"*.d\" 2> /dev/null | head -n 3",
+            out: [
+                "/etc/sudoers.d",
+                "/etc/cron.d",
+                "/etc/apt/apt.conf.d",
+            ],
+        },
     });
 
 })(window.LinuxGuide);

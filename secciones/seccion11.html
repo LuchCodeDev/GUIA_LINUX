@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sección 11 · Gestión de Paquetes y Librerías en Linux — Linux Core Engine</title>
+    <meta name="description" content="apt, dpkg, pacman, dnf y rpm: instalar, buscar, actualizar, repositorios, claves y actualización de la distribución.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion11" data-root="../">
+
+    <main id="content" class="content">
+        <section id="conceptos" class="card" data-toc>
+            <h2 class="card__title">1. Paquetes y gestores de paquetes</h2>
+            <p>Un <strong>paquete</strong> es un fichero que contiene un programa (o librería), sus metadatos y sus <strong>dependencias</strong>. El <strong>gestor de paquetes</strong> descarga, instala, actualiza y elimina paquetes resolviendo esas dependencias. Cada familia de distribuciones tiene el suyo.</p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Familia</th><th>Formato</th><th>Bajo nivel</th><th>Alto nivel</th><th>Distribuciones</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-blue">Debian</td><td><code>.deb</code></td><td><code>dpkg</code></td><td><code>apt</code></td><td>Debian, Ubuntu, Kali, Mint</td></tr>
+                    <tr><td class="u-bold t-blue">Arch</td><td><code>.pkg.tar.zst</code></td><td><code>pacman -U</code></td><td><code>pacman</code></td><td>Arch, Manjaro, EndeavourOS</td></tr>
+                    <tr><td class="u-bold t-blue">Red Hat</td><td><code>.rpm</code></td><td><code>rpm</code></td><td><code>dnf</code></td><td>Fedora, RHEL, Rocky, Alma</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="callout" data-tone="blue"><strong>Idea clave:</strong> Las herramientas de <strong>alto nivel</strong> (<code>apt</code>, <code>pacman</code>, <code>dnf</code>) resuelven dependencias y descargan desde repositorios. Las de <strong>bajo nivel</strong> (<code>dpkg</code>, <code>rpm</code>) trabajan con un fichero local y no resuelven dependencias.</div>
+        </section>
+
+        <section id="actualizar" class="card" data-toc>
+            <h2 class="card__title">2. Actualizar la lista e instalar</h2>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">apt update / upgrade — Actualizar</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Primero se <strong>refresca el índice</strong> de paquetes disponibles (<code>update</code>) y después se <strong>actualizan</strong> los instalados (<code>upgrade</code>). En Arch ambas cosas van juntas con <code>-Syu</code>, y en Fedora <code>dnf upgrade</code> ya refresca los metadatos.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sudo apt update &amp;&amp; sudo apt upgrade</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Mantener el sistema con parches de seguridad al día.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo apt update<br>
+                                    $ sudo apt upgrade<br>
+                                    $ sudo apt full-upgrade<br>
+                                    <span class="t-green"><code>full-upgrade</code> puede eliminar paquetes para resolver conflictos.</span>
+                                </td>
+                                <td>
+                                    $ sudo pacman -Syu<br>
+                                    <span class="t-green">Nunca hagas <code>-Sy</code> + instalar sin actualizar (actualización parcial).</span>
+                                </td>
+                                <td>
+                                    $ sudo dnf upgrade --refresh<br>
+                                    $ sudo dnf check-update<br>
+                                    <span class="t-green"><code>dnf upgrade</code> y <code>dnf update</code> son equivalentes.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s11-apt-update" data-title="tty // apt-update" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">install — Instalar y eliminar</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Instala un paquete y todas sus dependencias. Para quitarlo: <code>remove</code> (conserva configuración) o <code>purge</code> (la borra). <code>autoremove</code> elimina dependencias huérfanas.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sudo apt install paquete</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Añadir programas y quitarlos limpiamente.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo apt install tree<br>
+                                    $ sudo apt remove tree<br>
+                                    $ sudo apt purge tree<br>
+                                    $ sudo apt autoremove<br>
+                                    <span class="t-green"><code>-y</code> responde «sí» automáticamente.</span>
+                                </td>
+                                <td>
+                                    $ sudo pacman -S tree<br>
+                                    $ sudo pacman -R tree<br>
+                                    $ sudo pacman -Rns tree<br>
+                                    <span class="t-green"><code>-Rns</code> borra también dependencias y configuración.</span>
+                                </td>
+                                <td>
+                                    $ sudo dnf install tree<br>
+                                    $ sudo dnf remove tree<br>
+                                    $ sudo dnf autoremove<br>
+                                    <span class="t-green"><code>dnf remove</code> ya elimina dependencias huérfanas.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s11-apt-install" data-title="tty // apt-install" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="buscar" class="card" data-toc>
+            <h2 class="card__title">3. Buscar y consultar paquetes</h2>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">search y show — Buscar y ver información</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>search</code> busca por nombre o descripción y <code>show</code>/<code>info</code> muestra versión, dependencias, tamaño y descripción antes de instalar.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>apt search texto  |  apt show paquete</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Encontrar cómo se llama un programa y revisarlo antes de instalarlo.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ apt search nmap<br>
+                                    $ apt show nmap<br>
+                                    $ apt list --installed<br>
+                                    <span class="t-green"><code>apt-cache policy paquete</code> muestra versiones.</span>
+                                </td>
+                                <td>
+                                    $ pacman -Ss nmap<br>
+                                    $ pacman -Si nmap<br>
+                                    $ pacman -Q<br>
+                                    <span class="t-green"><code>-Ss</code> repos, <code>-Qs</code> instalados.</span>
+                                </td>
+                                <td>
+                                    $ dnf search nmap<br>
+                                    $ dnf info nmap<br>
+                                    $ dnf list installed<br>
+                                    <span class="t-green"><code>dnf provides */nmap</code> busca qué paquete ofrece un fichero.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s11-apt-search" data-title="tty // apt-search" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="instalados" class="card" data-toc>
+            <h2 class="card__title">4. Paquetes instalados: dpkg, pacman -Q y rpm</h2>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">dpkg -l / -s / -S — Consultas locales</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>dpkg -l</code> lista todo lo instalado, <code>-s paquete</code> da su estado y <code>-S /ruta/fichero</code> indica <strong>a qué paquete pertenece un fichero</strong>. Sirve para saber de dónde viene un comando.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>dpkg -l | -s paquete | -S fichero</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Averiguar si algo está instalado y quién «posee» un fichero.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ dpkg -l | grep tree<br>
+                                    $ dpkg -s tree<br>
+                                    $ dpkg -S /usr/bin/tree<br>
+                                    $ dpkg -L tree<br>
+                                    <span class="t-green"><code>-L</code> lista los ficheros que instala el paquete.</span>
+                                </td>
+                                <td>
+                                    $ pacman -Qs tree<br>
+                                    $ pacman -Qi tree<br>
+                                    $ pacman -Qo /usr/bin/tree<br>
+                                    $ pacman -Ql tree<br>
+                                    <span class="t-green"><code>-Qo</code> = propietario de un fichero.</span>
+                                </td>
+                                <td>
+                                    $ rpm -qa | grep tree<br>
+                                    $ rpm -qi tree<br>
+                                    $ rpm -qf /usr/bin/tree<br>
+                                    $ rpm -ql tree<br>
+                                    <span class="t-green"><code>-qf</code> = propietario de un fichero.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s11-dpkg-l" data-title="tty // dpkg-l" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">Instalar un paquete descargado</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Si descargas un paquete suelto, instálalo con la herramienta que resuelva dependencias: <code>apt install ./fichero.deb</code>, <code>pacman -U fichero</code> o <code>dnf install ./fichero.rpm</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sudo apt install ./paquete.deb</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Instalar software que no está en los repositorios (por ejemplo, un <code>.deb</code> oficial de un proveedor).</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ wget https://sitio.com/programa.deb<br>
+                                    $ sudo apt install ./programa.deb<br>
+                                    $ sudo dpkg -i programa.deb<br>
+                                    <span class="t-green"><code>dpkg -i</code> no resuelve dependencias; luego <code>apt -f install</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo pacman -U programa-1.0-1-x86_64.pkg.tar.zst<br>
+                                    <span class="t-green">También existe el AUR con <code>yay</code> o <code>paru</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo dnf install ./programa.rpm<br>
+                                    $ sudo rpm -ivh programa.rpm<br>
+                                    <span class="t-green"><code>rpm -ivh</code> no resuelve dependencias.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s11-local-install" data-title="tty // local-install" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="repos" class="card" data-toc>
+            <h2 class="card__title">5. Repositorios</h2>
+            <p>Un <strong>repositorio</strong> es un servidor con paquetes y un índice firmado. El gestor sabe de dónde descargar gracias a ficheros de configuración. Cada distribución los guarda en un lugar distinto.</p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Distribución</th><th>Configuración de repositorios</th><th>Añadir uno</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-blue">Debian / Ubuntu</td><td><code>/etc/apt/sources.list</code> y <code>/etc/apt/sources.list.d/</code></td><td><code>sudo add-apt-repository ppa:usuario/ppa</code></td></tr>
+                    <tr><td class="u-bold t-blue">Arch Linux</td><td><code>/etc/pacman.conf</code> y <code>/etc/pacman.d/mirrorlist</code></td><td>Añadir bloque <code>[repo]</code> con <code>Server =</code></td></tr>
+                    <tr><td class="u-bold t-blue">Fedora</td><td><code>/etc/yum.repos.d/*.repo</code></td><td><code>sudo dnf config-manager addrepo --from-repofile=URL</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">sources.list y add-apt-repository</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>En Debian/Ubuntu cada línea de <code>sources.list</code> indica tipo (<code>deb</code>), URL, versión y componentes (<code>main universe</code>). <code>add-apt-repository</code> añade un repositorio (por ejemplo un PPA) y actualiza el índice.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sudo add-apt-repository REPO</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Instalar versiones más recientes o software de terceros.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ cat /etc/apt/sources.list<br>
+                                    $ ls /etc/apt/sources.list.d/<br>
+                                    $ sudo add-apt-repository ppa:deadsnakes/ppa<br>
+                                    $ sudo apt update<br>
+                                    <span class="t-green">En Ubuntu 24.04+ el formato nuevo es <code>ubuntu.sources</code> (deb822).</span>
+                                </td>
+                                <td>
+                                    $ grep -v "^#" /etc/pacman.conf<br>
+                                    $ sudo nano /etc/pacman.conf<br>
+                                    $ sudo pacman -Syu<br>
+                                    <span class="t-green">Habilita <code>[multilib]</code> quitando el <code>#</code>.</span>
+                                </td>
+                                <td>
+                                    $ ls /etc/yum.repos.d/<br>
+                                    $ dnf repolist<br>
+                                    $ sudo dnf install dnf-plugins-core<br>
+                                    $ sudo dnf config-manager addrepo --from-repofile=URL<br>
+                                    <span class="t-green">RPM Fusion es el repo extra más común.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s11-sources" data-title="tty // sources" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="red"><strong>Peligro:</strong> <strong>No mezcles repositorios de otras distribuciones</strong> (por ejemplo, de Kali en un Ubuntu): puede romper las dependencias y el sistema. Usa solo repositorios diseñados para tu versión.</div>
+        </section>
+
+        <section id="claves" class="card" data-toc>
+            <h2 class="card__title">6. Claves de repositorio</h2>
+            <p>Los repositorios firman sus paquetes con <strong>claves GPG</strong>. Tu sistema debe confiar en esa clave para aceptar el repositorio. El método antiguo <code>apt-key</code> está <strong>obsoleto</strong>: hoy se descarga la clave a <code>/etc/apt/keyrings/</code> y se referencia con <code>signed-by=</code>.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">Añadir la clave de un repositorio</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Se descarga la clave con <code>wget</code> o <code>curl</code> y se guarda; después se crea la entrada del repositorio apuntando a ella. En Arch se usa <code>pacman-key</code> y en Fedora <code>rpm --import</code> (o <code>gpgkey=</code> en el <code>.repo</code>).</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>wget -O- URL | gpg --dearmor | sudo tee /etc/apt/keyrings/x.gpg</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Confiar solo en el repositorio de un proveedor concreto.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ wget -qO- https://sitio.com/clave.asc | sudo gpg --dearmor -o /etc/apt/keyrings/sitio.gpg<br>
+                                    $ echo "deb [signed-by=/etc/apt/keyrings/sitio.gpg] https://sitio.com/apt stable main" | sudo tee /etc/apt/sources.list.d/sitio.list<br>
+                                    $ sudo apt update<br>
+                                    <span class="t-green">Evita <code>apt-key add</code>: afecta a todos los repos.</span>
+                                </td>
+                                <td>
+                                    $ sudo pacman-key --recv-keys ID<br>
+                                    $ sudo pacman-key --lsign-key ID<br>
+                                    <span class="t-green">Importa y firma localmente la clave.</span>
+                                </td>
+                                <td>
+                                    $ sudo rpm --import https://sitio.com/clave.asc<br>
+                                    $ rpm -q gpg-pubkey<br>
+                                    <span class="t-green">Se importa al llavero de RPM.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s11-apt-key" data-title="tty // apt-key" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="distro" class="card" data-toc>
+            <h2 class="card__title">7. Actualizar la distribución</h2>
+            <p>Actualizar <strong>paquetes</strong> no es lo mismo que subir a una <strong>nueva versión</strong> de la distribución. Haz siempre copia de seguridad antes.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">Cambio de versión</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Ubuntu usa <code>do-release-upgrade</code>. Arch es *rolling release*: <code>pacman -Syu</code> te mantiene en lo último. Fedora usa el plugin de actualización del sistema.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sudo do-release-upgrade</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Pasar a la siguiente versión de la distribución.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo apt update &amp;&amp; sudo apt upgrade<br>
+                                    $ sudo do-release-upgrade<br>
+                                    <span class="t-green">Solo salta entre LTS si se lo indicas.</span>
+                                </td>
+                                <td>
+                                    $ sudo pacman -Syu<br>
+                                    <span class="t-green">No hay versiones: siempre estás en la última.</span>
+                                </td>
+                                <td>
+                                    $ sudo dnf upgrade --refresh<br>
+                                    $ sudo dnf system-upgrade download --releasever=44<br>
+                                    $ sudo dnf system-upgrade reboot<br>
+                                    <span class="t-green">Cambia el número de versión.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s11-do-release" data-title="tty // do-release" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="equivalencias" class="card" data-toc>
+            <h2 class="card__title">8. Tabla de equivalencias</h2>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Tarea</th><th>Debian / Ubuntu</th><th>Arch Linux</th><th>Fedora</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-blue">Actualizar índice</td><td><code>apt update</code></td><td><code>pacman -Sy</code></td><td><code>dnf makecache</code></td></tr>
+                    <tr><td class="u-bold t-blue">Actualizar sistema</td><td><code>apt upgrade</code></td><td><code>pacman -Syu</code></td><td><code>dnf upgrade</code></td></tr>
+                    <tr><td class="u-bold t-blue">Instalar</td><td><code>apt install pkg</code></td><td><code>pacman -S pkg</code></td><td><code>dnf install pkg</code></td></tr>
+                    <tr><td class="u-bold t-blue">Eliminar</td><td><code>apt remove pkg</code></td><td><code>pacman -R pkg</code></td><td><code>dnf remove pkg</code></td></tr>
+                    <tr><td class="u-bold t-blue">Buscar</td><td><code>apt search x</code></td><td><code>pacman -Ss x</code></td><td><code>dnf search x</code></td></tr>
+                    <tr><td class="u-bold t-blue">Información</td><td><code>apt show pkg</code></td><td><code>pacman -Si pkg</code></td><td><code>dnf info pkg</code></td></tr>
+                    <tr><td class="u-bold t-blue">Listar instalados</td><td><code>dpkg -l</code></td><td><code>pacman -Q</code></td><td><code>rpm -qa</code></td></tr>
+                    <tr><td class="u-bold t-blue">Dueño de un fichero</td><td><code>dpkg -S f</code></td><td><code>pacman -Qo f</code></td><td><code>rpm -qf f</code></td></tr>
+                    <tr><td class="u-bold t-blue">Instalar local</td><td><code>apt install ./x.deb</code></td><td><code>pacman -U x.pkg.tar.zst</code></td><td><code>dnf install ./x.rpm</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="cheatsheet" class="card" data-toc>
+            <h2 class="card__title">9. Resumen Rápido — Cheatsheet Sección 11</h2>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper"><tr><th>Comando</th><th>Función</th><th>Categoría</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-blue">apt update / upgrade</td><td>Refrescar índice y actualizar</td><td class="t-muted u-xs">Actualizar</td></tr>
+                    <tr><td class="u-bold t-green">apt install / remove</td><td>Instalar y eliminar</td><td class="t-muted u-xs">Instalar</td></tr>
+                    <tr><td class="u-bold t-cyan">apt search / show</td><td>Buscar y ver información</td><td class="t-muted u-xs">Consultar</td></tr>
+                    <tr><td class="u-bold t-cyan">dpkg -l / -s / -S</td><td>Estado y dueño de ficheros</td><td class="t-muted u-xs">Consultar</td></tr>
+                    <tr><td class="u-bold t-amber">/etc/apt/sources.list</td><td>Repositorios configurados</td><td class="t-muted u-xs">Repos</td></tr>
+                    <tr><td class="u-bold t-amber">add-apt-repository</td><td>Añadir un PPA</td><td class="t-muted u-xs">Repos</td></tr>
+                    <tr><td class="u-bold t-red">signed-by= + keyrings</td><td>Claves de repositorio</td><td class="t-muted u-xs">Seguridad</td></tr>
+                    <tr><td class="u-bold t-violet">do-release-upgrade</td><td>Subir de versión Ubuntu</td><td class="t-muted u-xs">Distro</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para mostrar la navegación y las terminales interactivas.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/data/simulations/seccion11.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

@@ -178,7 +178,7 @@
                         <p class="t-muted">El Home mapea carpetas traducidas en español de manera predeterminada como <code>Escritorio/</code>.</p>
                     </div>
                     <div>
-                        <span class="t-blue u-bold"><i class="fas fa-laptop-code t-blue"></i> Arch Linux </span>
+                        <span class="t-blue u-bold"><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux </span>
                         <p class="t-muted">Por defecto las rutas de entorno e inicialización se configuran estrictamente en inglés como <code>Desktop/</code>.</p>
                     </div>
                     <div>
@@ -351,7 +351,7 @@
                         <p class="t-muted">Viene incorporado de forma nativa e integrada por defecto en el sistema operativo.</p>
                     </div>
                     <div>
-                        <span class="t-blue u-bold u-block"><i class="fas fa-laptop-code t-blue"></i> Arch Linux</span>
+                        <span class="t-blue u-bold u-block"><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</span>
                         <p class="t-muted">Puede no venir preinstalado en despliegues mínimos. Requiere instalación manual:</p>
                         <code class="t-blue u-block">$ sudo pacman -S nano</code>
                     </div>
@@ -636,7 +636,7 @@
             </div>
             <div class="table-wrap">
                 <table class="table">
-                    <slot name="thead"> <thead class="u-upper"> <tr> <th>Directorio</th> <th>Propósito Crítico en Arquitectura</th> </tr> </thead> </slot>
+                    <thead class="u-upper"> <tr> <th>Directorio</th> <th>Propósito Crítico en Arquitectura</th> </tr> </thead>
                     <tbody class="t-muted">
                         <tr>
                             <td class="u-bold t-green">/</td>
@@ -698,9 +698,197 @@
                 </table>
             </div>
         </section>
+        <section id="complementos" class="card" data-toc>
+            <h2 class="card__title">8. Complementos y Casos Frecuentes</h2>
+            <p>Detalles que completan lo visto en esta sección: opciones extra de <code>ls</code>, sensibilidad a mayúsculas, copias y movimientos seguros, búsquedas de <code>find</code> más finas y más directorios del estándar FHS.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">ls -t, -lh, -a — Variantes de listado</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>ls -t</code> ordena por fecha de modificación (más reciente primero), <code>-lh</code> muestra tamaños legibles (K, M, G) y <code>-a</code> incluye ocultos (los que empiezan por punto). <code>-r</code> invierte el orden.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>ls [-a] [-l] [-h] [-t] [-r] [ruta]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Encontrar lo último que modificaste o saber cuánto ocupa cada fichero.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ls -t<br>
+                                    $ ls -lh<br>
+                                    $ ls -a<br>
+                                    $ ls -ltr<br>
+                                    $ cd ../..<br>
+                                    <span class="t-green"><code>cd ../..</code> sube dos niveles.</span>
+                                </td>
+                                <td>
+                                    $ ls -t<br>
+                                    $ ls -lh<br>
+                                    $ ls -a<br>
+                                    $ ls -ltr<br>
+                                    $ cd ../..<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ls -t<br>
+                                    $ ls -lh<br>
+                                    $ ls -a<br>
+                                    $ ls -ltr<br>
+                                    $ cd ../..<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s5x-ls-extra" data-title="tty // ls-extra" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="amber"><strong>Importante:</strong> Linux distingue <strong>mayúsculas de minúsculas</strong>: <code>mkdir test</code> y <code>mkdir Test</code> crean dos directorios distintos, y <code>cd test</code> no entra en <code>Test</code>. En Windows no ocurre.</div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">Sensibilidad a mayúsculas</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Los nombres <code>test</code>, <code>Test</code> y <code>TEST</code> son tres entradas diferentes. Por eso un error de mayúsculas produce *No such file or directory*.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>mkdir test Test</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Evitar errores al seguir rutas de forma manual.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ mkdir test<br>
+                                    $ mkdir Test<br>
+                                    $ ls<br>
+                                    $ cd test<br>
+                                    $ cd Test<br>
+                                    <span class="t-green">Igual en las tres.</span>
+                                </td>
+                                <td>
+                                    $ mkdir test<br>
+                                    $ mkdir Test<br>
+                                    $ ls<br>
+                                    $ cd test<br>
+                                    $ cd Test<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ mkdir test<br>
+                                    $ mkdir Test<br>
+                                    $ ls<br>
+                                    $ cd test<br>
+                                    $ cd Test<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s5x-case" data-title="tty // case" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">cp -i y mv -u — Copias y movimientos seguros</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>cp -i</code> pregunta antes de sobrescribir y <code>cp f1 f2 destino/</code> copia varios ficheros a un directorio. <code>mv -u</code> mueve solo si el origen es <strong>más nuevo</strong> que el destino; <code>mv -i</code> también pregunta.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>cp [-i] origen... destino  |  mv [-i|-u] origen destino</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>No pisar por accidente ficheros importantes.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ cp -i a.txt b.txt<br>
+                                    $ cp a.txt b.txt c.txt ~/backup/<br>
+                                    $ mv -u informe.txt ~/Documentos/<br>
+                                    <span class="t-green">Muchas distribuciones definen <code>alias cp="cp -i"</code> solo para root.</span>
+                                </td>
+                                <td>
+                                    $ cp -i a.txt b.txt<br>
+                                    $ cp a.txt b.txt c.txt ~/backup/<br>
+                                    $ mv -u informe.txt ~/Documentos/<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ cp -i a.txt b.txt<br>
+                                    $ cp a.txt b.txt c.txt ~/backup/<br>
+                                    $ mv -u informe.txt ~/Documentos/<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s5x-cp-i" data-title="tty // cp-i" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">find — Más criterios</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>-type d</code> solo directorios, <code>-user nombre</code> por propietario, <code>-ls</code> muestra detalle estilo <code>ls -l</code>. Al buscar desde <code>/</code> salen errores de permisos: se ocultan con <code>2&gt; /dev/null</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>find ruta -type d|f -user U -ls</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Auditar ficheros de un usuario o localizar carpetas.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ find /etc -type d -name "*.d" 2&gt; /dev/null<br>
+                                    $ find /home -user ruben -ls<br>
+                                    $ find / -name passwd 2&gt; /dev/null<br>
+                                    <span class="t-green"><code>2&gt;</code> redirige solo los errores.</span>
+                                </td>
+                                <td>
+                                    $ find /etc -type d -name "*.d" 2&gt; /dev/null<br>
+                                    $ find /home -user ruben -ls<br>
+                                    $ find / -name passwd 2&gt; /dev/null<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ find /etc -type d -name "*.d" 2&gt; /dev/null<br>
+                                    $ find /home -user ruben -ls<br>
+                                    $ find / -name passwd 2&gt; /dev/null<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s5x-find-extra" data-title="tty // find-extra" data-cwd="~"></div>
+            </article>
+            <p><strong>Más directorios del estándar FHS:</strong></p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Directorio</th><th>Propósito</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-green"><code>/boot</code></td><td>Kernel, <code>initramfs</code> y cargador de arranque (GRUB)</td></tr>
+                    <tr><td class="u-bold t-green"><code>/lib</code>, <code>/lib64</code></td><td>Bibliotecas compartidas necesarias para <code>/bin</code> y <code>/sbin</code> (en Arch y Fedora enlaces a <code>/usr/lib</code>)</td></tr>
+                    <tr><td class="u-bold t-green"><code>/media</code>, <code>/mnt</code></td><td>Montaje de dispositivos extraíbles y montajes temporales manuales</td></tr>
+                    <tr><td class="u-bold t-green"><code>/proc</code>, <code>/sys</code></td><td>Sistemas de ficheros virtuales: procesos y hardware/kernel</td></tr>
+                    <tr><td class="u-bold t-green"><code>/run</code></td><td>Datos volátiles de ejecución (PID, sockets); se vacía en cada arranque</td></tr>
+                    <tr><td class="u-bold t-green"><code>/srv</code></td><td>Datos de servicios (web, FTP) servidos por el sistema</td></tr>
+                    <tr><td class="u-bold t-green"><code>/snap</code></td><td>Aplicaciones Snap (principalmente Ubuntu)</td></tr>
+                    <tr><td class="u-bold t-green"><code>/lost+found</code></td><td>Fragmentos de ficheros recuperados por <code>fsck</code> tras un fallo</td></tr>
+                    <tr><td class="u-bold t-green"><code>/cdrom</code></td><td>Punto de montaje histórico para CD/DVD (Ubuntu)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="callout" data-tone="blue"><strong>Ayuda:</strong> <code>man comando</code> es el manual completo; <code>info comando</code> ofrece documentación más extensa y navegable en algunas herramientas GNU; <code>comando --help</code> da un resumen rápido.</div>
+        </section>
+
         <section id="cheatsheet" class="card" data-toc>
             <div class="stack">
-                <h2 class="card__title">8. Resumen Rápido — Cheatsheet Sección 5</h2>
+                <h2 class="card__title">9. Resumen Rápido — Cheatsheet Sección 5</h2>
                 <p>Matriz de referencia rápida y consulta técnica avanzada para comandos esenciales de gestión, administración, navegación y auditoría del sistema de archivos:</p>
             </div>
             <div class="table-wrap">
@@ -848,7 +1036,7 @@
     <script defer src="../assets/js/data/simulations/seccion5.js"></script>
     <script defer src="../assets/js/components/terminal.js"></script>
     <script defer src="../assets/js/components/app-shell.js"></script>
-    <script defer src="../assets/js/components/scroll-spy.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
     <script defer src="../assets/js/app.js"></script>
 </body>
 </html>

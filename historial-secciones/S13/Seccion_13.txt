@@ -1,0 +1,52 @@
+    1  man mount
+    2  mount
+    3  cd /media/luchdev
+    4  cd /run/media/luchdev
+    5  ls
+    6  echo "fichero en el dispositivo USB" > fichero_desde_linux.txt
+    7  sudo echo "fichero en el dispositivo USB" > fichero_desde_linux.txt
+    8  cd ESD-USB/
+    9  ls
+   10  sudo echo "fichero en el dispositivo USB" > fichero_desde_linux.txt
+   11  ls
+   12  cd ..
+   13  ls
+   14  mount
+   15  man umount
+   16  sudo unmount /dev/sdb1
+   17  sudo umount /dev/sdb1
+   18  ls
+   19  mount
+   20  mount /dev/
+   21  mount /dev
+   22  ls
+   23  cd /dev
+   24  ls
+   25  sudo cat sdb1
+   26  cd
+   27  ls
+   28  cd /
+   29  ls
+   30  cd mnt
+   31  mkdir USB
+   32  sudo mkdir USB
+   33  ls
+   34  sudo mount /dev/sdb1 /mnt/USB
+   35  ls
+   36  cd USB/
+   37  ls
+   38  cat fichero_desde_linux.txt 
+   39  mount
+   40  cd
+   41  clear
+   42  mount
+   43  ls /dev
+   44  ls /dev/lp*
+   45  ls /dev/sd*
+   46  ls /dev/sr*
+   47  cd /var/cdlog
+   48  cd /var/log
+   49  sudo tail -f syslog
+   50  mount
+   51  cd
+   52  history > Seccion_13.txt

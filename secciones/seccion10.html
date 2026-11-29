@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sección 10 · Networking en Linux — Linux Core Engine</title>
+    <meta name="description" content="Interfaces, direcciones IP, rutas, sniffers, ping y nmap, DHCP y DNS, curl, wget, SSH, FTP, SFTP, ss y netstat.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion10" data-root="../">
+
+    <main id="content" class="content">
+        <section id="interfaces" class="card" data-toc>
+            <h2 class="card__title">1. Interfaces de red</h2>
+            <p>Una <strong>interfaz de red</strong> es el punto por el que el equipo se conecta a una red: la tarjeta Ethernet, el Wi-Fi o la interfaz virtual <code>lo</code> (loopback, <code>127.0.0.1</code>) que usa el propio equipo para hablar consigo mismo. Hoy se administran con el comando <strong><code>ip</code></strong> (paquete <code>iproute2</code>), que sustituye a <code>ifconfig</code>.</p>
+            <div class="facts">
+                <div class="fact"><span class="fact__label">// Nombres de interfaz:</span><code>lo</code> loopback · <code>ens33</code>, <code>enp0s3</code>… Ethernet con nombres predecibles · <code>wlp2s0</code>… Wi-Fi · <code>eth0</code> en sistemas antiguos o contenedores.</div>
+                <div class="fact"><span class="fact__label">// Estado:</span><code>UP</code> = activada · <code>LOWER_UP</code> = hay cable o enlace físico · <code>DOWN</code> = desactivada.</div>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">ip link — Ver y activar interfaces</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>ip link</code> lista las interfaces con su estado y dirección MAC. <code>ip -s link</code> añade estadísticas de paquetes y errores. Con <code>set ... up|down</code> se activa o desactiva una interfaz (requiere <code>sudo</code>).</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>ip [-s] link [show dev IFACE]  |  sudo ip link set IFACE up|down</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Comprobar si una tarjeta está activa, ver el tráfico acumulado y reiniciar una interfaz.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ip link<br>
+                                    $ ip -s link<br>
+                                    $ ip l show dev ens33<br>
+                                    $ sudo ip l set ens33 down<br>
+                                    $ sudo ip l set ens33 up<br>
+                                    <span class="t-green"><code>ip l</code> es la forma abreviada de <code>ip link</code>.</span>
+                                </td>
+                                <td>
+                                    $ ip link<br>
+                                    $ ip -s link<br>
+                                    $ ip l show dev ens33<br>
+                                    $ sudo ip l set ens33 down<br>
+                                    $ sudo ip l set ens33 up<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ip link<br>
+                                    $ ip -s link<br>
+                                    $ ip l show dev ens33<br>
+                                    $ sudo ip l set ens33 down<br>
+                                    $ sudo ip l set ens33 up<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s10-ip-link" data-title="tty // ip-link" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="amber"><strong>Ojo:</strong> Si desactivas con <code>ip link set ... down</code> la interfaz por la que estás conectado por SSH, <strong>perderás la conexión</strong>.</div>
+        </section>
+
+        <section id="ip" class="card" data-toc>
+            <h2 class="card__title">2. Direcciones IP</h2>
+            <p>Cada interfaz tiene una o varias <strong>direcciones IP</strong>. IPv4 usa 32 bits (<code>192.168.214.176</code>) y IPv6 128 bits. La notación <code>/24</code> (CIDR) indica cuántos bits pertenecen a la <strong>red</strong>: <code>/24</code> equivale a la máscara <code>255.255.255.0</code>.</p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Rango privado (IPv4)</th><th>Uso típico</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-blue">10.0.0.0/8</td><td>Redes empresariales grandes</td></tr>
+                    <tr><td class="u-bold t-blue">172.16.0.0/12</td><td>Redes medianas y contenedores</td></tr>
+                    <tr><td class="u-bold t-blue">192.168.0.0/16</td><td>Redes domésticas y de laboratorio</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">ip addr — Ver, añadir y quitar direcciones</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>ip a</code> lista las direcciones de cada interfaz (<code>-6</code> solo IPv6). <code>sudo ip a add IP/MASCARA dev IFACE</code> añade una dirección y <code>del</code> la elimina. Los cambios hechos así son <strong>temporales</strong>: se pierden al reiniciar.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>ip a  |  sudo ip a add IP/MASCARA dev IFACE</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Consultar la IP del equipo y probar configuraciones sin tocar ficheros.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ip a<br>
+                                    $ ip -6 a<br>
+                                    $ sudo ip a add 192.168.214.188/24 dev ens33<br>
+                                    $ sudo ip a del 192.168.214.188/24 dev ens33<br>
+                                    <span class="t-green">Para hacerlo permanente: netplan o NetworkManager (<code>nmcli</code>).</span>
+                                </td>
+                                <td>
+                                    $ ip a<br>
+                                    $ sudo ip a add 192.168.214.188/24 dev enp0s3<br>
+                                    $ nmcli connection show<br>
+                                    <span class="t-green">Permanente: NetworkManager o systemd-networkd.</span>
+                                </td>
+                                <td>
+                                    $ ip a<br>
+                                    $ sudo nmcli connection modify ens33 +ipv4.addresses 192.168.214.188/24<br>
+                                    $ sudo nmcli connection up ens33<br>
+                                    <span class="t-green">Fedora usa NetworkManager.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s10-ip-a" data-title="tty // ip-a" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="blue"><strong>Nota:</strong> El comando antiguo <code>ifconfig</code> pertenece al paquete <code>net-tools</code>, que Arch y Fedora ya no instalan por defecto. Aprende <code>ip</code>.</div>
+        </section>
+
+        <section id="broadcast" class="card" data-toc>
+            <h2 class="card__title">3. Dirección de broadcast</h2>
+            <p>La <strong>dirección de broadcast</strong> es la última dirección de la red y sirve para enviar un paquete a <strong>todos</strong> los equipos a la vez. En <code>192.168.214.0/24</code> es <code>192.168.214.255</code>. Aparece en la salida de <code>ip a</code> como <code>brd</code>. Se usa, por ejemplo, para descubrir servidores DHCP.</p>
+            <div class="facts">
+                <div class="fact"><span class="fact__label">// Dirección de red:</span>Primera dirección (<code>192.168.214.0</code>): identifica la red; no se asigna a ningún equipo.</div>
+                <div class="fact"><span class="fact__label">// Broadcast:</span>Última dirección (<code>192.168.214.255</code>): dirigida a todos los equipos de la red.</div>
+            </div>
+        </section>
+
+        <section id="routing" class="card" data-toc>
+            <h2 class="card__title">4. Routing — Rutas y puerta de enlace</h2>
+            <p>La <strong>tabla de rutas</strong> indica por dónde enviar cada paquete. La ruta <code>default via IP</code> es la <strong>puerta de enlace</strong> (gateway): a donde se manda todo lo que no es de la red local.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">ip route — Ver y modificar rutas</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>ip r</code> muestra la tabla. <code>sudo ip r add default via IP</code> fija la puerta de enlace y <code>sudo ip r del default via IP</code> la elimina. Es un cambio temporal.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>ip r  |  sudo ip r add default via IP</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Diagnosticar por qué no hay salida a Internet y probar otra puerta de enlace.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ip r<br>
+                                    $ sudo ip r add default via 192.168.214.3<br>
+                                    $ sudo ip r del default via 192.168.214.3<br>
+                                    <span class="t-green">Sin ruta por defecto solo hay conectividad local.</span>
+                                </td>
+                                <td>
+                                    $ ip r<br>
+                                    $ sudo ip r add default via 192.168.214.3<br>
+                                    $ sudo ip r del default via 192.168.214.3<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ip r<br>
+                                    $ sudo ip r add default via 192.168.214.3<br>
+                                    $ sudo ip r del default via 192.168.214.3<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s10-ip-route" data-title="tty // ip-route" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">traceroute — Seguir el camino de un paquete</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Muestra los saltos (routers) que atraviesa un paquete hasta su destino. <code>-T</code> usa TCP (necesita <code>sudo</code>), útil cuando el filtrado bloquea los paquetes por defecto.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sudo traceroute [-T] destino</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Encontrar en qué salto se corta o se ralentiza la conexión.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo apt install traceroute<br>
+                                    $ sudo traceroute -T www.google.com<br>
+                                    <span class="t-green">No viene instalado en Ubuntu.</span>
+                                </td>
+                                <td>
+                                    $ sudo pacman -S traceroute<br>
+                                    $ sudo traceroute -T www.google.com<br>
+                                    <span class="t-green">Paquete <code>traceroute</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo dnf install traceroute<br>
+                                    $ sudo traceroute -T www.google.com<br>
+                                    <span class="t-green">Paquete <code>traceroute</code>.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s10-traceroute" data-title="tty // traceroute" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="sniffers" class="card" data-toc>
+            <h2 class="card__title">5. Sniffers: Wireshark y tcpdump</h2>
+            <p>Un <strong>sniffer</strong> captura el tráfico que pasa por una interfaz para analizarlo. Sirven para depurar redes y detectar problemas, y también se pueden usar para espiar comunicaciones no cifradas: úsalos <strong>solo en redes propias o con autorización</strong>.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">tcpdump — Captura en la terminal</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Captura y muestra paquetes en tiempo real. <code>-i IFACE</code> elige la interfaz y <code>-v</code> añade detalle. Requiere <code>sudo</code>. <code>Ctrl + C</code> detiene la captura.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sudo tcpdump [-v] -i IFACE</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Ver qué tráfico entra y sale sin interfaz gráfica, también en servidores remotos.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo apt install tcpdump<br>
+                                    $ sudo tcpdump -i ens33<br>
+                                    $ sudo tcpdump -v -i ens33<br>
+                                    <span class="t-green">Con filtros: <code>tcpdump port 80</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo pacman -S tcpdump<br>
+                                    $ sudo tcpdump -i enp0s3<br>
+                                    <span class="t-green">Paquete <code>tcpdump</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo dnf install tcpdump<br>
+                                    $ sudo tcpdump -i ens33<br>
+                                    <span class="t-green">Paquete <code>tcpdump</code>.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s10-tcpdump" data-title="tty // tcpdump" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">wireshark — Captura con interfaz gráfica</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Analizador gráfico de paquetes con filtros, colores y reconstrucción de conversaciones. Para capturar necesita privilegios (<code>sudo wireshark</code> o añadir tu usuario al grupo <code>wireshark</code>).</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sudo wireshark</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Analizar capturas en detalle, protocolo por protocolo.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo apt install wireshark<br>
+                                    $ sudo wireshark<br>
+                                    <span class="t-green">Pregunta si permitir captura a no root.</span>
+                                </td>
+                                <td>
+                                    $ sudo pacman -S wireshark-qt<br>
+                                    $ sudo wireshark<br>
+                                    <span class="t-green">La interfaz gráfica está en <code>wireshark-qt</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo dnf install wireshark<br>
+                                    $ sudo wireshark<br>
+                                    <span class="t-green">Paquete <code>wireshark</code>.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s10-wireshark" data-title="tty // wireshark" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="ping-nmap" class="card" data-toc>
+            <h2 class="card__title">6. Examinando la red: ping y nmap</h2>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">ping — ¿Está vivo ese equipo?</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Envía paquetes ICMP *echo* y mide el tiempo de respuesta. Sin límite sigue hasta pulsar <code>Ctrl + C</code>; con <code>-c N</code> envía N paquetes.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>ping [-c N] destino</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Comprobar conectividad con otro equipo, con tu puerta de enlace o con Internet (<code>8.8.8.8</code>).</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ping 192.168.214.2<br>
+                                    $ ping -c 3 192.168.214.2<br>
+                                    $ ping localhost<br>
+                                    <span class="t-green">Con pérdida de paquetes revisa cableado, rutas o firewall.</span>
+                                </td>
+                                <td>
+                                    $ ping 192.168.214.2<br>
+                                    $ ping -c 3 192.168.214.2<br>
+                                    $ ping localhost<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ping 192.168.214.2<br>
+                                    $ ping -c 3 192.168.214.2<br>
+                                    $ ping localhost<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s10-ping" data-title="tty // ping" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">nmap — Escáner de red y puertos</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Descubre equipos vivos y qué puertos tienen abiertos. <code>-sS</code> realiza un escaneo SYN (rápido y silencioso, necesita <code>sudo</code>). Se indica un rango con notación CIDR.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sudo nmap -sS RED/MASCARA</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Inventariar una red o auditar qué servicios expone un equipo. <strong>Escanea solo redes que administres o tengas permiso para probar.</strong></p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo apt install nmap<br>
+                                    $ sudo nmap -sS 192.168.214.0/24<br>
+                                    <span class="t-green">Tarda más cuanto más grande es el rango.</span>
+                                </td>
+                                <td>
+                                    $ sudo pacman -S nmap<br>
+                                    $ sudo nmap -sS 192.168.214.0/24<br>
+                                    <span class="t-green">Paquete <code>nmap</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo dnf install nmap<br>
+                                    $ sudo nmap -sS 192.168.214.0/24<br>
+                                    <span class="t-green">Paquete <code>nmap</code>.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s10-nmap" data-title="tty // nmap" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="dhcp-dns" class="card" data-toc>
+            <h2 class="card__title">7. DHCP y DNS</h2>
+            <p><strong>DHCP</strong> asigna automáticamente IP, puerta de enlace y DNS a los equipos de la red. <strong>DNS</strong> traduce nombres (<code>www.google.com</code>) a direcciones IP. El cliente DNS lee los servidores desde <code>/etc/resolv.conf</code>.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">dhclient — Pedir una IP por DHCP</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Solicita una concesión DHCP en una interfaz. Hoy el trabajo lo suelen hacer NetworkManager o systemd-networkd; <code>dhclient</code> se usa para pruebas manuales.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sudo dhclient [IFACE]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Renovar la IP sin reiniciar o diagnosticar problemas de DHCP.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo apt install isc-dhcp-client<br>
+                                    $ sudo dhclient ens33<br>
+                                    <span class="t-green">El paquete se llama <code>isc-dhcp-client</code> (no <code>dhclient</code>).</span>
+                                </td>
+                                <td>
+                                    $ sudo pacman -S dhclient<br>
+                                    $ sudo dhclient enp0s3<br>
+                                    $ nmcli device reapply enp0s3<br>
+                                    <span class="t-green">O renueva con NetworkManager.</span>
+                                </td>
+                                <td>
+                                    $ sudo dnf install dhcp-client<br>
+                                    $ sudo dhclient ens33<br>
+                                    $ nmcli device reapply ens33<br>
+                                    <span class="t-green">Paquete <code>dhcp-client</code>.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s10-dhclient" data-title="tty // dhclient" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">dig — Consultar DNS</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Pregunta a un servidor DNS por registros de un dominio (A, MX, NS…). Los servidores que usa el equipo están en <code>/etc/resolv.conf</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>dig [@servidor] dominio [tipo]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Verificar si un nombre resuelve y a qué IP, y depurar problemas de DNS.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo apt install dnsutils<br>
+                                    $ dig www.google.com<br>
+                                    $ cat /etc/resolv.conf<br>
+                                    <span class="t-green">En Ubuntu <code>resolv.conf</code> apunta a 127.0.0.53 (systemd-resolved).</span>
+                                </td>
+                                <td>
+                                    $ sudo pacman -S bind<br>
+                                    $ dig www.google.com<br>
+                                    <span class="t-green"><code>dig</code> viene en el paquete <code>bind</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo dnf install bind-utils<br>
+                                    $ dig www.google.com<br>
+                                    $ resolvectl status<br>
+                                    <span class="t-green"><code>dig</code> viene en <code>bind-utils</code>.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s10-dig" data-title="tty // dig" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="curl-wget" class="card" data-toc>
+            <h2 class="card__title">8. Descarga y subida de información: curl y wget</h2>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">curl — Transferir datos con URL</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Hace una petición a una URL y escribe la respuesta en la pantalla. <code>-O</code> guarda con el nombre original del fichero, <code>-o nombre</code> con el nombre que indiques y <code>-x proxy:puerto</code> usa un proxy (con <code>-u usuario:clave</code> si requiere autenticación).</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>curl [-O | -o nombre] URL</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Consultar APIs, descargar ficheros y probar servicios web desde scripts.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo apt install curl<br>
+                                    $ curl https://winrar.es/descargas &gt; winrar.html<br>
+                                    $ curl -o winrar2.html https://winrar.es/descargas<br>
+                                    $ curl -O https://sitio.es/fichero.tar.gz<br>
+                                    <span class="t-green">Redirigir con <code>&gt;</code> o con <code>-o</code> es equivalente.</span>
+                                </td>
+                                <td>
+                                    $ sudo pacman -S curl<br>
+                                    $ curl -O https://sitio.es/fichero.tar.gz<br>
+                                    <span class="t-green">Paquete <code>curl</code>.</span>
+                                </td>
+                                <td>
+                                    $ curl -O https://sitio.es/fichero.tar.gz<br>
+                                    <span class="t-green">Fedora trae <code>curl</code> preinstalado.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s10-curl" data-title="tty // curl" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">wget — Descargar ficheros</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Pensado para descargas: reintenta, continúa descargas interrumpidas con <code>-c</code>, pasa a segundo plano con <code>-b</code> (el progreso va a <code>wget-log</code>), lee una lista de URLs con <code>-i fichero</code> y guarda su registro con <code>-o</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>wget [-b] [-c] [-i lista] URL</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Bajar imágenes ISO u otros ficheros grandes sin supervisar la terminal.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ wget https://releases.ubuntu.com/26.04/ubuntu-26.04-desktop-amd64.iso<br>
+                                    $ wget -b URL<br>
+                                    $ tail wget-log<br>
+                                    <span class="t-green">Paquete <code>wget</code> (a veces viene preinstalado).</span>
+                                </td>
+                                <td>
+                                    $ sudo pacman -S wget<br>
+                                    $ wget -b URL<br>
+                                    $ tail wget-log<br>
+                                    <span class="t-green">Paquete <code>wget</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo dnf install wget<br>
+                                    $ wget -b URL<br>
+                                    $ tail wget-log<br>
+                                    <span class="t-green">Paquete <code>wget</code> (en Fedora 41+ puede ser <code>wget2</code>).</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s10-wget" data-title="tty // wget" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="ssh" class="card" data-toc>
+            <h2 class="card__title">9. Conexiones remotas: SSH</h2>
+            <p><strong>SSH</strong> (*Secure Shell*) abre una terminal en otro equipo a través de una conexión <strong>cifrada</strong>, normalmente por el puerto <strong>22</strong>. El equipo remoto debe tener el <strong>servidor</strong> SSH instalado y activo; el cliente <code>ssh</code> suele venir en el sistema.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">ssh — Conectarse a otro equipo</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>La primera vez pregunta si confías en la huella del servidor y la guarda en <code>~/.ssh/known_hosts</code>. Después pide la contraseña del usuario remoto. <code>exit</code> cierra la sesión. Para no usar contraseña se pueden crear claves con <code>ssh-keygen</code> y copiarlas con <code>ssh-copy-id</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>ssh usuario@host</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Administrar servidores y equipos remotos de forma segura.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo apt install openssh-server<br>
+                                    $ sudo service ssh status<br>
+                                    $ ssh osboxes@192.168.1.103<br>
+                                    <span class="t-green">Servicio <code>ssh</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo pacman -S openssh<br>
+                                    $ sudo systemctl enable --now sshd<br>
+                                    $ ssh osboxes@192.168.1.103<br>
+                                    <span class="t-green">Servicio <code>sshd</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo dnf install openssh-server<br>
+                                    $ sudo systemctl enable --now sshd<br>
+                                    $ ssh osboxes@192.168.1.103<br>
+                                    <span class="t-green">Servicio <code>sshd</code>; revisa firewalld (<code>--add-service=ssh</code>).</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s10-ssh" data-title="tty // ssh" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="ftp-sftp" class="card" data-toc>
+            <h2 class="card__title">10. Intercambio de ficheros: FTP y SFTP</h2>
+            <p><strong>FTP</strong> transfiere ficheros pero <strong>sin cifrar</strong> (usuario y contraseña viajan en texto plano), por lo que hoy se evita en redes no confiables. <strong>SFTP</strong> hace lo mismo <strong>sobre SSH</strong>, con cifrado, y es la opción recomendada.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">ftp y vsftpd — Servidor y cliente FTP</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>vsftpd</code> es un servidor FTP ligero. Se instala, se comprueba su servicio y se conecta con el cliente <code>ftp host</code>. Dentro se usan <code>ls</code>, <code>cd</code>, <code>get</code> (descargar), <code>put</code> (subir) y <code>bye</code> (salir).</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>ftp host</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Intercambiar ficheros con servidores antiguos. Para uso real, prefiere SFTP.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo apt install vsftpd ftp<br>
+                                    $ sudo service vsftpd status<br>
+                                    $ ftp 192.168.1.103<br>
+                                    <span class="t-green">Cliente: paquete <code>ftp</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo pacman -S vsftpd inetutils<br>
+                                    $ sudo systemctl start vsftpd<br>
+                                    $ ftp 192.168.1.103<br>
+                                    <span class="t-green">El cliente <code>ftp</code> viene en <code>inetutils</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo dnf install vsftpd ftp<br>
+                                    $ sudo systemctl start vsftpd<br>
+                                    $ ftp 192.168.1.103<br>
+                                    <span class="t-green">Abre el puerto 21 en firewalld si hace falta.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s10-ftp" data-title="tty // ftp" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">sftp — Transferencia segura sobre SSH</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Usa el mismo servidor SSH. Comandos de sesión: <code>ls</code>/<code>cd</code> (remoto), <code>lls</code>/<code>lcd</code> (local), <code>get</code> y <code>put</code>, <code>exit</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sftp usuario@host</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Subir y bajar ficheros de forma cifrada sin instalar nada más que SSH.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sftp demo@test.rebex.net<br>
+                                    sftp&gt; ls<br>
+                                    sftp&gt; get readme.txt<br>
+                                    sftp&gt; put informe.pdf<br>
+                                    sftp&gt; exit<br>
+                                    <span class="t-green">No necesita un servidor adicional: viene con <code>openssh</code>.</span>
+                                </td>
+                                <td>
+                                    $ sftp demo@test.rebex.net<br>
+                                    sftp&gt; ls<br>
+                                    sftp&gt; get readme.txt<br>
+                                    sftp&gt; put informe.pdf<br>
+                                    sftp&gt; exit<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ sftp demo@test.rebex.net<br>
+                                    sftp&gt; ls<br>
+                                    sftp&gt; get readme.txt<br>
+                                    sftp&gt; put informe.pdf<br>
+                                    sftp&gt; exit<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s10-sftp" data-title="tty // sftp" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="ss-netstat" class="card" data-toc>
+            <h2 class="card__title">11. Conexiones activas: ss y netstat</h2>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">ss — Sockets y conexiones</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Lista conexiones y puertos. <code>-t</code> TCP, <code>-u</code> UDP, <code>-l</code> solo los que escuchan, <code>-a</code> todos, <code>-n</code> en formato numérico y <code>-p</code> el proceso (con <code>sudo</code>).</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>ss [-tulanp]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Saber qué servicios escuchan y con quién hay conexiones establecidas. Es el sucesor de <code>netstat</code>.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ss -a<br>
+                                    $ ss -ta<br>
+                                    $ ss -tu<br>
+                                    $ ss -a | grep ssh<br>
+                                    $ sudo ss -tulpn<br>
+                                    <span class="t-green"><code>ss</code> forma parte de <code>iproute2</code>, siempre instalado.</span>
+                                </td>
+                                <td>
+                                    $ ss -a<br>
+                                    $ ss -ta<br>
+                                    $ ss -tu<br>
+                                    $ ss -a | grep ssh<br>
+                                    $ sudo ss -tulpn<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ss -a<br>
+                                    $ ss -ta<br>
+                                    $ ss -tu<br>
+                                    $ ss -a | grep ssh<br>
+                                    $ sudo ss -tulpn<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s10-ss" data-title="tty // ss" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">netstat — La herramienta clásica</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Muestra conexiones, tablas de rutas (<code>-nr</code>) y estadísticas (<code>-s</code>). Forma parte de <code>net-tools</code>, hoy considerado obsoleto en favor de <code>ss</code> e <code>ip</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>netstat [-natulpsr]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Consultar sistemas antiguos o seguir guías que lo usan.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo apt install net-tools<br>
+                                    $ netstat -nr<br>
+                                    $ sudo netstat -pnltu<br>
+                                    <span class="t-green"><code>-pnltu</code>: procesos, numérico, escuchando, TCP y UDP.</span>
+                                </td>
+                                <td>
+                                    $ sudo pacman -S net-tools<br>
+                                    $ netstat -nr<br>
+                                    <span class="t-green">Paquete <code>net-tools</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo dnf install net-tools<br>
+                                    $ netstat -nr<br>
+                                    <span class="t-green">Paquete <code>net-tools</code>.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s10-netstat" data-title="tty // netstat" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="cheatsheet" class="card" data-toc>
+            <h2 class="card__title">12. Resumen Rápido — Cheatsheet Sección 10</h2>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper"><tr><th>Comando</th><th>Función</th><th>Categoría</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-blue">ip link</td><td>Interfaces y su estado</td><td class="t-muted u-xs">Interfaces / IP</td></tr>
+                    <tr><td class="u-bold t-blue">ip a</td><td>Direcciones IP de cada interfaz</td><td class="t-muted u-xs">Interfaces / IP</td></tr>
+                    <tr><td class="u-bold t-green">ip r</td><td>Tabla de rutas y puerta de enlace</td><td class="t-muted u-xs">Rutas</td></tr>
+                    <tr><td class="u-bold t-green">traceroute -T host</td><td>Saltos hasta el destino</td><td class="t-muted u-xs">Rutas</td></tr>
+                    <tr><td class="u-bold t-amber">tcpdump / wireshark</td><td>Capturar y analizar tráfico</td><td class="t-muted u-xs">Sniffers</td></tr>
+                    <tr><td class="u-bold t-cyan">ping -c N host</td><td>Comprobar conectividad</td><td class="t-muted u-xs">Diagnóstico</td></tr>
+                    <tr><td class="u-bold t-cyan">nmap -sS red</td><td>Escanear equipos y puertos</td><td class="t-muted u-xs">Diagnóstico</td></tr>
+                    <tr><td class="u-bold t-violet">dhclient / dig</td><td>DHCP y consultas DNS</td><td class="t-muted u-xs">DHCP y DNS</td></tr>
+                    <tr><td class="u-bold t-orange">curl / wget</td><td>Descargar datos y ficheros</td><td class="t-muted u-xs">Transferencia</td></tr>
+                    <tr><td class="u-bold t-red">ssh usuario@host</td><td>Terminal remota cifrada</td><td class="t-muted u-xs">Remoto</td></tr>
+                    <tr><td class="u-bold t-red">ftp / sftp</td><td>Intercambiar ficheros</td><td class="t-muted u-xs">Remoto</td></tr>
+                    <tr><td class="u-bold t-blue">ss -tulpn / netstat</td><td>Conexiones y puertos abiertos</td><td class="t-muted u-xs">Conexiones</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para mostrar la navegación y las terminales interactivas.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/data/simulations/seccion10.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

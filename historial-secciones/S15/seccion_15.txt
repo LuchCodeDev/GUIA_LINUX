@@ -1,0 +1,532 @@
+    1  sudo apt update && sudo apt upgrade
+    2  cd /
+    3  ls
+    4  ls -la 
+    5  ls -la
+    6  sudo apt update && sudo apt upgrade
+    7  sudo apt install curl
+    8  sudo curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
+    9  sudo curl -fsSLo /etc/apt/sources.list.d/brave-browser-release.sources https://brave-browser-apt-release.s3.brave.com/brave-browser.sources
+   10  sudo apt update
+   11  sudo apt install brave-browser
+   12  ls
+   13  cd snap
+   14  ls
+   15  cd code
+   16  ls
+   17  ls -la
+   18  cd 241
+   19  ls
+   20  cd etc
+   21  ls
+   22  cd ..
+   23  ls
+   24  cd
+   25  cd /
+   26  ls
+   27  cd snap/
+   28  ls
+   29  cd ../bin/
+   30  ls
+   31  cd ..
+   32  clear
+   33  ls
+   34  ls /bin | less
+   35  clear
+   36  cd
+   37  clera
+   38  clear
+   39  sudo apt install tree
+   40  tree -L 1 /
+   41  tree -L  /
+   42  tree  /
+   43  clear
+   44  sudo apt install fastfetch
+   45  fastfetch 
+   46  clera
+   47  cd /
+   48  ls
+   49  cd bin
+   50  ls
+   51  cd fastfetch
+   52  PID fastfetch
+   53  pid fastfetch
+   54  id fastfetch
+   55  ipd fastfetch
+   56  PID fastfetch
+   57  DIP fastfetch
+   58  id  fastfetch
+   59  id fastfetch
+   60  PID fastfetch
+   61  fastfetch 
+   62  clear
+   63  fastfetch 
+   64  clear
+   65  ip a
+   66  clear
+   67  ip l
+   68  sudo apt install ranger
+   69  clear
+   70  rangert
+   71  clear
+   72  ranger
+   73  fastfetch 
+   74  git --version
+   75  sudo apt install git
+   76  clear
+   77  git --version
+   78  clear
+   79  brave
+   80  code
+   81  crhomium
+   82  chromium
+   83  clear
+   84  chromium &
+   85  ls
+   86  cd Documentos/
+   87  clera
+   88  clear
+   89  git clone https://github.com/ful1e5/Bibata_Cursor.git
+   90  ls
+   91  clera
+   92  clear
+   93  ls -la ../
+   94  mkdir ../ .icons
+   95  mkdir .icons ../
+   96  cd ..
+   97  clear
+   98  ls
+   99  clear
+  100  ls -la
+  101  mkdir .icons
+  102  ls -la
+  103  cd Documentos/
+  104  clera
+  105  clear
+  106  ls
+  107  mv Bibata_Cursor/ ../
+  108  cd ..
+  109  ls
+  110  vm Bibata_Cursor/ /Documentos
+  111  mv Bibata_Cursor/ /Documentos
+  112  sudo mv Bibata_Cursor/ /Documentos
+  113  ls
+  114  clera
+  115  clear
+  116  cd Documentos/
+  117  ls
+  118  cd ..
+  119  ls
+  120  sudo mv Bibata_Cursor/ /Documentos
+  121  find / -name -d "Bibata_Cursor" 2> /dev/null
+  122  cd Documentos/
+  123  ls
+  124  find / -type d "Bibata_Cursor" 2> /dev/null
+  125  clear
+  126  find ~ -iname "*bibata*" 2>/dev/null
+  127  clear
+  128  git clone https://github.com/ful1e5/Bibata_Cursor.git
+  129  clera
+  130  clear
+  131  ls
+  132  cd Bibata_Cursor/
+  133  ls
+  134  cd ..
+  135  clera
+  136  clear
+  137  ls
+  138  mv Bibata_Cursor/ ../icons/
+  139  cd ..
+  140  cd .icons/
+  141  ls
+  142  cd ..
+  143  cd
+  144  ls
+  145  cd Documentos/
+  146  ls
+  147  cd ..
+  148  clera
+  149  clear
+  150  ls
+  151  cd icons/
+  152  ls
+  153  cd ..
+  154  clera
+  155  clear
+  156  ls
+  157  rm -r icons
+  158  ls
+  159  clear
+  160  cd Documentos/
+  161  ls
+  162  git clone https://github.com/ful1e5/Bibata_Cursor.git
+  163  ls
+  164  mv Bibata_Cursor ../.icons/Bibata_Cursor
+  165  cd ..
+  166  ls
+  167  ls -la
+  168  cd .icons/
+  169  clera
+  170  clear
+  171  ls
+  172  history
+  173  cd
+  174  clear
+  175  gsettings set org.gnome.desktop.interface cursor-theme 'Bibata_Cursor'
+  176  reboot
+  177  ranger
+  178  ls
+  179  cd Imágenes/
+  180  ls
+  181  cd Capturas\ de\ pantalla/
+  182  ls
+  183  rm Captura*
+  184  ls
+  185  clear
+  186  ls
+  187  cd
+  188  clear
+  189  ls
+  190  clera
+  191  clear
+  192  cd /
+  193  ls -la
+  194  cd
+  195  clear
+  196  ls
+  197  mkdir Repositorios
+  198  cd Repositorios/
+  199  git clone https://github.com/ruben0901204620/Ingles_WEB.git
+  200  ls
+  201  code Ingles_WEB/ &
+  202  cd ..
+  203  clera
+  204  clear
+  205  ls
+  206  ls -la
+  207  clear
+  208  sudo apt update && sudo apt upgrade
+  209  man shutdown
+  210  shutdown -p
+  211  man shutdown 
+  212  shutdown -power of
+  213  shutdown -po
+  214  man shutdown 
+  215  sudo shutdown -p
+  216  sudo shutdown --p
+  217  man shutdown 
+  218  sudo shutdown -h
+  219  sudo shutdown -h -p
+  220  man shutdown 
+  221  shutdown --halt -h 
+  222  shutdown --halt -p
+  223  shutdown -halt -p
+  224  shutdown -halt --p
+  225  sudo shutdown -halt -h
+  226  shutdown -halt --p
+  227  sudo shutdown -halt --p
+  228  cd Descargas/
+  229  ls
+  230  sudo apt update && sudo apt upgrade
+  231  ls
+  232  dpkg -i cursor_3.5.38_amd64.deb
+  233  sudp dpkg -i cursor_3.5.38_amd64.deb
+  234  sudo dpkg -i cursor_3.5.38_amd64.deb
+  235  ls
+  236  dpkg -i jdk-26_linux-x64_bin.deb
+  237  sudo dpkg -i jdk-26_linux-x64_bin.deb
+  238  cd
+  239  clear
+  240  sudo apt install ssh
+  241  clera
+  242  clwear
+  243  clear
+  244  systemctl status ssh
+  245  ip a
+  246  mkdir VICTUS
+  247  cd /
+  248  clear
+  249  ls
+  250  clear
+  251  ls -la
+  252  cd
+  253  clear
+  254  ls
+  255  rm VICTUS/
+  256  man rm
+  257  rm -r VICTUS/
+  258  ls
+  259  cd Repositorios/
+  260  ls
+  261  clear
+  262  cd
+  263  ls
+  264  cd Repositorios/
+  265  ls
+  266  clera
+  267  clear
+  268  git clone https://github.com/ruben0901204620/CRS-UDY.git
+  269  ls
+  270  cd
+  271  clear
+  272  ls
+  273  ls -la
+  274  clear
+  275  git apt install update && sudo apt upgrade
+  276  sudo apt install update && sudo apt upgrade
+  277  sudo apt update && sudo apt upgrade
+  278  cd Descargas/
+  279  ls
+  280  rm Mononoki.zip 
+  281  ls
+  282  rm jdk-26_linux-x64_bin.deb 
+  283  ls
+  284  rm SpringBoot-20260527T014427Z-3-001/
+  285  rm cursor_3.5.38_amd64.deb 
+  286  rm 'Presentación Propuesta de proyecto formas Moderno Azul.pptx'
+  287  clera
+  288  clear
+  289  ls
+  290  rm SpringBoot-20260527T014427Z-3-001/
+  291  clera
+  292  clear
+  293  ls
+  294  rm -r SpringBoot-20260527T014427Z-3-001/
+  295  ls
+  296  clera
+  297  clear
+  298  ls
+  299  pdkg -i hyper_3.4.1_amd64.deb 
+  300  dpkg -i hyper_3.4.1_amd64.deb 
+  301  sudo dpkg -i hyper_3.4.1_amd64.deb 
+  302  sudo apt install libxss1
+  303  sudo dpkg remove hyper_3.4.1_amd64.deb 
+  304  sudo apt remove hyper_3.4.1_amd64.deb 
+  305  sudo dpkg -i hyper_3.4.1_amd64.deb 
+  306  hyper
+  307  ls
+  308  clear
+  309  cd
+  310  clear
+  311  ls -la
+  312  find ~ -name "hyper" 2> /dev/null
+  313  ls
+  314  cd Descargas/
+  315  clear
+  316  ls
+  317  dpkg -l | grep hyper
+  318  sudo apt remove hyper
+  319  clear
+  320  ls
+  321  sudo dpkg -i hyper_3.4.1_amd64.deb
+  322  cd
+  323  clear
+  324  hyper
+  325  reboot
+  326  cd
+  327  cloear
+  328  clear
+  329  hyper &\
+  330  hyper &
+  331  cd /etc/proc/8914
+  332  kill 8914
+  333  pid
+  334  PID
+  335  top
+  336  clear
+  337  ls
+  338  sudo apt remove hyper
+  339  clear
+  340  sudo apt install zsh
+  341  clear
+  342  zsh
+  343  ls
+  344  clear
+  345  ls -la
+  346  clear
+  347  curl -s https://ohmyposh.dev/install.sh | bash -s
+  348  zsh
+  349  ls
+  350  clear
+  351  zsh
+  352  man gzip
+  353  ls
+  354  cd /var/log
+  355  cat syslog
+  356  cd
+  357  cp /var/log/syslog .
+  358  ls
+  359  ls -lah
+  360  gzip syslog 
+  361  ls
+  362  ls -lah syslog.gz
+  363  gunzip syslog.gz
+  364  ls
+  365  ls -lah syslog 
+  366  mkdir testdir
+  367  cd testdir/
+  368  echo "fichero 1.txt" > fichero1
+  369  echo "fichero 2.txt" > fichero2
+  370  echo "fichero 3.txt" > fichero3
+  371  ls
+  372  cd ..
+  373  ls
+  374  gzip -r testdir/
+  375  ls
+  376  cd testdir/
+  377  ls
+  378  cd ..
+  379  gzip testdir/
+  380  ls
+  381  clear
+  382  man bzip2
+  383  help bzip2
+  384  info bzip2
+  385  ls
+  386  ls -lah syslog 
+  387  cp syslog syslog2
+  388  ls
+  389  gzip syslog
+  390  ls -lah syslog.gz 
+  391  bzip2 syslog2
+  392  sudo apt install bzip2
+  393  man nzip2
+  394  man bzip2
+  395  ls -lah syslog2
+  396  bzip2 syslog2
+  397  ls -lah syslog2
+  398  ls -lah syslog2.bz2
+  399  bunzip2 syslog2.bz2
+  400  ls
+  401  ls -lah syslog2
+  402  ls -lah
+  403  echo "fichero1" > fichero1
+  404  echo "fichero2" > fichero2
+  405  echo "fichero2" > fichero3
+  406  ls
+  407  man tar
+  408  tar -cf ficheros.tar ./fichero*
+  409  ls
+  410  ls -lah
+  411  mkdir testdir2
+  412  mv ficheros.tar /testdir2
+  413  sudo mv ficheros.tar /testdir2
+  414  ls
+  415  cd testdir2
+  416  ls
+  417  tar -xvf ficheros.tar
+  418  ls -lah
+  419  tar -czf ficheros.tar.gz ./ fichero*
+  420  tar -czf ficheros.tar.gz ./fichero*
+  421  ls
+  422  ls -lah
+  423  tar -xf ficheros.tar.gz 
+  424  ls -lah
+  425  rm ficheros.tar.gz
+  426  tar -cjf ficheros.tar.bz2 ./sichero*
+  427  tar -cjf ficheros.tar.bz2 ./fichero*
+  428  ls -lah
+  429  cd
+  430  man zip
+  431  ls
+  432  zip syslog.zip syslog2
+  433  ls
+  434  ls -lah syslog.zip 
+  435  ls -lah syslog.bzip
+  436  ls -lah syslog.gz
+  437  zip -r testdir.zip testdir2
+  438  ls
+  439  rm -rf ./syslog*
+  440  ls
+  441  rm -rf ./fichero*
+  442  ls
+  443  rm -rf ./testdir*
+  444  ls
+  445  unzip testdir2.zip
+  446  ls
+  447  history > Seccion_14.txt
+  448  echo "AQUI EMPIEZA LA SECCION 15"
+  449  history 
+  450  grep luchdev /var/log/*.log
+  451  grep -i luchdev /var/log/*.log
+  452  grep -l luchdev /var/log/*.log
+  453  ^ $ . [] {} - ? * + 
+  454  grep luchdev /var/log/*.log
+  455  grep 'luchdev.' /var/log/*.log
+  456  ls /usr/bin
+  457  ls /usr/bin > salida_ls.txt
+  458  nano salida_ls.txt 
+  459  grep 'zip' salida_ls.txt
+  460  grep 'zip.' salida_ls.txt
+  461  grep '.zip.' salida_ls.txt
+  462  clear
+  463  cat salida_ls.txt 
+  464  grep '^zip' salida_ls.txt 
+  465  grep 'zip$' salida_ls.txt 
+  466  grep '^zip$' salida_ls.txt 
+  467  grep '^.zip$' salida_ls.txt 
+  468  grep '^..zip$' salida_ls.txt 
+  469  grep '^...zip$' salida_ls.txt 
+  470  clear
+  471  ls /usr/bin | grep '[bg]zip'
+  472  nano fichero.txt
+  473  cat fichero.txt 
+  474  grep '[$h]' fichero.txt 
+  475  grep '[ha]$' fichero.txt 
+  476  ls /usr/bin | grep '[^bg]zip'
+  477  ls /usr/bin | grep '[A-Z]'
+  478  ls /usr/bin | grep '^[A-Z]'
+  479  ls /usr/bin | grep '[^A-Z]'
+  480  ls /usr/bin | grep '[a-z]'
+  481  ls /usr/bin | grep '[a-Z]'
+  482  ls /usr/bin | grep '^[0-9]'
+  483  ls /usr/bin | grep '[0-5]'
+  484  ls /usr/bin | grep '[A-Ha-g]$'
+  485  ls /usr/bin | grep '^[-AB]'
+  486  ls /usr/bin | grep '^[-]'
+  487  ls /usr/bin | grep '[-]'
+  488  echo "AAA" | grep 'AAA\|BBB'
+  489  echo "AAA" | grep -E 'AAA|BBB'
+  490  echo "AAA" | grep -E 'AAA\|BBB'
+  491  clear
+  492  ls /usr/bin |
+  493  ls /usr/bin | grep -E 'gz|bz|zip'
+  494  ls /usr/bin | grep -E '^gz|bz$|.zip'
+  495  ls /usr/bin | grep -E '^(gz|bz|zip)'
+  496  clear
+  497  echo "67498136C" | grep -E '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][A-Z]?'
+  498  echo "67498136C" | grep -E '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][A-Z]?'
+  499  echo "67498136" | grep -E '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][A-Z]?'
+  500  *
+  501  echo "67498136" | grep -E '[0-9]*[A-Z]?'
+  502  echo "67498136D" | grep -E '[0-9]*[A-Z]?'
+  503  echo "67498136324234D" | grep -E '[0-9]*[A-Z]?'
+  504  echo "67498136c" | grep -E '[0-9]*[A-Z]?'
+  505  echo "67c" | grep -E '[0-9]*[A-Z]?'
+  506  echo "c" | grep -E '[0-9]*[A-Z]?'
+  507  echo "1" | grep -E '[0-9]+[A-Z]?'
+  508  echo "C" | grep -E '[0-9]+[A-Z]?'
+  509  echo "67498136C" | grep -E '[0-9]{8}[A-Z]?'  
+  510  echo "6749813C" | grep -E '[0-9]{8}[A-Z]?'  
+  511  echo "674981365C" | grep -E '[0-9]{8}[A-Z]?'  
+  512  echo "674981365C" | grep -E '[0-9]{8,8}[A-Z]?'  
+  513  echo "674981365C" | grep -E '^[0-9]{8,}[A-Z]?'  
+  514  echo "674981365C" | grep -E '^[0-9]{8}[A-Z]?'  
+  515  echo "674981365C" | grep -E '^[0-9]{8}[A-Z]'  
+  516  clear
+  517  git 
+  518  git clone https://github.com/rapid7/metasploit-framework.git
+  519  ls
+  520  cd metasploit-framework/
+  521  ls
+  522  grep -r -E '[a-z]+@[a-z]+\.[a-z]+' metasploit-framework
+  523  cd ..
+  524  grep -r -E '[a-z]+@[a-z]+\.[a-z]+' metasploit-framework
+  525  grep -o -r -E '[a-z]+@[a-z]+\.[a-z]+' metasploit-framework
+  526  grep -h -o -r -E '[a-z]+@[a-z]+\.[a-z]+' metasploit-framework
+  527  grep -h -o -r -E '[a-z]+@[a-z]+\.[a-z]+' metasploit-framework 2> /dev/null
+  528  grep -h -o -r -E '[a-z]+\.*_*[a-z]@[a-z]+\.[a-z]+' metasploit-framework 2> /dev/null
+  529  clear
+  530  sudo apt install nmap
+  531  history 
+  532  history > seccion_15.txt

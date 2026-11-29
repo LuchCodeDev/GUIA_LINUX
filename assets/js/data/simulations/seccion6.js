@@ -152,6 +152,18 @@
                 "<span class=\"t-muted\"># El flag -e procesó \\n como salto de línea de terminal y \\t como espaciado de tabulación.</span>",
             ],
         },
+        "s6x-debugfs": {
+            cmd: "ls -i notas.txt",
+            out: [
+                "1311744 notas.txt",
+            ],
+        },
+        "s6x-spaces": {
+            cmd: "touch \"nombre separado.txt\" && ls",
+            out: [
+                "\"nombre separado.txt\"",
+            ],
+        },
     });
 
 })(window.LinuxGuide);

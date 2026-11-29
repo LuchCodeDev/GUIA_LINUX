@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sección 9 · Procesos en Linux — Linux Core Engine</title>
+    <meta name="description" content="Visualizar y controlar procesos: ps, top, segundo plano, señales, servicios con systemd, arranque, apagado y prioridades (nice, renice).">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion9" data-root="../">
+
+    <main id="content" class="content">
+        <section id="procesos" class="card" data-toc>
+            <h2 class="card__title">1. Procesos en Linux</h2>
+            <p>Un <strong>proceso</strong> es un programa en ejecución. El kernel le asigna un identificador único (<strong>PID</strong>) y registra quién lo creó (<strong>PPID</strong>). Todos los procesos descienden del primero (PID 1: <code>init</code> o <code>systemd</code>), formando un árbol. El estado de cada proceso en tiempo real se expone en <code>/proc/PID/</code>.</p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Estado</th><th>Significado</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-orange">R</td><td>Running — ejecutándose o listo para ejecutarse</td></tr>
+                    <tr><td class="u-bold t-orange">S</td><td>Sleeping — esperando un evento (el más común)</td></tr>
+                    <tr><td class="u-bold t-orange">D</td><td>Espera ininterrumpible (normalmente I/O de disco)</td></tr>
+                    <tr><td class="u-bold t-orange">T</td><td>Stopped — detenido (por ejemplo con Ctrl + Z)</td></tr>
+                    <tr><td class="u-bold t-orange">Z</td><td>Zombie — terminó pero su padre aún no recogió su estado</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="facts">
+                <div class="fact"><span class="fact__label">// Datos clave de un proceso:</span>PID (identificador) · PPID (padre) · usuario propietario · estado · consumo de CPU y memoria · prioridad.</div>
+                <div class="fact"><span class="fact__label">// Dónde mirar:</span><code>ps</code> y <code>top</code> leen la información que el kernel publica en <code>/proc</code>.</div>
+            </div>
+        </section>
+
+        <section id="ps" class="card" data-toc>
+            <h2 class="card__title">2. Visualización estática de procesos: ps</h2>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">ps — Foto instantánea de procesos</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>ps</code> sin opciones muestra solo los procesos de la terminal actual. <code>ps x</code> incluye los tuyos sin terminal y <code>ps aux</code> lista <strong>todos</strong> los procesos del sistema con usuario, %CPU, %MEM y estado.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>ps  |  ps x  |  ps aux</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Averiguar el PID de un programa para detenerlo o ajustarlo, y revisar qué consume recursos.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ps<br>
+                                    $ ps x<br>
+                                    $ ps aux<br>
+                                    $ ps aux | less<br>
+                                    $ ps -ef<br>
+                                    <span class="t-green"><code>ps aux</code> (estilo BSD) y <code>ps -ef</code> (estilo UNIX) dan una vista similar.</span>
+                                </td>
+                                <td>
+                                    $ ps<br>
+                                    $ ps x<br>
+                                    $ ps aux<br>
+                                    $ ps aux | less<br>
+                                    $ ps -ef<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ps<br>
+                                    $ ps x<br>
+                                    $ ps aux<br>
+                                    $ ps aux | less<br>
+                                    $ ps -ef<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s9-ps" data-title="tty // ps" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">ps aux — Todos los procesos</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Muestra una línea por proceso del sistema. Las columnas más útiles son <code>USER</code>, <code>PID</code>, <code>%CPU</code>, <code>%MEM</code>, <code>STAT</code> y <code>COMMAND</code>. Se combina con <code>grep</code> y <code>less</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>ps aux | grep nombre</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Localizar un proceso concreto por nombre.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ps aux | grep emacs<br>
+                                    $ ps aux --sort=-%mem | head<br>
+                                    <span class="t-green">Ordena por memoria con <code>--sort=-%mem</code>.</span>
+                                </td>
+                                <td>
+                                    $ ps aux | grep emacs<br>
+                                    $ ps aux --sort=-%mem | head<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ps aux | grep emacs<br>
+                                    $ ps aux --sort=-%mem | head<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s9-ps-aux" data-title="tty // ps-aux" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="top" class="card" data-toc>
+            <h2 class="card__title">3. Visualización dinámica de procesos: top</h2>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">top — Monitor en tiempo real</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Muestra los procesos ordenados por uso de CPU y se actualiza cada pocos segundos, además de un resumen del sistema (carga, memoria, tareas). Se controla con el teclado.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>top</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Detectar qué proceso satura el procesador o la memoria.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ top<br>
+                                    $ sudo apt install htop<br>
+                                    $ htop<br>
+                                    <span class="t-green"><code>htop</code> es una versión más amigable (se instala aparte).</span>
+                                </td>
+                                <td>
+                                    $ top<br>
+                                    $ sudo pacman -S htop<br>
+                                    $ htop<br>
+                                    <span class="t-green">Igual; <code>htop</code> está en los repositorios.</span>
+                                </td>
+                                <td>
+                                    $ top<br>
+                                    $ sudo dnf install htop<br>
+                                    $ htop<br>
+                                    <span class="t-green">Igual; <code>htop</code> está en los repositorios.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s9-top" data-title="tty // top" data-cwd="~"></div>
+            </article>
+            <div class="keygrid">
+                <div class="keycard" data-tone="green">
+                    <kbd class="keycard__key">q</kbd>
+                    <p class="keycard__desc">Salir de top.</p>
+                </div>
+                <div class="keycard" data-tone="red">
+                    <kbd class="keycard__key">k</kbd>
+                    <p class="keycard__desc">Matar un proceso (pide PID y señal).</p>
+                </div>
+                <div class="keycard" data-tone="amber">
+                    <kbd class="keycard__key">r</kbd>
+                    <p class="keycard__desc">Cambiar la prioridad (renice) de un PID.</p>
+                </div>
+                <div class="keycard" data-tone="blue">
+                    <kbd class="keycard__key">M</kbd>
+                    <p class="keycard__desc">Ordenar por memoria.</p>
+                </div>
+                <div class="keycard" data-tone="blue">
+                    <kbd class="keycard__key">P</kbd>
+                    <p class="keycard__desc">Ordenar por uso de CPU.</p>
+                </div>
+                <div class="keycard" data-tone="violet">
+                    <kbd class="keycard__key">1</kbd>
+                    <p class="keycard__desc">Mostrar cada núcleo de CPU por separado.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="interrupcion" class="card" data-toc>
+            <h2 class="card__title">4. Interrupción de procesos</h2>
+            <p>Mientras un programa se ejecuta en primer plano, la terminal te permite controlarlo con combinaciones de teclas que envían <strong>señales</strong> al proceso.</p>
+            <div class="keygrid">
+                <div class="keycard" data-tone="red">
+                    <kbd class="keycard__key">Ctrl + C</kbd>
+                    <p class="keycard__desc">Envía <strong>SIGINT</strong>: pide terminar el programa actual.</p>
+                </div>
+                <div class="keycard" data-tone="amber">
+                    <kbd class="keycard__key">Ctrl + Z</kbd>
+                    <p class="keycard__desc">Envía <strong>SIGTSTP</strong>: suspende el proceso y lo deja detenido en segundo plano.</p>
+                </div>
+                <div class="keycard" data-tone="orange">
+                    <kbd class="keycard__key">Ctrl + \</kbd>
+                    <p class="keycard__desc">Envía <strong>SIGQUIT</strong>: termina el proceso y genera un volcado (core dump).</p>
+                </div>
+                <div class="keycard" data-tone="green">
+                    <kbd class="keycard__key">Ctrl + D</kbd>
+                    <p class="keycard__desc">Fin de entrada (EOF): cierra la shell o un <code>cat</code> interactivo.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="background" class="card" data-toc>
+            <h2 class="card__title">5. Procesos en segundo plano: &amp;, jobs, fg y bg</h2>
+            <p>Un comando termina en <strong>segundo plano</strong> si añades <code>&amp;</code> al final: la shell te devuelve el control inmediatamente. Cada tarea de la sesión recibe un número de trabajo (<code>[1]</code>, <code>[2]</code>…).</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">comando &amp; · jobs · fg · bg</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>&amp;</code> lanza un programa en segundo plano. <code>jobs</code> lista las tareas de la sesión, <code>fg %N</code> trae la tarea N a primer plano y <code>bg %N</code> reanuda en segundo plano una tarea detenida con <code>Ctrl + Z</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>comando &amp;  |  jobs  |  fg %N  |  bg %N</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Seguir usando la terminal mientras un programa gráfico o largo se ejecuta.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ emacs &amp;<br>
+                                    $ jobs<br>
+                                    $ fg %1<br>
+                                    $ bg %1<br>
+                                    <span class="t-green">Los jobs pertenecen a la shell actual: se pierden al cerrarla.</span>
+                                </td>
+                                <td>
+                                    $ emacs &amp;<br>
+                                    $ jobs<br>
+                                    $ fg %1<br>
+                                    $ bg %1<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ emacs &amp;<br>
+                                    $ jobs<br>
+                                    $ fg %1<br>
+                                    $ bg %1<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s9-jobs" data-title="tty // jobs" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="senales" class="card" data-toc>
+            <h2 class="card__title">6. Señales (signals) y kill</h2>
+            <p>Una <strong>señal</strong> es un mensaje que el kernel o un proceso envía a otro. El programa puede interceptar la mayoría y reaccionar (por ejemplo, guardar antes de cerrar), salvo <code>SIGKILL</code> y <code>SIGSTOP</code>, que el sistema aplica directamente.</p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Señal</th><th>Nº</th><th>Efecto</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-red">SIGHUP</td><td>1</td><td>Colgar: muchos servicios releen su configuración.</td></tr>
+                    <tr><td class="u-bold t-red">SIGINT</td><td>2</td><td>Interrumpir (Ctrl + C).</td></tr>
+                    <tr><td class="u-bold t-red">SIGKILL</td><td>9</td><td>Matar de forma inmediata e <strong>incondicional</strong> (no se puede interceptar).</td></tr>
+                    <tr><td class="u-bold t-red">SIGTERM</td><td>15</td><td>Terminar amablemente; es la señal por defecto de <code>kill</code>.</td></tr>
+                    <tr><td class="u-bold t-red">SIGCONT</td><td>18</td><td>Continuar un proceso detenido.</td></tr>
+                    <tr><td class="u-bold t-red">SIGSTOP</td><td>19</td><td>Detener el proceso (no se puede interceptar).</td></tr>
+                    <tr><td class="u-bold t-red">SIGTSTP</td><td>20</td><td>Suspender desde el teclado (Ctrl + Z).</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">kill — Enviar una señal a un PID</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Aunque se llame <code>kill</code>, solo <strong>envía una señal</strong>. Sin opciones manda <code>SIGTERM</code>. Con <code>-9</code>/<code>-KILL</code>, <code>-STOP</code>, <code>-CONT</code> o <code>-l</code> (listar señales) controlas el proceso.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>kill [-SEÑAL] PID</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Detener, reanudar o finalizar un proceso concreto.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ kill 10617<br>
+                                    $ kill -STOP 10617<br>
+                                    $ kill -CONT 10617<br>
+                                    $ kill -KILL 10784<br>
+                                    $ kill -l<br>
+                                    <span class="t-green">Prueba primero <code>kill</code> (15); usa <code>-9</code> solo si no responde.</span>
+                                </td>
+                                <td>
+                                    $ kill 10617<br>
+                                    $ kill -STOP 10617<br>
+                                    $ kill -CONT 10617<br>
+                                    $ kill -KILL 10784<br>
+                                    $ kill -l<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ kill 10617<br>
+                                    $ kill -STOP 10617<br>
+                                    $ kill -CONT 10617<br>
+                                    $ kill -KILL 10784<br>
+                                    $ kill -l<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s9-kill" data-title="tty // kill" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">killall y pkill — Señal por nombre</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>killall nombre</code> envía la señal a <strong>todos</strong> los procesos con ese nombre exacto; <code>pkill</code> hace lo mismo con coincidencia parcial.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>killall nombre  |  pkill patrón</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Cerrar un programa sin buscar su PID.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ emacs &amp;<br>
+                                    $ killall emacs<br>
+                                    $ pkill -f programa.sh<br>
+                                    <span class="t-green">Mata todas las instancias con ese nombre.</span>
+                                </td>
+                                <td>
+                                    $ emacs &amp;<br>
+                                    $ killall emacs<br>
+                                    $ pkill -f programa.sh<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ emacs &amp;<br>
+                                    $ killall emacs<br>
+                                    $ pkill -f programa.sh<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s9-killall" data-title="tty // killall" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="amber"><strong>Precaución:</strong> <code>kill -9</code> no deja al programa cerrar archivos ni liberar recursos: puede perder datos. Úsalo como último recurso.</div>
+        </section>
+
+        <section id="init" class="card" data-toc>
+            <h2 class="card__title">7. Init, demonios y servicios</h2>
+            <p>Tras arrancar el kernel, se ejecuta el proceso <strong>PID 1</strong>: <code>init</code>, que hoy es casi siempre <strong>systemd</strong>. Su trabajo es lanzar el resto del sistema. Un <strong>demonio</strong> (*daemon*) es un proceso que corre en segundo plano sin terminal, normalmente ofreciendo un <strong>servicio</strong> (SSH, cron, red…). Por convención su nombre acaba en <code>d</code> (<code>sshd</code>, <code>crond</code>).</p>
+            <div class="facts">
+                <div class="fact"><span class="fact__label">// systemd:</span>Gestor de servicios moderno en Debian/Ubuntu, Arch y Fedora. Los servicios se describen en ficheros <code>.service</code>.</div>
+                <div class="fact"><span class="fact__label">// SysV init (histórico):</span>Scripts en <code>/etc/init.d/</code> con <code>start</code>, <code>stop</code>, <code>status</code>. Ubuntu todavía conserva algunos por compatibilidad; Arch y Fedora usan systemd.</div>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">ps -p 1 — Ver quién es PID 1</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Comprueba qué programa inicia el sistema en tu máquina.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>ps -p 1</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Confirmar que tu distribución usa systemd.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ps -p 1 -o comm=<br>
+                                    $ ls /etc/init.d<br>
+                                    <span class="t-green">Verás <code>systemd</code>.</span>
+                                </td>
+                                <td>
+                                    $ ps -p 1 -o comm=<br>
+                                    $ ls /etc/init.d<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ps -p 1 -o comm=<br>
+                                    $ ls /etc/init.d<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s9-pid1" data-title="tty // pid1" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="servicios" class="card" data-toc>
+            <h2 class="card__title">8. Gestión de servicios: init.d, systemctl y service</h2>
+            <p><code>systemctl</code> es la herramienta moderna de systemd. <code>service</code> es un envoltorio compatible con los scripts antiguos y los scripts de <code>/etc/init.d/</code> se ejecutan directamente. El <strong>nombre del servicio</strong> cambia según la distribución.</p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Servicio</th><th>Debian / Ubuntu</th><th>Arch Linux</th><th>Fedora</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-violet">SSH</td><td>ssh</td><td>sshd</td><td>sshd</td></tr>
+                    <tr><td class="u-bold t-violet">Tareas programadas</td><td>cron</td><td>cronie</td><td>crond</td></tr>
+                    <tr><td class="u-bold t-violet">Seguridad (MAC)</td><td>apparmor</td><td>— (ninguno por defecto)</td><td>SELinux (<code>sestatus</code>)</td></tr>
+                    <tr><td class="u-bold t-violet">Scripts SysV</td><td>/etc/init.d/ (algunos)</td><td>No existe</td><td>Normalmente no existe</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">systemctl — Controlar servicios</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>status</code> muestra el estado, <code>start</code>/<code>stop</code>/<code>restart</code> lo controlan, <code>enable</code>/<code>disable</code> deciden si arranca con el sistema y <code>list-units --type=service</code> lista todos. Para cambiar el estado se necesita <code>sudo</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sudo systemctl start|stop|restart|status|enable|disable servicio</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Arrancar, parar y depurar servicios del sistema.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo systemctl status apparmor<br>
+                                    $ sudo systemctl stop apparmor<br>
+                                    $ sudo systemctl start apparmor<br>
+                                    $ systemctl list-units --type=service<br>
+                                    <span class="t-green">Con <code>enable</code> el servicio arrancará en cada inicio.</span>
+                                </td>
+                                <td>
+                                    $ sudo systemctl status sshd<br>
+                                    $ sudo systemctl enable --now sshd<br>
+                                    $ systemctl list-units --type=service<br>
+                                    <span class="t-green"><code>enable --now</code> habilita y arranca en un paso.</span>
+                                </td>
+                                <td>
+                                    $ sudo systemctl status sshd<br>
+                                    $ sudo systemctl restart sshd<br>
+                                    $ systemctl list-units --type=service<br>
+                                    <span class="t-green">Fedora trae SSH habilitado en instalaciones de servidor.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s9-systemctl" data-title="tty // systemctl" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">service y /etc/init.d — Forma clásica</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>sudo service nombre status|start|stop|restart</code> funciona como alias de systemd en Ubuntu y también existe en Fedora. Los scripts en <code>/etc/init.d/</code> se lanzan con <code>./script acción</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sudo service nombre acción  |  /etc/init.d/nombre acción</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Compatibilidad con guías y scripts antiguos.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo service apparmor stop<br>
+                                    $ sudo service apparmor status<br>
+                                    $ cd /etc/init.d &amp;&amp; ./apparmor status<br>
+                                    <span class="t-green">Funciona en Ubuntu. Si no hay <code>service</code>, usa <code>systemctl</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo systemctl stop sshd<br>
+                                    # `service` no está instalado por defecto<br>
+                                    <span class="t-green">Arch no incluye <code>service</code>; usa <code>systemctl</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo service sshd status<br>
+                                    $ sudo systemctl status sshd<br>
+                                    <span class="t-green">Fedora lo redirige a systemctl.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s9-service" data-title="tty // service" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="arranque" class="card" data-toc>
+            <h2 class="card__title">9. Las 6 etapas del proceso de arranque de Linux</h2>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Etapa</th><th>Qué ocurre</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-orange">1. BIOS / UEFI</td><td>El firmware hace el autodiagnóstico (POST) y busca un dispositivo de arranque.</td></tr>
+                    <tr><td class="u-bold t-orange">2. MBR / EFI</td><td>Se lee el sector de arranque (MBR) o la partición EFI que contiene el cargador.</td></tr>
+                    <tr><td class="u-bold t-orange">3. GRUB</td><td>El gestor de arranque muestra el menú de sistemas y carga el kernel elegido.</td></tr>
+                    <tr><td class="u-bold t-orange">4. Kernel</td><td>Se carga el kernel, se detecta el hardware y se monta el sistema de ficheros raíz (initramfs).</td></tr>
+                    <tr><td class="u-bold t-orange">5. Init (systemd)</td><td>El kernel lanza el proceso PID 1, que inicia los servicios.</td></tr>
+                    <tr><td class="u-bold t-orange">6. Runlevel / target</td><td>Se alcanza el modo de trabajo: consola (<code>multi-user.target</code>) o entorno gráfico (<code>graphical.target</code>).</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">systemctl get-default — Ver el target de arranque</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Muestra a qué objetivo arranca el sistema. Los antiguos *runlevels* equivalen a targets de systemd (3 = <code>multi-user</code>, 5 = <code>graphical</code>).</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>systemctl get-default</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Saber si el equipo arranca en modo texto o gráfico, y cambiarlo con <code>set-default</code>.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ systemctl get-default<br>
+                                    $ sudo systemctl set-default multi-user.target<br>
+                                    <span class="t-green">Cambia el modo de arranque por defecto.</span>
+                                </td>
+                                <td>
+                                    $ systemctl get-default<br>
+                                    $ sudo systemctl set-default multi-user.target<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ systemctl get-default<br>
+                                    $ sudo systemctl set-default multi-user.target<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s9-get-default" data-title="tty // get-default" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="apagado" class="card" data-toc>
+            <h2 class="card__title">10. Apagado del sistema: halt, poweroff, reboot y shutdown</h2>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">shutdown — Apagar o reiniciar de forma programada</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>shutdown -h now</code> apaga ahora, <code>-r now</code> reinicia, <code>+10</code> programa en 10 minutos y <code>-c</code> cancela. <code>poweroff</code>, <code>halt</code> y <code>reboot</code> son atajos directos.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sudo shutdown [-h|-r] [now|+min]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Apagar o reiniciar de forma ordenada, avisando a los usuarios conectados.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo shutdown -h now<br>
+                                    $ sudo shutdown -r now<br>
+                                    $ sudo shutdown +10<br>
+                                    $ sudo shutdown -c<br>
+                                    $ sudo reboot<br>
+                                    $ sudo poweroff<br>
+                                    <span class="t-green">Todos terminan llamando a systemd.</span>
+                                </td>
+                                <td>
+                                    $ sudo shutdown -h now<br>
+                                    $ sudo shutdown -r now<br>
+                                    $ sudo shutdown +10<br>
+                                    $ sudo shutdown -c<br>
+                                    $ sudo reboot<br>
+                                    $ sudo poweroff<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ sudo shutdown -h now<br>
+                                    $ sudo shutdown -r now<br>
+                                    $ sudo shutdown +10<br>
+                                    $ sudo shutdown -c<br>
+                                    $ sudo reboot<br>
+                                    $ sudo poweroff<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s9-shutdown" data-title="tty // shutdown" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="amber"><strong>Ojo:</strong> <code>halt</code> detiene el sistema (según la configuración puede no cortar la energía); <code>poweroff</code> lo apaga del todo y <code>reboot</code> lo reinicia. En un servidor remoto, un <code>poweroff</code> sin acceso físico te deja sin máquina.</div>
+        </section>
+
+        <section id="prioridad" class="card" data-toc>
+            <h2 class="card__title">11. Cambio de prioridad: nice, renice y taskset</h2>
+            <p>La <strong>prioridad</strong> decide cuánto tiempo de CPU recibe un proceso. En Linux se controla con el valor <strong>nice</strong>, de <strong>-20</strong> (máxima prioridad) a <strong>19</strong> (mínima). En <code>top</code> la columna <code>PR</code> equivale a <code>20 + NI</code>. Un usuario normal solo puede <strong>subir</strong> el nice (bajar la prioridad) de sus procesos; solo root puede bajarlo.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">nice y renice — Fijar y cambiar el nice</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>nice -n N comando</code> lanza un programa con el valor indicado; <code>renice N -p PID</code> cambia el de uno que ya corre.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>nice -n N comando  |  renice N -p PID</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Evitar que una tarea pesada ralentice el equipo o dar prioridad a una crítica.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ nice -n 10 ./programa.sh &amp;<br>
+                                    $ renice 15 -p 13936<br>
+                                    $ sudo renice -15 -p 13936<br>
+                                    <span class="t-green">Sin <code>sudo</code>, <code>renice -10</code> es rechazado.</span>
+                                </td>
+                                <td>
+                                    $ nice -n 10 ./programa.sh &amp;<br>
+                                    $ renice 15 -p 13936<br>
+                                    $ sudo renice -15 -p 13936<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ nice -n 10 ./programa.sh &amp;<br>
+                                    $ renice 15 -p 13936<br>
+                                    $ sudo renice -15 -p 13936<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s9-nice" data-title="tty // nice" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">taskset — Asignar procesos a un núcleo de CPU</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Fija en qué núcleos puede ejecutarse un proceso (afinidad de CPU).</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>taskset --cpu-list N comando</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Aislar una carga en un núcleo concreto o hacer pruebas de rendimiento.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ taskset --cpu-list 1 ./programa.sh &amp;<br>
+                                    $ taskset -cp 13936<br>
+                                    <span class="t-green">Combínalo con <code>nice</code> para controlar CPU y prioridad.</span>
+                                </td>
+                                <td>
+                                    $ taskset --cpu-list 1 ./programa.sh &amp;<br>
+                                    $ taskset -cp 13936<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ taskset --cpu-list 1 ./programa.sh &amp;<br>
+                                    $ taskset -cp 13936<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s9-taskset" data-title="tty // taskset" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="cheatsheet" class="card" data-toc>
+            <h2 class="card__title">12. Resumen Rápido — Cheatsheet Sección 9</h2>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper"><tr><th>Comando</th><th>Función</th><th>Categoría</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-blue">ps / ps x / ps aux</td><td>Listar procesos (foto estática)</td><td class="t-muted u-xs">Visualización</td></tr>
+                    <tr><td class="u-bold t-blue">top / htop</td><td>Monitor en tiempo real</td><td class="t-muted u-xs">Visualización</td></tr>
+                    <tr><td class="u-bold t-green">comando &amp;</td><td>Ejecutar en segundo plano</td><td class="t-muted u-xs">Control</td></tr>
+                    <tr><td class="u-bold t-green">jobs / fg %N / bg %N</td><td>Gestionar trabajos de la shell</td><td class="t-muted u-xs">Control</td></tr>
+                    <tr><td class="u-bold t-green">Ctrl+C / Ctrl+Z</td><td>Interrumpir / suspender</td><td class="t-muted u-xs">Control</td></tr>
+                    <tr><td class="u-bold t-red">kill -SEÑAL PID</td><td>Enviar una señal (15 por defecto)</td><td class="t-muted u-xs">Señales</td></tr>
+                    <tr><td class="u-bold t-red">killall / pkill</td><td>Señal por nombre</td><td class="t-muted u-xs">Señales</td></tr>
+                    <tr><td class="u-bold t-violet">systemctl start|stop|status</td><td>Controlar servicios</td><td class="t-muted u-xs">Servicios</td></tr>
+                    <tr><td class="u-bold t-violet">service nombre acción</td><td>Compatibilidad SysV</td><td class="t-muted u-xs">Servicios</td></tr>
+                    <tr><td class="u-bold t-orange">shutdown -h now / reboot</td><td>Apagar y reiniciar</td><td class="t-muted u-xs">Sistema</td></tr>
+                    <tr><td class="u-bold t-amber">nice -n N / renice N -p</td><td>Prioridad de CPU</td><td class="t-muted u-xs">Prioridad</td></tr>
+                    <tr><td class="u-bold t-amber">taskset --cpu-list N</td><td>Afinidad de CPU</td><td class="t-muted u-xs">Prioridad</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para mostrar la navegación y las terminales interactivas.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/data/simulations/seccion9.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

@@ -132,6 +132,9 @@ code.u-block { padding: var(--sp-2) var(--sp-3); background: var(--c-sunken); bo
 .nav-card[data-tone='green']  { --tone: var(--tone-green); }
 .nav-card[data-tone='violet'] { --tone: var(--tone-violet); }
 .nav-card[data-tone='amber']  { --tone: var(--tone-amber); }
+.nav-card[data-tone='cyan']   { --tone: var(--tone-cyan); }
+.nav-card[data-tone='orange'] { --tone: var(--tone-orange); }
+.nav-card[data-tone='red']    { --tone: var(--tone-red); }
 .nav-card__kicker { display: block; font-size: 0.625rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tone); }
 .nav-card__title { display: block; margin-top: 2px; font-size: var(--fs-sm); font-weight: 700; color: var(--c-heading); }
 .nav-card__chev { color: var(--c-muted); transition: color var(--dur) var(--ease), transform var(--dur) var(--ease); }
@@ -171,4 +174,82 @@ code.u-block { padding: var(--sp-2) var(--sp-3); background: var(--c-sunken); bo
     .card { padding: var(--sp-4); }
     .table td, .table th { padding: var(--sp-3); }
     .term__screen { padding: var(--sp-4); }
+}
+
+/* ---- Callout: avisos y advertencias ---- */
+.callout {
+    --tone: var(--tone-amber);
+    padding: var(--sp-3) var(--sp-4); border-left: 3px solid var(--tone); border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--tone) 9%, transparent); font-size: var(--fs-sm); color: var(--c-text);
+}
+.callout strong { color: var(--tone); }
+.callout[data-tone='red']    { --tone: var(--tone-red); }
+.callout[data-tone='green']  { --tone: var(--tone-green); }
+.callout[data-tone='blue']   { --tone: var(--tone-blue); }
+.callout[data-tone='violet'] { --tone: var(--tone-violet); }
+
+/* ==========================================================================
+   Tema "rice" neón — afina los componentes con acento y brillo
+   ========================================================================== */
+.card {
+    padding: var(--sp-5) var(--sp-6);
+    background: color-mix(in srgb, var(--c-surface) 78%, transparent);
+    border: 1px solid color-mix(in srgb, var(--c-accent) 38%, var(--c-border));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-accent) 8%, transparent), 0 18px 50px -24px var(--c-glow);
+    animation: card-in 0.35s var(--ease);
+}
+@keyframes card-in { from { opacity: 0; transform: translateY(8px); } }
+.card__title {
+    padding-bottom: var(--sp-3); border-bottom: 1px dashed var(--c-border);
+    color: var(--c-heading); text-shadow: 0 0 22px var(--c-glow);
+}
+.eyebrow, .subhead { color: var(--c-accent-2); }
+.fact__label { color: var(--c-accent-2); }
+.cmd + .cmd { border-top-style: dashed; }
+.cmd__name { color: var(--c-heading); }
+.badge { border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent); }
+.meta__label { color: var(--c-accent); }
+
+code { color: var(--tone-green); background: color-mix(in srgb, var(--c-accent) 11%, transparent); }
+code.u-block { background: var(--c-sunken); border-color: color-mix(in srgb, var(--c-accent) 18%, var(--c-border)); }
+
+.table-wrap { border-color: color-mix(in srgb, var(--c-accent) 20%, var(--c-border)); }
+.table th { background: color-mix(in srgb, var(--c-accent) 9%, var(--c-surface)); color: var(--c-accent); }
+.table tbody tr:hover { background: color-mix(in srgb, var(--c-accent) 7%, transparent); }
+
+.btn:hover:not(:disabled) { border-color: var(--c-accent); background: color-mix(in srgb, var(--c-accent) 12%, transparent); box-shadow: 0 0 14px -3px var(--c-glow); }
+.btn--ghost { background: color-mix(in srgb, var(--c-surface-2) 70%, transparent); }
+
+.keycard:hover { box-shadow: 0 0 20px -8px var(--tone); }
+
+.nav-card {
+    background: color-mix(in srgb, var(--c-surface) 80%, transparent);
+    padding: var(--sp-4);
+}
+.nav-card:hover { box-shadow: 0 0 26px -8px var(--tone); }
+.nav-card__num {
+    flex: none; width: 2.5rem; height: 2.5rem; display: grid; place-items: center;
+    font-size: var(--fs-md); font-weight: 800; color: var(--tone);
+    border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent); border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--tone) 10%, transparent); text-shadow: 0 0 12px var(--tone);
+}
+.nav-card__body { flex: 1; min-width: 0; }
+
+.term { border-color: color-mix(in srgb, var(--c-accent) 25%, var(--c-border)); }
+.term:hover { box-shadow: 0 0 28px -10px var(--c-glow); border-color: color-mix(in srgb, var(--c-accent) 55%, var(--c-border)); }
+.term__bar { background: color-mix(in srgb, var(--c-accent) 7%, var(--c-term-bar)); }
+.term__user { color: var(--tone-green); text-shadow: 0 0 10px color-mix(in srgb, var(--tone-green) 45%, transparent); }
+.term__dir { color: var(--c-accent-2); }
+.term__cursor { background: var(--c-accent-2); box-shadow: 0 0 8px var(--c-accent-2); }
+
+.callout { border-radius: var(--radius-md); border: 1px solid color-mix(in srgb, var(--tone) 28%, transparent); border-left-width: 3px; }
+
+@media (max-width: 599px) { .card { padding: var(--sp-4); } }
+
+/* Logo de Arch Linux (Font Awesome gratuito no lo incluye): SVG como máscara, hereda el color del texto */
+.icon-arch {
+    display: inline-block; width: 1em; height: 1em; vertical-align: -0.12em; margin-right: 0.2em;
+    background-color: currentColor;
+    -webkit-mask: var(--arch-logo) center / contain no-repeat; mask: var(--arch-logo) center / contain no-repeat;
+    --arch-logo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11.39.605C10.376 3.092 9.764 4.72 8.635 7.132c.693.734 1.543 1.589 2.923 2.554-1.484-.61-2.496-1.224-3.252-1.86C6.86 10.842 4.596 15.138 0 23.395c3.612-2.085 6.412-3.37 9.021-3.862a6.61 6.61 0 01-.171-1.547l.003-.115c.058-2.315 1.261-4.095 2.687-3.973 1.426.12 2.534 2.096 2.478 4.409a6.52 6.52 0 01-.146 1.243c2.58.505 5.352 1.787 8.914 3.844-.702-1.293-1.33-2.459-1.929-3.57-.943-.73-1.926-1.682-3.933-2.713 1.38.359 2.367.772 3.137 1.234-6.09-11.334-6.582-12.84-8.67-17.74z'/%3E%3C/svg%3E");
 }
