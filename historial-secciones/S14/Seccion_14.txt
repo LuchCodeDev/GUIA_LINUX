@@ -1,0 +1,96 @@
+    1  man gzip
+    2  ls
+    3  cd /var/log
+    4  cat syslog
+    5  cd
+    6  cp /var/log/syslog .
+    7  ls
+    8  ls -lah
+    9  gzip syslog 
+   10  ls
+   11  ls -lah syslog.gz
+   12  gunzip syslog.gz
+   13  ls
+   14  ls -lah syslog 
+   15  mkdir testdir
+   16  cd testdir/
+   17  echo "fichero 1.txt" > fichero1
+   18  echo "fichero 2.txt" > fichero2
+   19  echo "fichero 3.txt" > fichero3
+   20  ls
+   21  cd ..
+   22  ls
+   23  gzip -r testdir/
+   24  ls
+   25  cd testdir/
+   26  ls
+   27  cd ..
+   28  gzip testdir/
+   29  ls
+   30  clear
+   31  man bzip2
+   32  help bzip2
+   33  info bzip2
+   34  ls
+   35  ls -lah syslog 
+   36  cp syslog syslog2
+   37  ls
+   38  gzip syslog
+   39  ls -lah syslog.gz 
+   40  bzip2 syslog2
+   41  sudo apt install bzip2
+   42  man nzip2
+   43  man bzip2
+   44  ls -lah syslog2
+   45  bzip2 syslog2
+   46  ls -lah syslog2
+   47  ls -lah syslog2.bz2
+   48  bunzip2 syslog2.bz2
+   49  ls
+   50  ls -lah syslog2
+   51  ls -lah
+   52  echo "fichero1" > fichero1
+   53  echo "fichero2" > fichero2
+   54  echo "fichero2" > fichero3
+   55  ls
+   56  man tar
+   57  tar -cf ficheros.tar ./fichero*
+   58  ls
+   59  ls -lah
+   60  mkdir testdir2
+   61  mv ficheros.tar /testdir2
+   62  sudo mv ficheros.tar /testdir2
+   63  ls
+   64  cd testdir2
+   65  ls
+   66  tar -xvf ficheros.tar
+   67  ls -lah
+   68  tar -czf ficheros.tar.gz ./ fichero*
+   69  tar -czf ficheros.tar.gz ./fichero*
+   70  ls
+   71  ls -lah
+   72  tar -xf ficheros.tar.gz 
+   73  ls -lah
+   74  rm ficheros.tar.gz
+   75  tar -cjf ficheros.tar.bz2 ./sichero*
+   76  tar -cjf ficheros.tar.bz2 ./fichero*
+   77  ls -lah
+   78  cd
+   79  man zip
+   80  ls
+   81  zip syslog.zip syslog2
+   82  ls
+   83  ls -lah syslog.zip 
+   84  ls -lah syslog.bzip
+   85  ls -lah syslog.gz
+   86  zip -r testdir.zip testdir2
+   87  ls
+   88  rm -rf ./syslog*
+   89  ls
+   90  rm -rf ./fichero*
+   91  ls
+   92  rm -rf ./testdir*
+   93  ls
+   94  unzip testdir2.zip
+   95  ls
+   96  history > Seccion_14.txt

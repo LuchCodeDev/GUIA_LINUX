@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sección 7 · Redirecciones y pipelines — Linux Core Engine</title>
+    <meta name="description" content="Entrada, salida y error estándar, redirecciones, /dev/null, pipelines y filtros (sort, uniq, wc, grep, head, tail, tee, sed).">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion7" data-root="../">
+
+    <main id="content" class="content">
+        <section id="io" class="card" data-toc>
+            <h2 class="card__title">1. Redirección de entrada y salida (I/O)</h2>
+            <p>Cada proceso en Linux nace con <strong>tres canales de comunicación</strong> abiertos. La shell permite desviarlos hacia ficheros o hacia otros comandos sin que el programa se entere. Esa es la base de casi todos los trucos de la línea de comandos.</p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Canal</th><th>Descriptor</th><th>Dispositivo</th><th>Por defecto</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-green">stdin</td><td>0</td><td>/dev/stdin</td><td>Teclado</td></tr>
+                    <tr><td class="u-bold t-green">stdout</td><td>1</td><td>/dev/stdout</td><td>Pantalla (salida normal)</td></tr>
+                    <tr><td class="u-bold t-green">stderr</td><td>2</td><td>/dev/stderr</td><td>Pantalla (mensajes de error)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">ls -la /dev/stdout — Los canales también son ficheros</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>En Linux todo es un fichero: <code>/dev/stdout</code>, <code>/dev/stdin</code> y <code>/dev/stderr</code> son enlaces simbólicos a <code>/proc/self/fd/N</code>, la tabla de descriptores del proceso actual.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>ls -la /dev/stdout</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Entender que la salida de un comando es un destino al que se puede apuntar. El enlace termina en el terminal (<code>/dev/pts/0</code>).</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ls -la /dev/stdout<br>
+                                    $ ls -la /proc/self/fd/1<br>
+                                    <span class="t-green">Muestra la cadena de enlaces hasta /dev/pts/N.</span>
+                                </td>
+                                <td>
+                                    $ ls -la /dev/stdout<br>
+                                    $ ls -la /proc/self/fd/1<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ls -la /dev/stdout<br>
+                                    $ ls -la /proc/self/fd/1<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s7-dev-stdout" data-title="tty // dev-stdout" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="stdout" class="card" data-toc>
+            <h2 class="card__title">2. Redirección de la salida estándar (stdout)</h2>
+            <p>El operador <code>&gt;</code> envía la salida normal de un comando a un fichero <strong>sobrescribiéndolo</strong>. El operador <code>&gt;&gt;</code> <strong>agrega</strong> al final sin borrar lo anterior.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">&gt; — Redirigir stdout a un fichero</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Guarda la salida del comando en un fichero. Si el fichero existe se vacía antes de escribir; si no existe se crea. También funciona como <code>1&gt;</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>comando &gt; fichero</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Guardar listados, resultados o logs sin imprimirlos en pantalla. Con <code>&gt; nuevo.txt</code> (sin comando) se crea un fichero vacío o se trunca uno existente.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ls -lah &gt; salida_ls.txt<br>
+                                    $ cat salida_ls.txt<br>
+                                    $ &gt; nuevoFichero.txt<br>
+                                    <span class="t-green">El fichero queda con el listado; nada se imprime en pantalla.</span>
+                                </td>
+                                <td>
+                                    $ ls -lah &gt; salida_ls.txt<br>
+                                    $ cat salida_ls.txt<br>
+                                    $ &gt; nuevoFichero.txt<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ls -lah &gt; salida_ls.txt<br>
+                                    $ cat salida_ls.txt<br>
+                                    $ &gt; nuevoFichero.txt<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s7-redir-out" data-title="tty // redir-out" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">&gt;&gt; — Agregar al final del fichero</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Igual que <code>&gt;</code> pero conserva el contenido anterior y añade la nueva salida al final.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>comando &gt;&gt; fichero</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Acumular registros, por ejemplo añadir líneas a un fichero de notas o a un log propio.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ echo "Esto es una linea nueva" &gt;&gt; salida_ls.txt<br>
+                                    $ cat salida_ls.txt<br>
+                                    <span class="t-green">La línea queda al final del fichero.</span>
+                                </td>
+                                <td>
+                                    $ echo "Esto es una linea nueva" &gt;&gt; salida_ls.txt<br>
+                                    $ cat salida_ls.txt<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ echo "Esto es una linea nueva" &gt;&gt; salida_ls.txt<br>
+                                    $ cat salida_ls.txt<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s7-redir-append" data-title="tty // redir-append" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="amber"><strong>Precaución:</strong> <code>&gt;</code> destruye el contenido previo sin preguntar. Si quieres evitarlo en tu sesión usa <code>set -o noclobber</code>; para forzar la sobrescritura después se usa <code>&gt;|</code>.</div>
+        </section>
+
+        <section id="stderr" class="card" data-toc>
+            <h2 class="card__title">3. Redirección del error estándar (stderr)</h2>
+            <p>Los mensajes de error viajan por el canal 2, <strong>separado</strong> de la salida normal. Por eso <code>ls fichero_inexistente &gt; salida.txt</code> imprime el error en pantalla y deja <code>salida.txt</code> vacío: <code>&gt;</code> solo captura el canal 1.</p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Operador</th><th>Qué hace</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-blue"><code>2&gt; fichero</code></td><td>Envía solo stderr a un fichero (lo sobrescribe).</td></tr>
+                    <tr><td class="u-bold t-blue"><code>&gt; fichero 2&gt;&amp;1</code></td><td>stdout al fichero y stderr "a donde apunta stdout" (el orden importa).</td></tr>
+                    <tr><td class="u-bold t-blue"><code>&amp;&gt; fichero</code></td><td>Atajo de bash: stdout y stderr al mismo fichero.</td></tr>
+                    <tr><td class="u-bold t-blue"><code>&amp;&gt;&gt; fichero</code></td><td>Igual que el anterior pero agregando al final.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">2&gt; — Redirigir solo los errores</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Captura el canal de errores en un fichero y deja la salida normal en pantalla.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>comando 2&gt; errores.txt</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Separar lo que funcionó de lo que falló, por ejemplo al buscar ficheros con <code>find</code> sin permisos.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ls -l asdfgfg 2&gt; error_ls.txt<br>
+                                    $ cat error_ls.txt<br>
+                                    <span class="t-green">El mensaje de error queda guardado en el fichero.</span>
+                                </td>
+                                <td>
+                                    $ ls -l asdfgfg 2&gt; error_ls.txt<br>
+                                    $ cat error_ls.txt<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ls -l asdfgfg 2&gt; error_ls.txt<br>
+                                    $ cat error_ls.txt<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s7-redir-err" data-title="tty // redir-err" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">2&gt;&amp;1 y &amp;&gt; — Unir stdout y stderr</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>&gt; fichero 2&gt;&amp;1</code> manda ambos canales al mismo fichero. <code>&amp;&gt; fichero</code> hace lo mismo en menos caracteres (solo bash/zsh); <code>&amp;&gt;&gt;</code> agrega.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>comando &amp;&gt; fichero</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Guardar todo lo que un comando imprime, éxito y errores juntos, por ejemplo para depurar un script.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ls -lah asdfgh &gt; ls_salida.txt 2&gt;&amp;1<br>
+                                    $ ls -lah &amp;&gt; ls_salida.txt<br>
+                                    $ ls -lah &amp;&gt;&gt; ls_salida.txt<br>
+                                    <span class="t-green">Con <code>2&gt;&amp;1</code> el orden es clave: va después de <code>&gt; fichero</code>.</span>
+                                </td>
+                                <td>
+                                    $ ls -lah asdfgh &gt; ls_salida.txt 2&gt;&amp;1<br>
+                                    $ ls -lah &amp;&gt; ls_salida.txt<br>
+                                    $ ls -lah &amp;&gt;&gt; ls_salida.txt<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ls -lah asdfgh &gt; ls_salida.txt 2&gt;&amp;1<br>
+                                    $ ls -lah &amp;&gt; ls_salida.txt<br>
+                                    $ ls -lah &amp;&gt;&gt; ls_salida.txt<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s7-redir-both" data-title="tty // redir-both" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="dev-null" class="card" data-toc>
+            <h2 class="card__title">4. /dev/null — El agujero negro</h2>
+            <p><code>/dev/null</code> es un dispositivo especial que <strong>descarta todo lo que se escribe</strong> en él y no devuelve nada al leerlo. Se usa para silenciar mensajes que no interesan, típicamente los errores de permiso de <code>find</code>.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">2&gt; /dev/null — Silenciar errores</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Envía el canal de errores al "vacío": el comando sigue funcionando, pero no ensucia la pantalla.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>comando 2&gt; /dev/null</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Limpiar la salida de <code>find /</code> o <code>grep -r</code> cuando hay muchas carpetas sin permiso de lectura.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ find /var -name auth.log 2&gt; /dev/null<br>
+                                    $ ls -lah /dev/null<br>
+                                    <span class="t-green">Solo verás las coincidencias reales.</span>
+                                </td>
+                                <td>
+                                    $ find /var -name auth.log 2&gt; /dev/null<br>
+                                    $ ls -lah /dev/null<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ find /var -name auth.log 2&gt; /dev/null<br>
+                                    $ ls -lah /dev/null<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s7-dev-null" data-title="tty // dev-null" data-cwd="/var"></div>
+            </article>
+        </section>
+
+        <section id="stdin" class="card" data-toc>
+            <h2 class="card__title">5. Redirección de la entrada estándar (stdin)</h2>
+            <p>Con <code>&lt;</code> el contenido de un fichero se entrega al comando <strong>como si lo escribieras con el teclado</strong>. Muchos comandos (<code>cat</code>, <code>sort</code>, <code>wc</code>) ya aceptan ficheros como argumentos, pero <code>&lt;</code> funciona con cualquier programa que lea de stdin.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">&lt; — Leer desde un fichero</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Conecta un fichero a la entrada del comando. Sin argumentos, <code>cat</code> lee del teclado hasta que pulses <code>Ctrl + D</code> (fin de entrada).</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>comando &lt; fichero</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Alimentar programas interactivos con datos guardados y crear ficheros escribiendo directamente con <code>cat &gt; fichero</code>.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ cat &gt; nuevo_fichero.txt<br>
+                                    $ cat &lt; nuevo_fichero.txt<br>
+                                    $ cat fichero1 fichero2 fichero3 &gt; fichero_total<br>
+                                    <span class="t-green">Ctrl + D cierra la escritura de <code>cat &gt;</code>.</span>
+                                </td>
+                                <td>
+                                    $ cat &gt; nuevo_fichero.txt<br>
+                                    $ cat &lt; nuevo_fichero.txt<br>
+                                    $ cat fichero1 fichero2 fichero3 &gt; fichero_total<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ cat &gt; nuevo_fichero.txt<br>
+                                    $ cat &lt; nuevo_fichero.txt<br>
+                                    $ cat fichero1 fichero2 fichero3 &gt; fichero_total<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s7-redir-in" data-title="tty // redir-in" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="red"><strong>Ojo:</strong> Un error clásico: <code>less &lt; ls -l /usr/bin</code> falla, porque <code>&lt;</code> espera un <strong>fichero</strong>, no un comando. Para conectar la salida de un comando con la entrada de otro se usa una tubería (<code>|</code>).</div>
+        </section>
+
+        <section id="pipes" class="card" data-toc>
+            <h2 class="card__title">6. Pipelines — Conectando comandos con |</h2>
+            <p>Una <strong>tubería</strong> (pipe) conecta el stdout de un comando directamente con el stdin del siguiente, sin ficheros intermedios. Permite construir herramientas complejas encadenando programas pequeños.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">| — Pipeline</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>La salida del primer comando se convierte en la entrada del segundo. Solo viaja stdout: los errores siguen yendo a pantalla salvo que uses <code>2&gt;&amp;1 |</code> o <code>|&amp;</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>comando1 | comando2 | comando3</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Paginar salidas largas, filtrar, contar, ordenar. Es el patrón más usado en administración de sistemas.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ls -l /usr/bin | less<br>
+                                    $ ls /bin /usr/bin | sort | less<br>
+                                    <span class="t-green">Navega la salida con las flechas; <code>q</code> para salir.</span>
+                                </td>
+                                <td>
+                                    $ ls -l /usr/bin | less<br>
+                                    $ ls /bin /usr/bin | sort | less<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ls -l /usr/bin | less<br>
+                                    $ ls /bin /usr/bin | sort | less<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s7-pipe" data-title="tty // pipe" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="filtros-1" class="card" data-toc>
+            <h2 class="card__title">7. Filtros y búsquedas: sort, uniq y wc</h2>
+            <p>Un <strong>filtro</strong> lee de stdin, transforma el texto y escribe en stdout. Combinados con pipes forman la caja de herramientas de procesamiento de texto de Linux.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">sort — Ordenar líneas</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Ordena las líneas alfabéticamente. Con <code>-n</code> ordena numéricamente, con <code>-r</code> invierte, con <code>-u</code> elimina duplicados.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sort [opciones] [fichero]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Ordenar listados antes de pasarlos a <code>uniq</code> (que solo detecta duplicados consecutivos).</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ls /bin /usr/bin | sort | less<br>
+                                    $ sort -r nombres.txt<br>
+                                    $ sort -n numeros.txt<br>
+                                    <span class="t-green">Ordena por orden de caracteres según el idioma del sistema.</span>
+                                </td>
+                                <td>
+                                    $ ls /bin /usr/bin | sort | less<br>
+                                    $ sort -r nombres.txt<br>
+                                    $ sort -n numeros.txt<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ls /bin /usr/bin | sort | less<br>
+                                    $ sort -r nombres.txt<br>
+                                    $ sort -n numeros.txt<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s7-sort" data-title="tty // sort" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">uniq — Eliminar o mostrar repetidos</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Colapsa líneas <strong>consecutivas</strong> idénticas. <code>-d</code> muestra solo las repetidas, <code>-c</code> cuenta cuántas veces aparece cada línea.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>uniq [-d] [-c] [fichero]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Obtener listas sin repetidos o detectar duplicados. Casi siempre va después de <code>sort</code>.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ls /bin /usr/bin | sort | uniq | less<br>
+                                    $ ls /bin /usr/bin | sort | uniq -d | less<br>
+                                    <span class="t-green"><code>/bin</code> es un enlace a <code>/usr/bin</code> en sistemas modernos, por eso hay duplicados.</span>
+                                </td>
+                                <td>
+                                    $ ls /bin /usr/bin | sort | uniq | less<br>
+                                    $ ls /bin /usr/bin | sort | uniq -d | less<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ls /bin /usr/bin | sort | uniq | less<br>
+                                    $ ls /bin /usr/bin | sort | uniq -d | less<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s7-uniq" data-title="tty // uniq" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">wc — Contar líneas, palabras y bytes</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Muestra el número de líneas, palabras y bytes. <code>-l</code> solo líneas, <code>-w</code> palabras, <code>-c</code> bytes.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>wc [-l] [-w] [-c] [fichero]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Contar resultados de una búsqueda o entradas de un log.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ wc -l /var/log/auth.log<br>
+                                    $ ls /bin /usr/bin | sort | uniq | wc -l<br>
+                                    <span class="t-green">Cuenta líneas del log de autenticación.</span>
+                                </td>
+                                <td>
+                                    $ journalctl -u sshd | wc -l<br>
+                                    $ ls /bin /usr/bin | sort | uniq | wc -l<br>
+                                    <span class="t-green">Arch no crea /var/log/auth.log: usa el journal de systemd.</span>
+                                </td>
+                                <td>
+                                    $ sudo wc -l /var/log/secure<br>
+                                    $ ls /bin /usr/bin | sort | uniq | wc -l<br>
+                                    <span class="t-green">En Fedora el log de autenticación es /var/log/secure.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s7-wc" data-title="tty // wc" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="amber"><strong>Nota:</strong> <code>wc -s</code> no existe: da error. Las opciones útiles son <code>-l</code> (líneas), <code>-w</code> (palabras), <code>-c</code> (bytes) y <code>-m</code> (caracteres).</div>
+        </section>
+
+        <section id="filtros-2" class="card" data-toc>
+            <h2 class="card__title">8. Filtros y búsquedas (II): grep, head, tail y tee</h2>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">grep — Buscar patrones en el texto</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Imprime las líneas que contienen un patrón. <code>-i</code> ignora mayúsculas, <code>-v</code> invierte la selección, <code>-n</code> muestra el número de línea, <code>-c</code> cuenta coincidencias.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>grep [opciones] "patrón" [fichero]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Filtrar logs y salidas de otros comandos. Es la herramienta de búsqueda de texto por excelencia (se estudia a fondo en la Sección 15).</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ grep luchdev /var/log/auth.log<br>
+                                    $ grep -i luchdev /var/log/auth.log<br>
+                                    $ grep -v luchdev /var/log/auth.log<br>
+                                    <span class="t-green"><code>-v</code> muestra todo lo que NO contiene el patrón.</span>
+                                </td>
+                                <td>
+                                    $ journalctl | grep luchdev<br>
+                                    $ grep -i luchdev /etc/passwd<br>
+                                    <span class="t-green">Sin auth.log: consulta el journal o ficheros de /etc.</span>
+                                </td>
+                                <td>
+                                    $ sudo grep luchdev /var/log/secure<br>
+                                    $ grep -i luchdev /etc/passwd<br>
+                                    <span class="t-green">Fedora guarda la autenticación en /var/log/secure.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s7-grep" data-title="tty // grep" data-cwd="/var/log"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">head y tail — Principio y final</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>head</code> muestra las primeras líneas (10 por defecto) y <code>tail</code> las últimas. Con <code>-n N</code> eliges cuántas. <code>tail -f</code> <strong>sigue</strong> el fichero en tiempo real.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>head -n N fichero  |  tail [-f] -n N fichero</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Ver el inicio o el final de un fichero grande y vigilar logs mientras se generan.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ head /var/log/auth.log<br>
+                                    $ tail -n 5 /var/log/auth.log<br>
+                                    $ tail -f /var/log/auth.log<br>
+                                    <span class="t-green"><code>Ctrl + C</code> detiene el modo <code>-f</code>.</span>
+                                </td>
+                                <td>
+                                    $ journalctl -n 5<br>
+                                    $ journalctl -f<br>
+                                    <span class="t-green">Arch/systemd: <code>journalctl -f</code> equivale a <code>tail -f</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo tail -n 5 /var/log/secure<br>
+                                    $ sudo tail -f /var/log/secure<br>
+                                    <span class="t-green">Fedora: log clásico en /var/log/secure (o <code>journalctl -f</code>).</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s7-head-tail" data-title="tty // head-tail" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">tee — Guardar y seguir la tubería</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Copia su entrada a un fichero <strong>y</strong> la deja pasar por stdout, como una "T" de fontanería. Con <code>-a</code> agrega en vez de sobrescribir.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>comando | tee [-a] fichero | siguiente</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Guardar un resultado intermedio de una cadena de pipes sin interrumpirla. También sirve para escribir en ficheros de root: <code>echo x | sudo tee /etc/fichero</code>.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ls /bin /usr/bin | sort | tee fichero_sort.txt | uniq | grep cat<br>
+                                    $ less fichero_sort.txt<br>
+                                    <span class="t-green">fichero_sort.txt guarda la lista ordenada completa.</span>
+                                </td>
+                                <td>
+                                    $ ls /bin /usr/bin | sort | tee fichero_sort.txt | uniq | grep cat<br>
+                                    $ less fichero_sort.txt<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ls /bin /usr/bin | sort | tee fichero_sort.txt | uniq | grep cat<br>
+                                    $ less fichero_sort.txt<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s7-tee" data-title="tty // tee" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="sed" class="card" data-toc>
+            <h2 class="card__title">9. Extra: el comando sed</h2>
+            <p><code>sed</code> (*stream editor*) transforma texto al vuelo. Su uso más habitual es <strong>sustituir</strong> una cadena por otra con <code>s/viejo/nuevo/</code>.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">sed — Editor de flujos</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Aplica reglas de edición línea por línea. <code>s/a/b/</code> reemplaza la primera coincidencia de cada línea; con la bandera <code>g</code> reemplaza todas. <code>-i</code> edita el fichero en su lugar y <code>-n</code> con <code>p</code> imprime solo las líneas que cumplen.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sed 's/viejo/nuevo/g' fichero</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Reemplazos masivos en ficheros de configuración, limpiar salidas y extraer líneas concretas.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ echo 'hola mundo' | sed 's/mundo/Linux/'<br>
+                                    $ sed -i 's/foo/bar/g' config.txt<br>
+                                    $ sed -n '2,4p' fichero.txt<br>
+                                    <span class="t-green"><code>-i</code> modifica el original: haz una copia antes (<code>-i.bak</code>).</span>
+                                </td>
+                                <td>
+                                    $ echo 'hola mundo' | sed 's/mundo/Linux/'<br>
+                                    $ sed -i 's/foo/bar/g' config.txt<br>
+                                    $ sed -n '2,4p' fichero.txt<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ echo 'hola mundo' | sed 's/mundo/Linux/'<br>
+                                    $ sed -i 's/foo/bar/g' config.txt<br>
+                                    $ sed -n '2,4p' fichero.txt<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s7-sed" data-title="tty // sed" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="cheatsheet" class="card" data-toc>
+            <h2 class="card__title">10. Resumen Rápido — Cheatsheet Sección 7</h2>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper"><tr><th>Comando</th><th>Función</th><th>Categoría</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-green">cmd &gt; f</td><td>Stdout a fichero (sobrescribe)</td><td class="t-muted u-xs">Redirección</td></tr>
+                    <tr><td class="u-bold t-green">cmd &gt;&gt; f</td><td>Stdout a fichero (agrega)</td><td class="t-muted u-xs">Redirección</td></tr>
+                    <tr><td class="u-bold t-green">cmd 2&gt; f</td><td>Solo stderr a fichero</td><td class="t-muted u-xs">Redirección</td></tr>
+                    <tr><td class="u-bold t-green">cmd &amp;&gt; f</td><td>Stdout y stderr juntos</td><td class="t-muted u-xs">Redirección</td></tr>
+                    <tr><td class="u-bold t-green">cmd 2&gt; /dev/null</td><td>Descartar errores</td><td class="t-muted u-xs">Redirección</td></tr>
+                    <tr><td class="u-bold t-green">cmd &lt; f</td><td>Fichero como stdin</td><td class="t-muted u-xs">Redirección</td></tr>
+                    <tr><td class="u-bold t-blue">cmd1 | cmd2</td><td>Conectar salida con entrada</td><td class="t-muted u-xs">Pipeline</td></tr>
+                    <tr><td class="u-bold t-amber">sort / uniq / wc</td><td>Ordenar, quitar repetidos, contar</td><td class="t-muted u-xs">Filtros</td></tr>
+                    <tr><td class="u-bold t-amber">grep / head / tail</td><td>Buscar, ver principio y final</td><td class="t-muted u-xs">Filtros</td></tr>
+                    <tr><td class="u-bold t-amber">tee f</td><td>Guardar y continuar la tubería</td><td class="t-muted u-xs">Filtros</td></tr>
+                    <tr><td class="u-bold t-amber">sed 's/a/b/g'</td><td>Sustituir texto en flujo</td><td class="t-muted u-xs">Filtros</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para mostrar la navegación y las terminales interactivas.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/data/simulations/seccion7.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

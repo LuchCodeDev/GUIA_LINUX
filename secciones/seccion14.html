@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sección 14 · Archivando y Comprimiendo Ficheros en Linux — Linux Core Engine</title>
+    <meta name="description" content="gzip, bzip2, tar y zip: comprimir, archivar, listar y extraer, con los paquetes de cada distribución.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion14" data-root="../">
+
+    <main id="content" class="content">
+        <section id="conceptos" class="card" data-toc>
+            <h2 class="card__title">1. Archivar vs. comprimir</h2>
+            <p><strong>Archivar</strong> es juntar varios ficheros y directorios en uno solo (<code>tar</code>). <strong>Comprimir</strong> es reducir el tamaño de datos (<code>gzip</code>, <code>bzip2</code>, <code>xz</code>). Con frecuencia se combinan: un <code>.tar.gz</code> es un archivo <code>tar</code> comprimido con <code>gzip</code>.</p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Extensión</th><th>Herramienta</th><th>Notas</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-cyan"><code>.gz</code></td><td><code>gzip</code> / <code>gunzip</code></td><td>Rápido; comprime <strong>un solo fichero</strong></td></tr>
+                    <tr><td class="u-bold t-cyan"><code>.bz2</code></td><td><code>bzip2</code> / <code>bunzip2</code></td><td>Más lento, mejor compresión</td></tr>
+                    <tr><td class="u-bold t-cyan"><code>.tar</code></td><td><code>tar</code></td><td>Solo archiva, no comprime</td></tr>
+                    <tr><td class="u-bold t-cyan"><code>.tar.gz</code> <code>.tgz</code></td><td><code>tar -z</code></td><td>El más habitual</td></tr>
+                    <tr><td class="u-bold t-cyan"><code>.tar.bz2</code></td><td><code>tar -j</code></td><td>tar + bzip2</td></tr>
+                    <tr><td class="u-bold t-cyan"><code>.zip</code></td><td><code>zip</code> / <code>unzip</code></td><td>Compatible con Windows; archiva y comprime</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="gzip" class="card" data-toc>
+            <h2 class="card__title">2. gzip y gunzip</h2>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">gzip — Comprimir un fichero</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><strong>Reemplaza</strong> el original por <code>fichero.gz</code>. <code>-k</code> conserva el original, <code>-d</code> o <code>gunzip</code> descomprime, <code>-r</code> comprime recursivamente los ficheros dentro de un directorio (cada uno por separado), <code>-l</code> muestra la ratio.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>gzip [-k] [-r] fichero</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Reducir logs o ficheros de texto grandes.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ gzip notas.txt<br>
+                                    $ ls<br>
+                                    $ gunzip notas.txt.gz<br>
+                                    $ gzip -k notas.txt<br>
+                                    $ gzip -r testdir/<br>
+                                    <span class="t-green">Viene preinstalado.</span>
+                                </td>
+                                <td>
+                                    $ gzip notas.txt<br>
+                                    $ gunzip notas.txt.gz<br>
+                                    <span class="t-green">Viene preinstalado (<code>gzip</code>).</span>
+                                </td>
+                                <td>
+                                    $ gzip notas.txt<br>
+                                    $ gunzip notas.txt.gz<br>
+                                    <span class="t-green">Viene preinstalado.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s14-gzip" data-title="tty // gzip" data-cwd="~/testdir"></div>
+            </article>
+            <div class="callout" data-tone="amber"><strong>Error típico:</strong> <code>gzip directorio/</code> da error: *is a directory -- ignored*. <code>gzip</code> no comprime directorios; usa <code>-r</code> (ficheros uno a uno) o, mejor, <code>tar</code>.</div>
+        </section>
+
+        <section id="bzip2" class="card" data-toc>
+            <h2 class="card__title">3. bzip2 y bunzip2</h2>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">bzip2 — Mayor compresión</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Funciona igual que <code>gzip</code> con extensión <code>.bz2</code>. Comprime más pero tarda más. <code>-k</code> conserva el original y <code>bunzip2</code> (o <code>-d</code>) descomprime.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>bzip2 [-k] fichero</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Archivos grandes donde importa el espacio más que el tiempo.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ bzip2 -k notas.txt<br>
+                                    $ ls<br>
+                                    $ bunzip2 notas.txt.bz2<br>
+                                    <span class="t-green">Paquete <code>bzip2</code> (preinstalado en Ubuntu).</span>
+                                </td>
+                                <td>
+                                    $ bzip2 -k notas.txt<br>
+                                    $ bunzip2 notas.txt.bz2<br>
+                                    <span class="t-green">Preinstalado.</span>
+                                </td>
+                                <td>
+                                    $ sudo dnf install bzip2<br>
+                                    $ bzip2 -k notas.txt<br>
+                                    <span class="t-green">Puede no venir en instalaciones mínimas.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s14-bzip2" data-title="tty // bzip2" data-cwd="~/testdir"></div>
+            </article>
+        </section>
+
+        <section id="tar" class="card" data-toc>
+            <h2 class="card__title">4. tar — Archivar</h2>
+            <p><code>tar</code> (*tape archive*) agrupa muchos ficheros y directorios. Las opciones se combinan: <code>c</code> crear, <code>x</code> extraer, <code>t</code> listar, <code>v</code> verboso, <code>f</code> fichero (siempre <strong>al final</strong>, seguido del nombre), <code>z</code> gzip, <code>j</code> bzip2.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">tar -cf / -czf / -cjf — Crear</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Crea el archivo a partir de ficheros o directorios. El primer nombre es el <strong>archivo de salida</strong>; después, lo que se incluye. Un fallo común es poner el destino como último argumento y que <code>tar</code> lo trate como origen.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>tar -czf salida.tar.gz origen...</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Hacer copias de seguridad o empaquetar proyectos.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ tar -cf archivo.tar testdir/<br>
+                                    $ tar -czf archivo.tar.gz testdir/<br>
+                                    $ tar -cjf archivo.tar.bz2 testdir/<br>
+                                    $ tar -czvf copia.tgz ~/docs /etc/hosts<br>
+                                    <span class="t-green">Mismo comando en las tres distribuciones (GNU tar).</span>
+                                </td>
+                                <td>
+                                    $ tar -cf archivo.tar testdir/<br>
+                                    $ tar -czf archivo.tar.gz testdir/<br>
+                                    $ tar -cjf archivo.tar.bz2 testdir/<br>
+                                    $ tar -czvf copia.tgz ~/docs /etc/hosts<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ tar -cf archivo.tar testdir/<br>
+                                    $ tar -czf archivo.tar.gz testdir/<br>
+                                    $ tar -cjf archivo.tar.bz2 testdir/<br>
+                                    $ tar -czvf copia.tgz ~/docs /etc/hosts<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s14-tar-create" data-title="tty // tar-create" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">tar -xvf / -tf — Extraer y listar</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>-t</code> <strong>lista</strong> el contenido sin extraer; <code>-x</code> extrae en el directorio actual. Con <code>-C dir</code> eliges el destino. GNU <code>tar</code> detecta la compresión al extraer, así que <code>-xf</code> basta para <code>.gz</code> y <code>.bz2</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>tar -xvf archivo.tar[.gz|.bz2] [-C destino]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Abrir descargas y restaurar copias.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ tar -tf archivo.tar.gz<br>
+                                    $ tar -xvf archivo.tar<br>
+                                    $ tar -xzvf archivo.tar.gz<br>
+                                    $ tar -xf archivo.tar.gz -C /tmp<br>
+                                    <span class="t-green">Una sola letra de más (<code>-xvf</code> vs <code>-cvf</code>) puede sobrescribir.</span>
+                                </td>
+                                <td>
+                                    $ tar -tf archivo.tar.gz<br>
+                                    $ tar -xvf archivo.tar<br>
+                                    $ tar -xzvf archivo.tar.gz<br>
+                                    $ tar -xf archivo.tar.gz -C /tmp<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ tar -tf archivo.tar.gz<br>
+                                    $ tar -xvf archivo.tar<br>
+                                    $ tar -xzvf archivo.tar.gz<br>
+                                    $ tar -xf archivo.tar.gz -C /tmp<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s14-tar-extract" data-title="tty // tar-extract" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="red"><strong>Atención:</strong> Con <code>-cf</code> un error en el orden puede <strong>sobrescribir</strong> un fichero tuyo. Revisa dos veces el primer nombre tras <code>-f</code>.</div>
+        </section>
+
+        <section id="zip" class="card" data-toc>
+            <h2 class="card__title">5. zip y unzip</h2>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">zip / unzip — Formato universal</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>zip salida.zip origen</code> crea el archivo; con <code>-r</code> incluye directorios completos. <code>unzip</code> extrae (<code>-l</code> lista, <code>-d dir</code> elige destino). Compatible con Windows y macOS.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>zip [-r] salida.zip origen  |  unzip fichero.zip</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Compartir ficheros con usuarios de otros sistemas.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo apt install zip unzip<br>
+                                    $ zip -r testdir.zip testdir/<br>
+                                    $ unzip -l testdir.zip<br>
+                                    $ unzip testdir.zip -d /tmp<br>
+                                    <span class="t-green">No vienen instalados por defecto.</span>
+                                </td>
+                                <td>
+                                    $ sudo pacman -S zip unzip<br>
+                                    $ zip -r testdir.zip testdir/<br>
+                                    $ unzip testdir.zip<br>
+                                    <span class="t-green">Paquetes <code>zip</code> y <code>unzip</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo dnf install zip unzip<br>
+                                    $ zip -r testdir.zip testdir/<br>
+                                    $ unzip testdir.zip<br>
+                                    <span class="t-green">Paquetes <code>zip</code> y <code>unzip</code>.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s14-zip" data-title="tty // zip" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="cheatsheet" class="card" data-toc>
+            <h2 class="card__title">6. Resumen Rápido — Cheatsheet Sección 14</h2>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper"><tr><th>Comando</th><th>Función</th><th>Categoría</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-blue">gzip -k f</td><td>Comprimir conservando original</td><td class="t-muted u-xs">gzip</td></tr>
+                    <tr><td class="u-bold t-blue">gunzip f.gz</td><td>Descomprimir gzip</td><td class="t-muted u-xs">gzip</td></tr>
+                    <tr><td class="u-bold t-green">bzip2 -k f</td><td>Comprimir con bzip2</td><td class="t-muted u-xs">bzip2</td></tr>
+                    <tr><td class="u-bold t-green">bunzip2 f.bz2</td><td>Descomprimir bzip2</td><td class="t-muted u-xs">bzip2</td></tr>
+                    <tr><td class="u-bold t-amber">tar -czf a.tar.gz dir</td><td>Archivar y comprimir (gzip)</td><td class="t-muted u-xs">tar</td></tr>
+                    <tr><td class="u-bold t-amber">tar -cjf a.tar.bz2 dir</td><td>Archivar y comprimir (bzip2)</td><td class="t-muted u-xs">tar</td></tr>
+                    <tr><td class="u-bold t-amber">tar -tf a.tar.gz</td><td>Listar contenido</td><td class="t-muted u-xs">tar</td></tr>
+                    <tr><td class="u-bold t-amber">tar -xvf a.tar.gz</td><td>Extraer</td><td class="t-muted u-xs">tar</td></tr>
+                    <tr><td class="u-bold t-violet">zip -r a.zip dir</td><td>Crear zip</td><td class="t-muted u-xs">zip</td></tr>
+                    <tr><td class="u-bold t-violet">unzip a.zip</td><td>Extraer zip</td><td class="t-muted u-xs">zip</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para mostrar la navegación y las terminales interactivas.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/data/simulations/seccion14.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

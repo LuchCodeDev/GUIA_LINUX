@@ -1,0 +1,37 @@
+    1  ls -la .zshrc
+    4  sudo apt install curl
+    6  sudo apt install git
+    7  sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+    8  ls -la .zsh*
+    9  nano /zshrc
+   11  git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k"
+   12  echo ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k
+   13  cd ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k
+   18  ls =la
+   20  cd .oh-my-zsh
+   22  cd themes
+   24  d
+   30  nano .oh-my-zsh
+   31  ls .oh-my-zsh
+   33  cat .zshrc
+   34  prompt -l
+   35  cd .zshrc
+   38  nano .bash_history
+   39  nano .zsh_history
+   40  cat .zsh_history
+   45  nano ~/.zshrc
+   46  cat ~/.zshrc
+   47  source ~/.zshrc
+   48  ls -la
+   50  cd Documentos
+   51  ls .p10k.zsh
+   54  cd
+   55  nano .p10k.zsh
+   57  clera
+   59  ls
+   60  git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
+   63  git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
+   66  nano .zshrc
+   67  source .zshrc
+   68  ping 8.8.8.8
+   69  clear

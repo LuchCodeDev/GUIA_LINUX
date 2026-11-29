@@ -56,3 +56,14 @@ code {
     position: absolute; width: 1px; height: 1px; overflow: hidden;
     clip: rect(0 0 0 0); white-space: nowrap;
 }
+
+[hidden] { display: none !important; }
+
+/* Fondo "rice": resplandores suaves + rejilla tenue */
+body {
+    background:
+        radial-gradient(60rem 38rem at 85% -10%, color-mix(in srgb, var(--c-accent) 16%, transparent), transparent 70%),
+        radial-gradient(48rem 30rem at -10% 110%, color-mix(in srgb, var(--c-accent-2) 11%, transparent), transparent 70%),
+        var(--c-bg);
+    background-attachment: fixed;
+}

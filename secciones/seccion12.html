@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sección 12 · El Entorno en Linux — Linux Core Engine</title>
+    <meta name="description" content="Variables de entorno, PATH, export, ficheros de configuración de la shell, source y cómo instalar zsh.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion12" data-root="../">
+
+    <main id="content" class="content">
+        <section id="variables" class="card" data-toc>
+            <h2 class="card__title">1. Variables de entorno</h2>
+            <p>El <strong>entorno</strong> es un conjunto de variables (<code>NOMBRE=valor</code>) que heredan los procesos que lanzas. Definen tu usuario, tu directorio, tu editor, dónde buscar programas, etc. Por convención se escriben en MAYÚSCULAS y se leen con <code>$</code>.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">printenv / env / set — Ver el entorno</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>printenv</code> (o <code>env</code>) lista las variables <strong>exportadas</strong>; <code>printenv VAR</code> muestra una. <code>set</code> muestra además variables y funciones locales de la shell. <code>echo $VAR</code> imprime su valor.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>printenv [VAR]  |  echo $VAR</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Saber con qué configuración se ejecutan tus programas.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ printenv<br>
+                                    $ printenv HOME<br>
+                                    $ echo $USER<br>
+                                    $ set | less<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ printenv<br>
+                                    $ printenv HOME<br>
+                                    $ echo $USER<br>
+                                    $ set | less<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ printenv<br>
+                                    $ printenv HOME<br>
+                                    $ echo $USER<br>
+                                    $ set | less<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s12-printenv" data-title="tty // printenv" data-cwd="~"></div>
+            </article>
+            <div class="keygrid">
+                <div class="keycard" data-tone="green">
+                    <kbd class="keycard__key">$HOME</kbd>
+                    <p class="keycard__desc">Directorio personal del usuario</p>
+                </div>
+                <div class="keycard" data-tone="blue">
+                    <kbd class="keycard__key">$USER</kbd>
+                    <p class="keycard__desc">Nombre del usuario actual</p>
+                </div>
+                <div class="keycard" data-tone="cyan">
+                    <kbd class="keycard__key">$SHELL</kbd>
+                    <p class="keycard__desc">Shell por defecto (<code>/bin/bash</code>)</p>
+                </div>
+                <div class="keycard" data-tone="amber">
+                    <kbd class="keycard__key">$PWD</kbd>
+                    <p class="keycard__desc">Directorio de trabajo actual</p>
+                </div>
+                <div class="keycard" data-tone="violet">
+                    <kbd class="keycard__key">$EDITOR</kbd>
+                    <p class="keycard__desc">Editor que usan otros programas</p>
+                </div>
+                <div class="keycard" data-tone="orange">
+                    <kbd class="keycard__key">$PATH</kbd>
+                    <p class="keycard__desc">Directorios donde se buscan comandos</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="path" class="card" data-toc>
+            <h2 class="card__title">2. La variable PATH</h2>
+            <p>Cuando escribes un comando sin ruta, la shell lo busca <strong>en orden</strong> en cada directorio de <code>$PATH</code>, separados por <code>:</code>. Si no está en ninguno, aparece <code>command not found</code>.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">echo $PATH y which</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>which</code> y <code>type</code> indican <strong>qué ejecutable</strong> se usaría. Para añadir un directorio: <code>export PATH=$PATH:/ruta</code>. Para ejecutar un script del directorio actual sin PATH usa <code>./script.sh</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>echo $PATH  |  which comando</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Entender por qué un comando no se encuentra o cuál versión se ejecuta.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ echo $PATH<br>
+                                    $ which ls<br>
+                                    $ type cd<br>
+                                    $ export PATH=$PATH:$HOME/bin<br>
+                                    <span class="t-green">En Fedora y Arch <code>/bin</code> es enlace a <code>/usr/bin</code>.</span>
+                                </td>
+                                <td>
+                                    $ echo $PATH<br>
+                                    $ which ls<br>
+                                    $ type cd<br>
+                                    $ export PATH=$PATH:$HOME/bin<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ echo $PATH<br>
+                                    $ which ls<br>
+                                    $ type cd<br>
+                                    $ export PATH=$PATH:$HOME/bin<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s12-path" data-title="tty // path" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="red"><strong>Seguridad:</strong> Nunca pongas <code>.</code> (directorio actual) al principio del PATH: un fichero malicioso llamado <code>ls</code> podría ejecutarse sin que lo notes.</div>
+        </section>
+
+        <section id="export" class="card" data-toc>
+            <h2 class="card__title">3. Crear variables: export</h2>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">VAR=valor y export</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Sin <code>export</code> la variable solo existe en la shell actual; con <code>export</code> se <strong>hereda</strong> a los procesos hijo. Para borrarla: <code>unset VAR</code>. Prueba con <code>bash</code> (subshell) para ver la diferencia.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>export VAR=valor</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Configurar programas (<code>EDITOR</code>, <code>JAVA_HOME</code>…) para la sesión actual.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ MIVAR=hola<br>
+                                    $ bash -c 'echo $MIVAR'<br>
+                                    $ export MIVAR=hola<br>
+                                    $ bash -c 'echo $MIVAR'<br>
+                                    $ unset MIVAR<br>
+                                    <span class="t-green">El cambio dura hasta cerrar la terminal.</span>
+                                </td>
+                                <td>
+                                    $ MIVAR=hola<br>
+                                    $ bash -c 'echo $MIVAR'<br>
+                                    $ export MIVAR=hola<br>
+                                    $ bash -c 'echo $MIVAR'<br>
+                                    $ unset MIVAR<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ MIVAR=hola<br>
+                                    $ bash -c 'echo $MIVAR'<br>
+                                    $ export MIVAR=hola<br>
+                                    $ bash -c 'echo $MIVAR'<br>
+                                    $ unset MIVAR<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s12-export" data-title="tty // export" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="persistir" class="card" data-toc>
+            <h2 class="card__title">4. Hacerlo permanente: ficheros de configuración</h2>
+            <p>Para que una variable sobreviva al cierre de sesión hay que escribirla en un fichero que la shell lea al arrancar. Cuál depende del <strong>alcance</strong> (todo el sistema o un usuario) y del <strong>tipo de shell</strong>.</p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Alcance</th><th>Fichero</th><th>Cuándo se lee</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-amber">Sistema</td><td><code>/etc/environment</code></td><td>Al iniciar sesión (formato <code>VAR=valor</code>, sin <code>export</code>)</td></tr>
+                    <tr><td class="u-bold t-amber">Sistema</td><td><code>/etc/profile</code> y <code>/etc/profile.d/*.sh</code></td><td>Shell de login</td></tr>
+                    <tr><td class="u-bold t-amber">Sistema</td><td><code>/etc/bash.bashrc</code> (Debian/Ubuntu/Arch) · <code>/etc/bashrc</code> (Fedora)</td><td>Shell interactiva sin login</td></tr>
+                    <tr><td class="u-bold t-amber">Usuario</td><td><code>~/.profile</code> o <code>~/.bash_profile</code></td><td>Shell de login</td></tr>
+                    <tr><td class="u-bold t-amber">Usuario</td><td><code>~/.bashrc</code></td><td>Cada terminal nueva</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">~/.bashrc y source</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Edita <code>~/.bashrc</code> y añade <code>export</code>. Para aplicar los cambios <strong>sin abrir otra terminal</strong>, usa <code>source ~/.bashrc</code> (o <code>. ~/.bashrc</code>).</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>source ~/.bashrc</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Personalizar alias, PATH, prompt y variables propias.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ echo 'export EDITOR=nano' &gt;&gt; ~/.bashrc<br>
+                                    $ source ~/.bashrc<br>
+                                    $ cat ~/.profile<br>
+                                    <span class="t-green">Ubuntu lee <code>~/.profile</code>; también <code>~/.bash_profile</code> si existe.</span>
+                                </td>
+                                <td>
+                                    $ echo 'export EDITOR=nano' &gt;&gt; ~/.bashrc<br>
+                                    $ source ~/.bashrc<br>
+                                    <span class="t-green">Arch: <code>~/.bash_profile</code> ya carga <code>~/.bashrc</code>.</span>
+                                </td>
+                                <td>
+                                    $ echo 'export EDITOR=nano' &gt;&gt; ~/.bashrc<br>
+                                    $ source ~/.bashrc<br>
+                                    $ ls /etc/profile.d/<br>
+                                    <span class="t-green">Fedora: <code>~/.bash_profile</code> carga <code>~/.bashrc</code>.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s12-bashrc" data-title="tty // bashrc" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="blue"><strong>Dato:</strong> Una <strong>shell de login</strong> se inicia al entrar por tty o SSH; una <strong>no-login</strong> es la terminal gráfica. Comprueba cuál usas con <code>echo $0</code> (empieza por <code>-</code> si es de login).</div>
+        </section>
+
+        <section id="zsh" class="card" data-toc>
+            <h2 class="card__title">5. Cambiar de shell: zsh</h2>
+            <p>Bash no es la única shell. <strong>zsh</strong> ofrece mejor autocompletado y temas. Se instala como cualquier paquete y se activa con <code>chsh</code>. Comprueba cuál usas con <code>echo $SHELL</code> y <code>ls -l /proc/$$/exe</code>.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">zsh y chsh</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>cat /etc/shells</code> lista las shells válidas. <code>chsh -s $(which zsh)</code> fija la shell por defecto (efectiva en el siguiente login). La configuración de zsh vive en <code>~/.zshrc</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>chsh -s /usr/bin/zsh</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Probar otra shell y fijarla por defecto.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo apt install zsh<br>
+                                    $ cat /etc/shells<br>
+                                    $ chsh -s $(which zsh)<br>
+                                    $ zsh<br>
+                                    <span class="t-green">Paquete <code>zsh</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo pacman -S zsh<br>
+                                    $ chsh -s /usr/bin/zsh<br>
+                                    <span class="t-green">Paquete <code>zsh</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo dnf install zsh util-linux-user<br>
+                                    $ chsh -s /usr/bin/zsh<br>
+                                    <span class="t-green"><code>chsh</code> viene en <code>util-linux-user</code>.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s12-zsh" data-title="tty // zsh" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="cheatsheet" class="card" data-toc>
+            <h2 class="card__title">6. Resumen Rápido — Cheatsheet Sección 12</h2>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper"><tr><th>Comando</th><th>Función</th><th>Categoría</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-blue">printenv [VAR]</td><td>Ver variables exportadas</td><td class="t-muted u-xs">Ver</td></tr>
+                    <tr><td class="u-bold t-blue">echo $VAR</td><td>Valor de una variable</td><td class="t-muted u-xs">Ver</td></tr>
+                    <tr><td class="u-bold t-blue">set</td><td>Variables y funciones de la shell</td><td class="t-muted u-xs">Ver</td></tr>
+                    <tr><td class="u-bold t-green">export VAR=valor</td><td>Crear y heredar variable</td><td class="t-muted u-xs">Crear</td></tr>
+                    <tr><td class="u-bold t-green">unset VAR</td><td>Eliminar variable</td><td class="t-muted u-xs">Crear</td></tr>
+                    <tr><td class="u-bold t-amber">export PATH=$PATH:dir</td><td>Añadir directorio al PATH</td><td class="t-muted u-xs">PATH</td></tr>
+                    <tr><td class="u-bold t-violet">~/.bashrc</td><td>Configuración por usuario</td><td class="t-muted u-xs">Persistir</td></tr>
+                    <tr><td class="u-bold t-violet">/etc/environment</td><td>Variables globales</td><td class="t-muted u-xs">Persistir</td></tr>
+                    <tr><td class="u-bold t-cyan">source ~/.bashrc</td><td>Recargar sin reiniciar</td><td class="t-muted u-xs">Aplicar</td></tr>
+                    <tr><td class="u-bold t-orange">chsh -s /usr/bin/zsh</td><td>Cambiar shell por defecto</td><td class="t-muted u-xs">Shell</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para mostrar la navegación y las terminales interactivas.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/data/simulations/seccion12.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,880 @@
+    1  ls
+    2  nano fichero.txt
+    3  ls -la
+    4  cat fichero.txt 
+    5  info df 
+    6  df -i
+    7  ls -i fichero.txt 
+    8  stat fichero.txt 
+    9  sudo debugfs -R "stat <130704>" /dev/sda1
+   10  cat fichero.txt 
+   11  sudo debugfs -R "stat <130704>" /dev/sda1 
+   12  ls -la 
+   13  pwd
+   14  ls -lid /home/luchdev
+   15  stat /home/luchdev
+   16  ls -lia /home/luchdev
+   17  ls -lid /home
+   18  ls -lid /home/luchdev
+   19  ls -la /
+   20  ls -li
+   21  ls -li /
+   22  ls -lid /urs/bin
+   23  ls -lid /usr/bin
+   24  ls -lid /bin
+   25  sudo debugfs -R "stat <13>" /dev/sda1
+   26  type ln
+   27  ls
+   28  cd Escritorio/
+   29  nano ficheroDesk.txt
+   30  ls
+   31  cd ..
+   32  ln -s Escritorio/ficheroDesk.txt fich_simbolico
+   33  ls -la
+   34  cat fich_simbolico 
+   35  nano fich_simbolico 
+   36  cd Escritorio/
+   37  rm ficheroDesk.txt 
+   38  cd
+   39  ls -la
+   40  cat fich_simbolico 
+   41  rm fich_simbolico 
+   42  ls
+   43  nano Escritorio/fichero.txt
+   44  ln -s /home/luchdev/Escritorio/fichero.txt  enlace_simb
+   45  ls -la
+   46  cat enlace_simb 
+   47  ln -s /var/log acceso_logs
+   48  ls -la
+   49  cd acceso_logs/
+   50  ls
+   51  pwd
+   52  clear
+   53  cd
+   54  info ln
+   55  cd Escritorio/
+   56  nano fichero2.txt
+   57  cd
+   58  pwd
+   59  ln Escritorio/fichero2.txt  enlace_duro
+   60  ls -l
+   61  cat enlace_duro 
+   62  ls 
+   63  ls -l
+   64  ls -li
+   65  ls -li Escritorio/fichero2.txt 
+   66  cd Escritorio/
+   67  rm fichero2.txt 
+   68  cd
+   69  ls -l
+   70  cat enlace_duro 
+   71  ls -l
+   72  cd Escritorio/
+   73  nano fichero2.txt 
+   74  cd
+   75  ln Escritorio/fichero2.txt enlace_duro2
+   76  ls -l
+   77  cd Escritorio/
+   78  ls -l
+   79  cd
+   80  rm enlace_duro2 
+   81  cd Escritorio/
+   82  ls -l
+   83  cd
+   84  mkdir testdir
+   85  ls -l
+   86  cd testdir/
+   87  ls -la
+   88  ls -lai
+   89  mkdir subDirTest
+   90  cd
+   91  cd ..
+   92  ls -la
+   93  cd
+   94  ls -la
+   95  clear
+   96  nano fichero.txt 
+   97  nano fichero2.txt 
+   98  ls
+   99  cat fichero.txt  fichero2.txt 
+  100  cat fichero*
+  101  ls fichero*
+  102  ls D*
+  103  ls -d D*
+  104  cat fichero?.txt
+  105  ls
+  106  cat fichero[1234].txt
+  107  cat fichero[1234]
+  108  cat fichero[!1234].txt
+  109  cat fichero[[:digit:]].txt
+  110  cat fichero[[:alpha:]].txt
+  111  cat fichero[[:alnum:]].txt
+  112  ls -d [[:upper:]]*
+  113  ls -d [[:lower:]]*
+  114  cat fichero[![:digit:]].txt
+  115  nano ficheroC.txt
+  116  cat fichero[![:digit:]].txt
+  117  ls
+  118  rm *.txt
+  119  ls
+  120  cd Escritorio/
+  121  ls
+  122  rm *.txt
+  123  cd
+  124  ls
+  125  type echo
+  126  echo esto es un texto de prueba
+  127  nano fichero1.txt
+  128  cp fichero1.txt fichero2.txt 
+  129  cp fichero1.txt fichero3.txt 
+  130  nano fichero2.txt 
+  131  nano fichero3.txt 
+  132  echo fichero*
+  133  echo fichero1.txt fichero2.txt fichero3.txt 
+  134  echo ~
+  135  echo *
+  136  echo /*/log
+  137  ls /*/log
+  138  $((2 + 2))
+  139  echo $((2 + 2))
+  140  ls $((2 + 2))
+  141  echo $((2 - 2))
+  142  echo $((2 * 2))
+  143  echo $((2 % 2))
+  144  echo $((2 ** 2))
+  145  cat fichero$((1+1)).txt
+  146  echo {1,2,3}
+  147  echo fichero{1,2,3}.txt
+  148  echo fichero{1.100}.txt
+  149  echo fichero{1...100}.txt
+  150  echo fichero{1..100}.txt
+  151  ls
+  152  mkdir Directorio
+  153  cd Directorio/
+  154  ls
+  155  mkdir {1..5}
+  156  ls
+  157  rm {1..5}
+  158  rm -d {1..5}
+  159  ls
+  160  mkdir dir{1..5}
+  161  ls
+  162  echo {01..14}
+  163  echo {A..Z}
+  164  echo {A..z}
+  165  echo {A{1,2},B{2,4}}final
+  166  mkdir logs
+  167  cd logs/
+  168  mkdir {2020..2026}-{01..12}
+  169  ls
+  170  cd
+  171  info which
+  172  which cat
+  173  type cat
+  174  ls -la which cat
+  175  ls -la $(which cat)
+  176  python3
+  177  python3 -c 'print("hola mundo")'
+  178  echo $(python3 -c 'print("hola mundo 2")')
+  179  ls -la `which cat`
+  180  ls
+  181  ls -la fichero1.txt fichero2.txt 
+  182  ls -la                                fichero1.txt fichero2.txt 
+  183  ls -la                                fichero1.txt                                                                                          fichero2.txt 
+  184  echo esta frase tiene      varios                      espacios
+  185  ls
+  186  nano "nombre separado.txt"
+  187  ls
+  188  ls -la nombre\ separado.txt 
+  189  ls -la nombre separado.txt 
+  190  echo "esta frase tiene         espacios"
+  191  ls -la "nombre separado.txt"
+  192  mv "nombre separado.txt" nombre_separado.txt
+  193  ls
+  194  echo fichero*
+  195  echo "fichero*"
+  196  echo "la ruta de cat es: $(which cat)"
+  197  echo "la ruta de cat es: `which cat`"
+  198  echo "la suma de 2 + 2 es: $((2+2))"
+  199  echo "la suma de 2 + 2 es: $(2+2)"
+  200  echo $(ls)
+  201  echo "$(ls)"
+  202  echo "la ruta de cat es: $(which cat)"
+  203  echo 'la ruta de cat es: $(which cat)'
+  204  echo "esto es una comilla simple ''"
+  205  echo 'esto es una comilla simple ""'
+  206  clear
+  207  echo "esto es una expansion $(which cat), y esto no es una expansion $(wich cat)"
+  208  echo "esto es una expansion $(which cat), y esto no es una expansion $(which cat)"
+  209  echo "esto es una expansion $(which cat), y esto no es una expansion \$(which cat)"
+  210  clear
+  211  nano "fichero espacio.txt"
+  212  ls -la fichero\ espacio.txt
+  213  echo -e \a"
+  214  echo -e "\a"
+  215  echo -e "Este texto \t esta tabulado"
+  216  echo "esto es una \n nueva linea"
+  217  echo -e "esto es una \n nueva linea"
+  218  history > seccion_6.txt
+  219  cat seccion_6.txt 
+  220  ls
+  221  ls asdfgh
+  222  ls /dev/stdout
+  223  ls -la /dev/stdout
+  224  la -la /proc/self/fd/1
+  225  ls -la /dev/pts/0
+  226  ls /dev/stderr
+  227  ls -la /dev/stderr
+  228  ls -la /proc/self/fd/2
+  229  ls -la /dev/stdin
+  230  ls -la  /proc/self/fd/0
+  231  ls -lah
+  232  ls -lah > salida_ls.txt
+  233  ls -l
+  234  less salida_ls.txt 
+  235  nano salida_ls.txt 
+  236  ls -lah asdfghjk > salida_ls.txt
+  237  cat salida_ls.txt 
+  238  > nuevoFichero.txt
+  239  ls -la
+  240  ls -lah > salida_ls.txt 
+  241  cat salida_ls.txt 
+  242  echo "Esto es una linea nueva en el fichero"
+  243  echo "Esto es una linea nueva en el fichero" >> salida_ls.txt
+  244  cat salida_ls.txt 
+  245  ls -l /dev/stdout
+  246  ls -l /dev/stderr
+  247  ls -l asdfgfg
+  248  ls -l asdfgfg 2>  error_ls.txt
+  249  cat error_ls.txt 
+  250  ls -lah 1> salida_ls.txt 
+  251  cat salida_ls.txt 
+  252  ls -lah > ls_salida.txt 2>&1
+  253  cat ls_salida.txt 
+  254  ls -lah asdfgh > ls_salida.txt 2>&1
+  255  cat ls_salida.txt 
+  256  ls -lah &> ls_salida.txt 
+  257  car ls_salida.txt 
+  258  cat ls_salida.txt 
+  259  ls -lah asdfgh &> ls_salida.txt 
+  260  cat ls_salida.txt 
+  261  ls -lah &>> ls_salida.txt 
+  262  cat ls_salida.txt 
+  263  clear
+  264  ls -lah /dev/null
+  265  find /var/log -name auth.log
+  266  find /var/log -name auth.log 2> find-error.txt
+  267  cat find-error.txt 
+  268  rm find-error.txt 
+  269  find /var/log -name auth.log 2> /dev/null
+  270  clear
+  271  cat fichero1.txt 
+  272  echo "contenido fichero1" > fichero1
+  273  echo "contenido fichero3" > fichero3
+  274  ls
+  275  cat fichero1 fichero2 fichero3 > fichero_total
+  276  echo "contenido fichero2" > fichero2
+  277  cat fichero1 fichero2 fichero3 > fichero_total
+  278  cat fichero_total 
+  279  catr fichero* > fichero_total2
+  280  cat fichero* > fichero_total2
+  281  cat fichero_total2
+  282  cat
+  283  cat > nuevo_fichero.txt
+  284  cat nuevo_fichero.txt 
+  285  cat < nuevo_fichero.txt 
+  286  clear
+  287  ls -l /usr/bin
+  288  ls -l /usr/bin > less
+  289  ls
+  290  cat less
+  291  less < ls -l /usr/bin 
+  292  ls -l /usr/bin | less
+  293  clear
+  294  man sort 
+  295  ls /usr/bin
+  296  ls /bin /usr/bin
+  297  ls /bin /usr/bin | sort | less
+  298  man uniq
+  299  ls /bin /usr/bin | sort | uniq | less
+  300  ls /bin /usr/bin | sort | uniq -d | less
+  301  man wc
+  302  wc /var/log/auth.log
+  303  wc -s /var/log/auth.log
+  304  wc -l /var/log/auth.log
+  305  ls /bin /usr/bin | sort | uniq | wc -l 
+  306  ls /bin /usr/bin | sort | wc -l 
+  307  clear
+  308  man grep
+  309  grep luchdev /var/log/auth.log
+  310  grep -i luchdev /var/log/auth.log
+  311  grep -v luchdev /var/log/auth.log
+  312  grep -i luchdev* /var/log/auth.log
+  313  ls /usr/bin | sort | uniq | grep zip
+  314  ls /usr/bin | sort | uniq | grep cat
+  315  head /var/log/auth.log
+  316  tail /var/log/auth.log
+  317  ls /usr/bin | head -n 5
+  318  ls /usr/bin | tail -n 5
+  319  tial -f  /usr/bin/auth.log 
+  320  tail -f  /usr/bin/auth.log 
+  321  tail -f /var/bin/auth.log 
+  322  tail -f /var/log/auth.log 
+  323  ls /bin /usr/bin | sort | tee fichero_sort.txt | uniq | grep cat 
+  324  ls
+  325  less fichero_sort.txt 
+  326  history > Seccion_7.txt
+  327  id
+  328  cat /etc/passwd
+  329  grep luchdev /etc/passwd
+  330  cat etc/shadow
+  331  sudo cat etc/shadow
+  332  sudo cat /etc/shadow
+  333  cat /etc/group
+  334  clear
+  335  ls -lh
+  336  id
+  337  fing /var/log -name auth.log
+  338  ls /var/log -name auth.l
+  339  ls -ald /var/log/gdm3
+  340  id
+  341  ls /var/log/gdm3
+  342  clear
+  343  cat /etc/passwd | less
+  344  cat /etc/shadow
+  345  ls -la /etc/shadow
+  346  cd /proc/
+  347  ls -la
+  348  ccd
+  349  cd
+  350  ls -la /etc/shadow
+  351  clear
+  352  ls -la
+  353  type chmod
+  354  man chmod
+  355  ls -la fichero1
+  356  echo "fichero de pruebas " > fichero_pruebas.txt
+  357  ls -la fichero_pruebas.txt 
+  358  chmod 600 fichero_pruebas.txt
+  359  ls -la fichero_pruebas.txt 
+  360  ls -la /etc/shadow
+  361  chmod 666 /etc/shadow
+  362  clear
+  363  ls -la fichero1
+  364  chmod a=r fichero1
+  365  ls -la fichero1
+  366  chmod u+w,g+w fichero1
+  367  ls -la fichero1
+  368  chmod g-w fichero1
+  369  ls -la fichero1
+  370  chmod g+x, o+x fichero1
+  371  chmod g+x,o+x fichero1
+  372  ls -la fichero1
+  373  clear
+  374  rm fichero.txt
+  375  echo "fichero de pruebas " > fichero.txt
+  376  ls -ls fichero.txt 
+  377  umask
+  378  umask 0000
+  379  rm fichero.txt 
+  380  > fichero.txt
+  381  ls -la fichero.txt 
+  382  umask 0006
+  383  rm fichero.txt 
+  384  > fichero.txt
+  385  ls -la fichero.txt 
+  386  nano fichero4.txt
+  387  ls -la fichero4.txt 
+  388  umask 0002
+  389  history
+  390  umask
+  391  rm fichero*
+  392  echo "Fichero de pruebas" fichero.txt
+  393  echo "Fichero de pruebas" > fichero.txt
+  394  ls -la fichero.txt 
+  395  chmod 4770 fichero.txt 
+  396  ls -la fichero.txt 
+  397  chmod 2770 fichero.txt 
+  398  ls -la fichero.txt 
+  399  mkdir tesdit
+  400  cd tesdit
+  401  ls
+  402  mkdir subtesdir
+  403  ls
+  404  echo "fichero nuevo" subtesdir/ficheroNuevo.txt
+  405  echo "fichero nuevo" > subtesdir/ficheroNuevo.txt
+  406  ls
+  407  mv subtesdir/ficheroNuevo.txt ../
+  408  ls
+  409  ls subtesdir/
+  410  cd ..
+  411  ls
+  412  mv ficheroNuevo.txt /subtest
+  413  sudo mv ficheroNuevo.txt /subtest
+  414  cd tesdit
+  415  ls
+  416  ls subtesdir/
+  417  cd ..
+  418  ls
+  419  find  / -name -d /subtest 
+  420  find  / -name -d "/subtest" 
+  421  find  / -name /subtest 
+  422  find  / -name /subtest 2> /dev/null
+  423  ls
+  424  cd tesdit/
+  425  ls
+  426  echo "fichero de prueba" > ficheroNuevo.txt
+  427  ls
+  428  ls -lad tesdit
+  429  ls -lad /tesdit
+  430  cd
+  431  ls -lad tesdit/
+  432  chmod 1770 tesdit/
+  433  ls -lad tesdit/
+  434  cd tesdit/
+  435  ls -la ficheroNuevo.txt 
+  436  chmod 777 ficheroNuevo.txt 
+  437  ls -la ficheroNuevo.txt 
+  438  la cd ..
+  439  ls cd..
+  440  ls
+  441  ls -lad ficheroNuevo.txt 
+  442  cd 
+  443  clear
+  444  sudo adduser testuser
+  445  cat /etc/password
+  446  cat /etc/passwd
+  447  man su
+  448  su testuser
+  449  owd
+  450  pwd
+  451  su - testuser
+  452  cat /etc/passwd
+  453  su root
+  454  clear
+  455  man sudo
+  456  cat /etc/shadow
+  457  ls -la /etc/shadow
+  458  sudo cat /etc/shadow
+  459  sudo -i
+  460  ls -la /etc/sudoers
+  461  cat /etc/sudoers
+  462  sudo cat /etc/sudoers
+  463  sudo nano /etc/sudoers
+  464  sudo visudo 
+  465  id
+  466  su testuser 
+  467  sudo visudo /etc/dusoers.d/config
+  468  sudo visudo /etc/sudooers.d/config
+  469  sudo visudo /etc/sudoers.d/config
+  470  type cat
+  471  sudo visudo /etc/sudoers.d/config
+  472  su testuser 
+  473  sudo cat /etc/sudoers.d/config
+  474  sudo visudo /etc/sudoers.d/config
+  475  cd /etc/sudoers.d
+  476  ls
+  477  sudo rm config 
+  478  ls
+  479  visudo
+  480  sudo visudo
+  481  sudo usermod -aG sudo testuser 
+  482  su testuser 
+  483  cd
+  484  clear
+  485  man useradd
+  486  adduser newuser
+  487  sudo adduser newuser
+  488  cat /etc/paswd
+  489  cat /etc/passwd
+  490  K
+  491  ls /home/
+  492  man adduser
+  493  man groupadd
+  494  sudo addgroup newgroup
+  495  cat /etc/group
+  496  groups
+  497  man usermod
+  498  groups newuser 
+  499  id newuser 
+  500  sudo usermod -a -G newgroup newuser 
+  501  id newuser 
+  502  sudo usermod -g newgroup newuser 
+  503  id newuser 
+  504  sudo usermod -l newuser2 newuser 
+  505  cat /etc/passwd
+  506  sudo usermod -d /home/luchdev newuser2
+  507  cat /etc/passwd
+  508  sudo usermod -u 250 newuser2 
+  509  cat /etc/passwd
+  510  id newuser2 
+  511  man passwd
+  512  sudo passwd newuser2 
+  513  man delgroup
+  514  sudo delgroup newgroup
+  515  id newuser2 
+  516  sudo delgroup newgroup
+  517  id newuser2 
+  518  sudo deluser newuser2
+  519  cat /etc/passwd
+  520  cat /etc/group
+  521  sudo delgroup newgroup
+  522  cat /etc/group
+  523  ls /home/
+  524  sudo deluser --remove-all-home newuser
+  525  sudo deluser --remove-all-files newuser
+  526  ls /home/
+  527  sudo deluser --remove-all-files newuser
+  528  cd /home/
+  529  ls
+  530  sudo rm -rf newuser/
+  531  ls
+  532  clear
+  533  cd
+  534  echo "fichero prueba" > prueba.txt
+  535  ls -la prueba.txt 
+  536  man chown
+  537  la -la prueba.txt 
+  538  sudo chmod 770 prueba.txt 
+  539  ls -la prueba.txt 
+  540  cat prueba.txt 
+  541  sudo chown testuser: prueba.txt 
+  542  ls -la prueba.txt 
+  543  cat prueba.txt 
+  544  sudo chown :testuser prueba.txt
+  545  ls -la prueba.txt 
+  546  cat prueba.txt 
+  547  sudo chown luchdev:luchdev prueba.txt 
+  548  ls -la prueba.txt 
+  549  cat prueba.txt 
+  550  mkdir prueba
+  551  ls -lad prueba
+  552  sudo chown luchdev: prueba
+  553  ls plad prueba
+  554  ls -lad prueba
+  555  sudo chown testuser: prueba
+  556  ls -lad pe
+  557  ls -lad prueba
+  558  sudo chown luchdev:testuser prueba
+  559  ls -lad prueba
+  560  ls -la prueba
+  561  ls -la prueba.txt 
+  562  sudo chgrp sudo prueba.txt 
+  563  ls -la prueba.txt 
+  564  history > Seccion_8.txt
+  565  cd /proc/
+  566  ls
+  567  man pidof
+  568  pidof emacs
+  569  cd 7883
+  570  ls
+  571  cat mcdfile
+  572  cat cmdfile
+  573  cat cmdline
+  574  cd ..
+  575  cd 7883
+  576  cd
+  577  clear
+  578  emacs
+  579  bg %1
+  580  clear
+  581  emacs
+  582  ls /etc/bin
+  583  ls /usr/bin
+  584  cd /proc
+  585  ls
+  586  emacs
+  587  cd
+  588  clear
+  589  man ps
+  590  ps
+  591  ps x
+  592  man ps
+  593  ps aux
+  594  ps aux | less
+  595  ps aux 
+  596  clear
+  597  man top
+  598  top
+  599  clear
+  600  ps x
+  601  clear
+  602  ps
+  603  emacs &
+  604  ps x
+  605  ps
+  606  jobs
+  607  nano &
+  608  jobs
+  609  ps
+  610  emacs
+  611  bg%3
+  612  bg %3
+  613  fg %3
+  614  clear
+  615  man kill
+  616  emacs &
+  617  ps
+  618  TSTP / 20
+  619  kill -20 10617
+  620  ps x
+  621  kill -18 10617
+  622  kill -STOP 10617
+  623  kill -CONT 10617
+  624  kill -2 10617
+  625  ps
+  626  emacs &
+  627  kill -KILL 10617
+  628  ps
+  629  kill -KILL 10784
+  630  ps
+  631  kill>9 TEMR>15
+  632  kill -l
+  633  man kill
+  634  emacs &
+  635  man kill
+  636  killall emacs
+  637  emacs &
+  638  ps aux
+  639  su testuser 
+  640  ps
+  641  su testuser 
+  642  clear
+  643  ps aux
+  644  ls /etc/init.d
+  645  cat /etc/initt.d/cron
+  646  cat /etc/init.d/cron
+  647  ls /etc/init.d
+  648  ls /etc/init
+  649  cat /etc/init.d/whoopsie
+  650  ls /etc/default
+  651  ls /etc/init.d/cron
+  652  clear
+  653  cd /etc/init.d
+  654  ls
+  655  cat apparmor 
+  656  ./apparmor status
+  657  ./apparmor stop
+  658  ./apparmor status
+  659  ./apparmor start
+  660  ./apparmor status
+  661  cd 
+  662  man systemctl
+  663  systemctl stop apparmor
+  664  sudo systemctl status apparmor
+  665  sudo systemctl start apparmor
+  666  sudo systemctl status apparmor
+  667  sudo systemctl status apparmor.service
+  668  service apparmor status
+  669  sudo service apparmor stop
+  670  sudo service apparmor status
+  671  sudo service apparmor restart
+  672  sudo service apparmor status
+  673  systemctl list-units  --type=service
+  674  clear
+  675  man halt
+  676  man powerof
+  677  man poweroff
+  678  man reboot
+  679  man shutdown
+  680  echo sudo shutdown -h now
+  681  echo sudo shutdown -r now
+  682  clear
+  683  top
+  684  emacs &
+  685  top
+  686  priority = nice + 20
+  687  man nice
+  688  emacs programa.sh
+  689  chmod 775 programa.sh 
+  690  ./programa.sh 
+  691  nano programa.sh 
+  692  cat programa.sh 
+  693  ./programa.sh 
+  694  man taskset
+  695  taskset --cpu-list 1 ./programa.sh &
+  696  top
+  697  taskset --cpu-list 1 ./programa.sh &
+  698  ps
+  699  top
+  700  taskset --cpu-list 1 ./programa.sh &
+  701  ps
+  702  top
+  703  man nice
+  704  ps
+  705  kill 13896
+  706  ps
+  707  taskset --cpu-list 1 nice -n 10 ./programa.sh &
+  708  ps
+  709  top
+  710  man renice
+  711  ps
+  712  renice -10 -p 13936
+  713  renice 15 -p 13936
+  714  top
+  715  sudo renice -15 -p 13936
+  716  top
+  717  history > Seccion_9.txt
+  718  sudo wireshark
+  719  manip
+  720  man ip
+  721  ip link help
+  722  ip link
+  723  ip l
+  724  ip l show dev ens33
+  725  ip -s link 
+  726  ip -s link
+  727  ping localhost
+  728  ip -s link
+  729  ip l ls up
+  730  ip l set ens33 down
+  731  sudo ip l set ens33 down
+  732  ip l
+  733  sudo ip l set ens33 up
+  734  ip l
+  735  man ip 
+  736  ip addres
+  737  ip a
+  738  ip -6 a
+  739  ip a 
+  740  ip a add 192.168.214.188/24 dev ens33
+  741  sudo ip a add 192.168.214.188/24 dev ens33
+  742  ip a
+  743  ip a del 192.168.214.188/24 dev ens33
+  744  sudo ip a del 192.168.214.188/24 dev ens33
+  745  ip a
+  746  clear
+  747  man ip
+  748  ip route
+  749  ip a
+  750  sudo apt install traceroute
+  751  man traceroute
+  752  ip r
+  753  sudo traceroute -T www.google.com
+  754  sudo traceroute -T 192.168.214.2
+  755  ip r
+  756  sudo ip r add default via 192.168.214.3
+  757  ip r
+  758  traceroute -T www.google.com
+  759  ip r
+  760  sudo traceroute -T www.google.com
+  761  sudo ip r del default via 192.168.214.3
+  762  ip r
+  763  sudo traceroute -T www.google.com
+  764  man tcpdump
+  765  tcpdump -h
+  766  sudo tcpdump -i ens33
+  767  sudo tcpdump -v -i ens33
+  768  sudo apt intall wireshark
+  769  sudo apt install wireshark
+  770  man wireshark
+  771  sudo wireshark
+  772  clear
+  773  man ping
+  774  ip a
+  775  ping 192.168.214.176
+  776  ping 192.168.214.2
+  777  ping -c 3 192.168.214.2
+  778  sudo apt install nmap
+  779  man nmap
+  780  nmap -h
+  781  ip a
+  782  sudo nmap -sS 192.168.214.0/24
+  783  clear
+  784  ip a
+  785  man dhclient
+  786  info dhclient
+  787  help dhclient
+  788  sudo dhclient
+  789  sudo apt install dhclient
+  790  ip a
+  791  man dig
+  792  dig
+  793  sudo nano /etc/resolv.conf
+  794  cat /etc/resolv.conf
+  795  dig
+  796  echo reboot
+  797  sudo apt install curl
+  798  man curl
+  799  curl https://winrar.es/descargas
+  800  curl https://winrar.es/descargas > winrar.html
+  801  ls
+  802  firefox winrar.html 
+  803  curl https://pagina.recurso{1..4}.txt
+  804  curl -O https://d.winrar.es/d/97z1779813225/RzRt3qq_x7NlxRC05m-j0w/rarlinux-x64-722.tar.gz
+  805  ls
+  806  curl -o winrar2.html https://winrar.es/descargas 
+  807  ls
+  808  echo curl -x proxy_name:port url 
+  809  echo curl -u user:copntrasena -x proxy_name:port url 
+  810  man wget
+  811  wget https://ubuntu.com/download/desktop/thank-you?version=26.04&architecture=amd64&lts=true
+  812  wget https://releases.ubuntu.com/26.04/ubuntu-26.04-desktop-amd64.iso
+  813  ls
+  814  rm ubuntu-26.04-desktop-amd64.iso 
+  815  ls
+  816  wget -b  https://releases.ubuntu.com/26.04/ubuntu-26.04-desktop-amd64.iso
+  817  ls wget-log.1
+  818  tial wget-log.1
+  819  tail wget-log.1
+  820  wget -i fichero.txt -o nombre
+  821  wget -o pagina https://ubuntu.com/download/desktop
+  822  ls
+  823  nano pagina 
+  824  tail wget-log.1
+  825  ls
+  826  rm ubuntu-26.04-desktop-amd64.iso
+  827  ls
+  828  clear
+  829  man ssh
+  830  ip a
+  831  reboot
+  832  ip a
+  833  ping 192.168.1.103
+  834  man ssg
+  835  man ssh
+  836  clear
+  837  ssh
+  838  sudo apt install openssh-server
+  839  sudo service ssh status
+  840  ssh osboxes@192.168.1.103
+  841  clear
+  842* 
+  843  sudo apt install vsftpd
+  844  sudo service vsftpd status
+  845  ftp 192.168.1.103
+  846  clear
+  847  ftp 192.168.1.103
+  848  sftp
+  849  man sftp
+  850  sftp demo@test.rebex.net
+  851  clear
+  852  man ss
+  853  ss -a 
+  854  ss -a
+  855  ss -a | more
+  856  ss -a
+  857  ss -a | grep ssh
+  858  ss -a
+  859  ss -ta
+  860  ss -ua
+  861  ss -t
+  862  ss -u
+  863  ss -t
+  864  ss -a
+  865  ss -u
+  866  ss -tu
+  867  ss --help
+  868  clear
+  869  sudo apt install net-tools
+  870  man netstat
+  871  netstat -nr
+  872  netstat -a
+  873  netstat -at
+  874  netstat -au
+  875  netstat -l
+  876  sudo netstat -pnltu
+  877  sudo netstat -pntu
+  878  sudo netstat -s
+  879  clear
+  880  history > Seccion_10.txt

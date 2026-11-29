@@ -8,6 +8,6 @@
     LG.ready(function () {
         const mounted = LG.components.AppShell.mount();
         LG.components.Terminal.mountAll(document);
-        if (mounted) LG.components.ScrollSpy.mount(mounted.toc);
+        if (mounted) LG.components.TopicView.mount(mounted);
     });
 })(window.LinuxGuide);

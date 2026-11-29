@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sección 8 · Permisos y usuarios en Linux — Linux Core Engine</title>
+    <meta name="description" content="Usuarios y grupos, permisos rwx, notación octal y simbólica, umask, setuid/setgid/sticky, su, sudo, sudoers, gestión de usuarios y chown.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion8" data-root="../">
+
+    <main id="content" class="content">
+        <section id="passwd-shadow-group" class="card" data-toc>
+            <h2 class="card__title">1. Usuarios y grupos: passwd, shadow y group</h2>
+            <p>Linux es un sistema <strong>multiusuario</strong>: cada usuario tiene un identificador numérico (UID) y pertenece a uno o varios grupos (GID). Esa información vive en tres ficheros de texto dentro de <code>/etc</code>.</p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Fichero</th><th>Contenido</th><th>Quién puede leerlo</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-green">/etc/passwd</td><td>Una línea por usuario: nombre, UID, GID, comentario, home y shell.</td><td>Todos</td></tr>
+                    <tr><td class="u-bold t-green">/etc/shadow</td><td>Contraseñas cifradas (hash) y caducidad de cuentas.</td><td>Solo root</td></tr>
+                    <tr><td class="u-bold t-green">/etc/group</td><td>Una línea por grupo: nombre, GID y lista de miembros.</td><td>Todos</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="facts">
+                <div class="fact"><span class="fact__label">// Anatomía de una línea de /etc/passwd:</span><code>ruben:x:1000:1000:Ruben:/home/ruben:/bin/bash</code> → usuario : contraseña (x = en shadow) : UID : GID : comentario : home : shell.</div>
+                <div class="fact"><span class="fact__label">// Regla práctica:</span>UID 0 = root, UID 1–999 = cuentas de sistema, UID 1000 o más = usuarios normales.</div>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">id — Quién soy y a qué grupos pertenezco</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Muestra el UID, el GID y todos los grupos del usuario actual (o del usuario indicado).</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>id [usuario]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Comprobar rápidamente permisos efectivos y pertenencia a grupos como <code>sudo</code> o <code>wheel</code>.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ id<br>
+                                    $ id testuser<br>
+                                    <span class="t-green">Verás el grupo <code>sudo</code> si puedes administrar.</span>
+                                </td>
+                                <td>
+                                    $ id<br>
+                                    $ id testuser<br>
+                                    <span class="t-green">En Arch el grupo administrador se llama <code>wheel</code>.</span>
+                                </td>
+                                <td>
+                                    $ id<br>
+                                    $ id testuser<br>
+                                    <span class="t-green">En Fedora el grupo administrador también es <code>wheel</code>.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s8-id" data-title="tty // id" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">cat /etc/passwd y /etc/group — Leer las cuentas</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>/etc/passwd</code> lista las cuentas y <code>/etc/group</code> los grupos. <code>grep</code> ayuda a localizar uno concreto. <code>/etc/shadow</code> exige privilegios.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>cat /etc/passwd  |  grep usuario /etc/passwd</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Auditar qué cuentas existen, su shell y su directorio personal.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ cat /etc/passwd<br>
+                                    $ grep ruben /etc/passwd<br>
+                                    $ cat /etc/group<br>
+                                    $ sudo cat /etc/shadow<br>
+                                    <span class="t-green"><code>cat /etc/shadow</code> sin sudo da "Permiso denegado".</span>
+                                </td>
+                                <td>
+                                    $ cat /etc/passwd<br>
+                                    $ grep ruben /etc/passwd<br>
+                                    $ cat /etc/group<br>
+                                    $ sudo cat /etc/shadow<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ cat /etc/passwd<br>
+                                    $ grep ruben /etc/passwd<br>
+                                    $ cat /etc/group<br>
+                                    $ sudo cat /etc/shadow<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s8-passwd-file" data-title="tty // passwd-file" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">ls -la /etc/shadow — Quién protege las contraseñas</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>El fichero de hashes tiene permisos restrictivos. La forma exacta cambia según la distribución.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>ls -la /etc/shadow</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Ver un ejemplo real de permisos estrictos sobre un recurso crítico.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ls -la /etc/shadow<br>
+                                    <span class="t-green">-rw-r----- root shadow: root escribe, el grupo <code>shadow</code> lee.</span>
+                                </td>
+                                <td>
+                                    $ ls -la /etc/shadow<br>
+                                    <span class="t-green">-rw------- root root: solo root.</span>
+                                </td>
+                                <td>
+                                    $ ls -la /etc/shadow<br>
+                                    <span class="t-green">---------- root root: nadie por permisos; root lo salta.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s8-shadow-perm" data-title="tty // shadow-perm" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="red"><strong>Peligro:</strong> Nunca cambies los permisos de <code>/etc/shadow</code> (por ejemplo con <code>chmod 666</code>): cualquier usuario podría leer o alterar las contraseñas del sistema.</div>
+        </section>
+
+        <section id="rwx" class="card" data-toc>
+            <h2 class="card__title">2. Permisos de lectura (r), escritura (w) y ejecución (x)</h2>
+            <p>Cada fichero tiene un <strong>propietario</strong>, un <strong>grupo</strong> y un conjunto de permisos para tres categorías: usuario (<code>u</code>), grupo (<code>g</code>) y otros (<code>o</code>). <code>ls -l</code> los muestra en la primera columna.</p>
+            <div class="facts">
+                <div class="fact"><span class="fact__label">// Cómo leer -rwxr-x--- :</span><code>-</code> tipo (fichero) · <code>rwx</code> permisos del propietario · <code>r-x</code> del grupo · <code>---</code> de los demás.</div>
+                <div class="fact"><span class="fact__label">// Significado en un fichero:</span><code>r</code> leer el contenido · <code>w</code> modificarlo · <code>x</code> ejecutarlo como programa.</div>
+            </div>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Letra</th><th>Fichero</th><th>Directorio</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-amber">r (4)</td><td>Leer el contenido</td><td>Listar los nombres que contiene (<code>ls</code>)</td></tr>
+                    <tr><td class="u-bold t-amber">w (2)</td><td>Modificar o vaciar el fichero</td><td>Crear, borrar y renombrar entradas dentro</td></tr>
+                    <tr><td class="u-bold t-amber">x (1)</td><td>Ejecutarlo como programa o script</td><td>Entrar con <code>cd</code> y acceder a lo que contiene</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">ls -l — Leer los permisos</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>El listado largo muestra tipo y permisos, número de enlaces, propietario, grupo, tamaño, fecha y nombre.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>ls -l [fichero]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Saber quién puede hacer qué con cada fichero.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ls -l fichero1<br>
+                                    $ ls -la /etc/passwd /etc/shadow<br>
+                                    <span class="t-green">Revisa propietario y grupo antes de cambiar permisos.</span>
+                                </td>
+                                <td>
+                                    $ ls -l fichero1<br>
+                                    $ ls -la /etc/passwd /etc/shadow<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ls -l fichero1<br>
+                                    $ ls -la /etc/passwd /etc/shadow<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s8-ls-l" data-title="tty // ls-l" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="dir-perm" class="card" data-toc>
+            <h2 class="card__title">3. Permisos en directorios</h2>
+            <p>En un directorio los permisos significan otra cosa: <code>r</code> permite <strong>listar</strong> su contenido, <code>w</code> permite <strong>crear o borrar</strong> ficheros dentro y <code>x</code> permite <strong>entrar</strong> y atravesarlo. Sin <code>x</code> no se puede acceder a nada de lo que hay dentro, aunque se tenga <code>r</code>.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">ls -ld — Permisos del propio directorio</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Con <code>-d</code> <code>ls</code> muestra los datos del directorio en sí, y no su contenido.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>ls -ld directorio</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Comprobar si puedes entrar o escribir en una carpeta.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ls -ld /var/log<br>
+                                    $ ls -ld /tmp<br>
+                                    $ ls -ld /home/ruben<br>
+                                    <span class="t-green">Los directorios empiezan con <code>d</code>.</span>
+                                </td>
+                                <td>
+                                    $ ls -ld /var/log<br>
+                                    $ ls -ld /tmp<br>
+                                    $ ls -ld /home/ruben<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ls -ld /var/log<br>
+                                    $ ls -ld /tmp<br>
+                                    $ ls -ld /home/ruben<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s8-ls-ld" data-title="tty // ls-ld" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="amber"><strong>Importante:</strong> Quien tiene <code>w</code> en un directorio puede borrar cualquier fichero dentro, aunque el fichero sea de otro usuario. Para evitarlo existe el <strong>sticky bit</strong> (ver más abajo).</div>
+        </section>
+
+        <section id="root" class="card" data-toc>
+            <h2 class="card__title">4. El usuario root</h2>
+            <p><code>root</code> (UID 0) es el superusuario: <strong>salta todas las comprobaciones de permisos</strong>. Por seguridad, en el uso diario se trabaja como usuario normal y se eleva privilegios solo cuando hace falta con <code>sudo</code>.</p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Distribución</th><th>Cuenta root por defecto</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-orange">Debian / Ubuntu</td><td>Bloqueada (sin contraseña): se administra con <code>sudo</code>.</td></tr>
+                    <tr><td class="u-bold t-orange">Arch Linux</td><td>Tiene la contraseña que definas al instalar; <code>sudo</code> no viene instalado por defecto.</td></tr>
+                    <tr><td class="u-bold t-orange">Fedora</td><td>Según el instalador puede estar bloqueada o con contraseña; el usuario administrador entra en el grupo <code>wheel</code>.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="callout" data-tone="red"><strong>Buena práctica:</strong> Evita iniciar sesión gráfica como root: un solo error al borrar o modificar puede dañar el sistema entero.</div>
+        </section>
+
+        <section id="chmod-octal" class="card" data-toc>
+            <h2 class="card__title">5. Modificación de permisos en octal (chmod)</h2>
+            <p>Cada permiso vale un número: <strong>r = 4, w = 2, x = 1</strong>. Se suman por categoría y se escriben tres dígitos: propietario, grupo, otros. Por ejemplo <code>rw-</code> = 4+2 = <strong>6</strong>, <code>r-x</code> = 4+1 = <strong>5</strong>.</p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Octal</th><th>Binario</th><th>Permisos</th><th>Uso típico</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-green">7</td><td>111</td><td>rwx</td><td>Acceso total</td></tr>
+                    <tr><td class="u-bold t-green">6</td><td>110</td><td>rw-</td><td>Leer y escribir</td></tr>
+                    <tr><td class="u-bold t-green">5</td><td>101</td><td>r-x</td><td>Leer y ejecutar</td></tr>
+                    <tr><td class="u-bold t-green">4</td><td>100</td><td>r--</td><td>Solo lectura</td></tr>
+                    <tr><td class="u-bold t-green">0</td><td>000</td><td>---</td><td>Sin acceso</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">chmod 600 — Cambiar permisos con números</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Asigna permisos absolutos. Solo el propietario (o root) puede cambiarlos. <code>-R</code> aplica a todo un árbol de directorios.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>chmod MODO fichero</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Hacer privado un fichero (<code>600</code>), compartirlo con un grupo (<code>660</code>/<code>770</code>) o hacer ejecutable un script (<code>755</code>).</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ chmod 600 fichero_pruebas.txt<br>
+                                    $ chmod 770 prueba.txt<br>
+                                    $ chmod 755 programa.sh<br>
+                                    <span class="t-green"><code>600</code> = rw- para el propietario y nada para los demás.</span>
+                                </td>
+                                <td>
+                                    $ chmod 600 fichero_pruebas.txt<br>
+                                    $ chmod 770 prueba.txt<br>
+                                    $ chmod 755 programa.sh<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ chmod 600 fichero_pruebas.txt<br>
+                                    $ chmod 770 prueba.txt<br>
+                                    $ chmod 755 programa.sh<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s8-chmod-octal" data-title="tty // chmod-octal" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="red"><strong>Peligro:</strong> <code>chmod 777</code> da permisos a todo el mundo y casi nunca es la solución correcta. Y no lo apliques a rutas del sistema: <code>chmod 666 /etc/shadow</code> expone las contraseñas.</div>
+        </section>
+
+        <section id="chmod-simbolico" class="card" data-toc>
+            <h2 class="card__title">6. Modificación de permisos en notación simbólica</h2>
+            <p>La forma simbólica <strong>añade o quita</strong> permisos concretos sin tocar el resto. Se compone de <strong>quién</strong> (<code>u</code>, <code>g</code>, <code>o</code>, <code>a</code>), <strong>operador</strong> (<code>+</code> añade, <code>-</code> quita, <code>=</code> fija exacto) y <strong>permiso</strong> (<code>r</code>, <code>w</code>, <code>x</code>).</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">chmod u+w,g-w — Cambios puntuales</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Permite ajustar solo lo necesario: <code>a=r</code> deja a todos solo lectura, <code>u+w,g+w</code> añade escritura a usuario y grupo, <code>g+x,o+x</code> añade ejecución.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>chmod [ugoa][+-=][rwx],... fichero</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Modificar un bit sin recalcular todo el número octal.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ chmod a=r fichero1<br>
+                                    $ chmod u+w,g+w fichero1<br>
+                                    $ chmod g-w fichero1<br>
+                                    $ chmod g+x,o+x fichero1<br>
+                                    <span class="t-green">No pongas espacio tras la coma: <code>g+x, o+x</code> es un error.</span>
+                                </td>
+                                <td>
+                                    $ chmod a=r fichero1<br>
+                                    $ chmod u+w,g+w fichero1<br>
+                                    $ chmod g-w fichero1<br>
+                                    $ chmod g+x,o+x fichero1<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ chmod a=r fichero1<br>
+                                    $ chmod u+w,g+w fichero1<br>
+                                    $ chmod g-w fichero1<br>
+                                    $ chmod g+x,o+x fichero1<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s8-chmod-sym" data-title="tty // chmod-sym" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="umask" class="card" data-toc>
+            <h2 class="card__title">7. Permisos por defecto: umask</h2>
+            <p>Cuando se crea un fichero o directorio, el sistema parte de un permiso base (<strong>666</strong> para ficheros, <strong>777</strong> para directorios) y le <strong>resta</strong> la máscara <code>umask</code>. Por eso los ficheros nuevos nunca nacen con permiso de ejecución.</p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>umask</th><th>Ficheros nuevos</th><th>Directorios nuevos</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-violet">0022</td><td>644 (rw-r--r--)</td><td>755 (rwxr-xr-x)</td></tr>
+                    <tr><td class="u-bold t-violet">0002</td><td>664 (rw-rw-r--)</td><td>775 (rwxrwxr-x)</td></tr>
+                    <tr><td class="u-bold t-violet">0006</td><td>660 (rw-rw----)</td><td>771 (rwxrwx--x)</td></tr>
+                    <tr><td class="u-bold t-violet">0000</td><td>666 (rw-rw-rw-)</td><td>777 (rwxrwxrwx)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">umask — Ver y cambiar la máscara</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Sin argumentos muestra la máscara actual; con un valor la cambia <strong>solo para la sesión actual</strong>. Para hacerlo permanente se añade al <code>~/.bashrc</code> o a <code>/etc/profile</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>umask [máscara]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Controlar quién puede leer o escribir lo que creas. Un <code>umask 0077</code> crea todo privado.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ umask<br>
+                                    $ umask 0006<br>
+                                    $ &gt; fichero.txt<br>
+                                    <span class="t-green">En Ubuntu suele ser 0002 (grupo privado por usuario).</span>
+                                </td>
+                                <td>
+                                    $ umask<br>
+                                    $ umask 0006<br>
+                                    $ &gt; fichero.txt<br>
+                                    <span class="t-green">En Arch suele ser 0022.</span>
+                                </td>
+                                <td>
+                                    $ umask<br>
+                                    $ umask 0006<br>
+                                    $ &gt; fichero.txt<br>
+                                    <span class="t-green">En Fedora suele ser 0002 para usuarios normales.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s8-umask" data-title="tty // umask" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="especiales" class="card" data-toc>
+            <h2 class="card__title">8. Permisos especiales: setuid, setgid y sticky bit</h2>
+            <p>Son tres bits extra que se anteponen al número octal (un cuarto dígito) y cambian el comportamiento normal de los permisos.</p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Bit</th><th>Octal</th><th>Aparece como</th><th>Efecto</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-orange">setuid</td><td>4</td><td><code>s</code> en el propietario (rws)</td><td>El programa se ejecuta con los privilegios de su <strong>propietario</strong>, no de quien lo lanza.</td></tr>
+                    <tr><td class="u-bold t-orange">setgid</td><td>2</td><td><code>s</code> en el grupo (rws)</td><td>En ficheros: se ejecuta con el grupo propietario. En directorios: lo creado dentro hereda el grupo del directorio.</td></tr>
+                    <tr><td class="u-bold t-orange">sticky</td><td>1</td><td><code>t</code> en otros (rwt)</td><td>En directorios: solo el dueño de un fichero (o root) puede borrarlo, aunque otros tengan <code>w</code>.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">chmod 4770 y 2770 — setuid y setgid</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Se activan con un cuarto dígito. Ejemplo clásico: <code>/usr/bin/passwd</code> es setuid root para que un usuario pueda cambiar su contraseña en <code>/etc/shadow</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>chmod 4770 fichero  |  chmod 2770 fichero</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Permitir tareas privilegiadas controladas y heredar grupos en carpetas de trabajo compartido.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ chmod 4770 fichero.txt<br>
+                                    $ chmod 2770 fichero.txt<br>
+                                    $ ls -la /usr/bin/passwd<br>
+                                    <span class="t-green">Un fichero con setuid y sin <code>x</code> mostraría <code>S</code> mayúscula.</span>
+                                </td>
+                                <td>
+                                    $ chmod 4770 fichero.txt<br>
+                                    $ chmod 2770 fichero.txt<br>
+                                    $ ls -la /usr/bin/passwd<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ chmod 4770 fichero.txt<br>
+                                    $ chmod 2770 fichero.txt<br>
+                                    $ ls -la /usr/bin/passwd<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s8-setuid" data-title="tty // setuid" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">chmod 1770 — Sticky bit en directorios</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Protege directorios compartidos: aunque todos puedan escribir, cada quien solo borra lo suyo. <code>/tmp</code> lo usa (<code>drwxrwxrwt</code>).</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>chmod 1770 directorio  |  chmod +t directorio</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Carpetas públicas o de equipo donde nadie debe poder borrar el trabajo de otro.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ mkdir tesdit<br>
+                                    $ chmod 1770 tesdit/<br>
+                                    $ ls -lad tesdit/<br>
+                                    <span class="t-green">La <code>T</code> mayúscula indica sticky sin permiso <code>x</code> para otros.</span>
+                                </td>
+                                <td>
+                                    $ mkdir tesdit<br>
+                                    $ chmod 1770 tesdit/<br>
+                                    $ ls -lad tesdit/<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ mkdir tesdit<br>
+                                    $ chmod 1770 tesdit/<br>
+                                    $ ls -lad tesdit/<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s8-sticky" data-title="tty // sticky" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="su" class="card" data-toc>
+            <h2 class="card__title">9. Cambio de identidad: su</h2>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">su — Cambiar de usuario</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>su usuario</code> abre una shell como otro usuario pidiendo <strong>su</strong> contraseña. <code>su -</code> (con guion) carga además su entorno completo, como un login. Sin nombre cambia a root. <code>exit</code> vuelve a tu sesión.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>su [-] [usuario]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Trabajar temporalmente como otro usuario o como root.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ su testuser<br>
+                                    $ su - testuser<br>
+                                    $ su root<br>
+                                    <span class="t-green">Con root bloqueado <code>su root</code> falla: usa <code>sudo -i</code>.</span>
+                                </td>
+                                <td>
+                                    $ su testuser<br>
+                                    $ su - testuser<br>
+                                    $ su root<br>
+                                    <span class="t-green">Pide la contraseña de root definida al instalar.</span>
+                                </td>
+                                <td>
+                                    $ su testuser<br>
+                                    $ su - testuser<br>
+                                    $ su root<br>
+                                    <span class="t-green">Pide la contraseña del usuario destino.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s8-su" data-title="tty // su" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="sudo" class="card" data-toc>
+            <h2 class="card__title">10. sudo — Ejecutar con privilegios</h2>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">sudo — Ejecutar un comando como otro usuario</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Ejecuta <strong>un</strong> comando con los privilegios de root (o del usuario que indiques con <code>-u</code>), pidiendo <strong>tu</strong> contraseña. <code>sudo -i</code> abre una shell de root. Queda registrado en el log de auditoría.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sudo [-u usuario] comando</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Administrar el sistema sin conectarse como root permanente: instalar paquetes, leer <code>/etc/shadow</code>, editar ficheros del sistema.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo cat /etc/shadow<br>
+                                    $ sudo -i<br>
+                                    $ sudo -l<br>
+                                    <span class="t-green">Disponible de serie para el primer usuario (grupo <code>sudo</code>).</span>
+                                </td>
+                                <td>
+                                    $ sudo pacman -S sudo   # como root<br>
+                                    $ sudo cat /etc/shadow<br>
+                                    <span class="t-green">No viene instalado: instálalo y habilita el grupo <code>wheel</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo cat /etc/shadow<br>
+                                    $ sudo -i<br>
+                                    $ sudo -l<br>
+                                    <span class="t-green">Disponible para usuarios del grupo <code>wheel</code>.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s8-sudo" data-title="tty // sudo" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="amber"><strong>Truco:</strong> <code>sudo echo "x" &gt; /etc/fichero</code> falla: la redirección <code>&gt;</code> la hace <strong>tu</strong> shell sin privilegios. Usa <code>echo "x" | sudo tee /etc/fichero</code>.</div>
+        </section>
+
+        <section id="sudoers" class="card" data-toc>
+            <h2 class="card__title">11. sudoers — Quién puede usar sudo</h2>
+            <p>El fichero <code>/etc/sudoers</code> define qué usuarios y grupos pueden usar <code>sudo</code> y con qué comandos. <strong>Nunca se edita con un editor normal</strong>: se usa <code>visudo</code>, que valida la sintaxis antes de guardar (un error podría dejarte sin <code>sudo</code>).</p>
+            <div class="facts">
+                <div class="fact"><span class="fact__label">// Sintaxis de una regla:</span><code>usuario  HOST=(COMO_QUIEN:GRUPO)  COMANDOS</code> — por ejemplo <code>testuser ALL=(ALL:ALL) ALL</code>.</div>
+                <div class="fact"><span class="fact__label">// Reglas para un grupo:</span>Se antepone <code>%</code>: <code>%sudo ALL=(ALL:ALL) ALL</code> en Ubuntu y <code>%wheel ALL=(ALL:ALL) ALL</code> en Arch y Fedora.</div>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">visudo — Editar sudoers de forma segura</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>sudo visudo</code> edita <code>/etc/sudoers</code>. Para configuraciones propias es mejor crear un fichero independiente en <code>/etc/sudoers.d/</code> con <code>sudo visudo -f /etc/sudoers.d/nombre</code>. También se puede dar acceso añadiendo al usuario al grupo administrador.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sudo visudo [-f fichero]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Dar o quitar permisos de sudo a usuarios o grupos.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo visudo<br>
+                                    $ sudo visudo -f /etc/sudoers.d/config<br>
+                                    $ sudo usermod -aG sudo testuser<br>
+                                    <span class="t-green">El grupo con permisos es <code>sudo</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo visudo   # descomenta %wheel<br>
+                                    $ sudo usermod -aG wheel testuser<br>
+                                    <span class="t-green">En Arch hay que descomentar la línea <code>%wheel</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo visudo -f /etc/sudoers.d/config<br>
+                                    $ sudo usermod -aG wheel testuser<br>
+                                    <span class="t-green">En Fedora <code>%wheel</code> ya viene habilitado.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s8-visudo" data-title="tty // visudo" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="red"><strong>Cuidado:</strong> Un fichero en <code>/etc/sudoers.d/</code> con errores de sintaxis puede bloquear <code>sudo</code> por completo. Comprueba siempre con <code>sudo visudo -c</code>.</div>
+        </section>
+
+        <section id="gestion" class="card" data-toc>
+            <h2 class="card__title">12. Gestión de usuarios y grupos: useradd, groupadd, usermod, deluser…</h2>
+            <p>Crear, modificar y eliminar cuentas requiere privilegios de administrador. Aquí cambian los <strong>comandos según la distribución</strong>: Debian/Ubuntu ofrecen los amigables <code>adduser</code>/<code>deluser</code>, y todas las distribuciones incluyen las herramientas de bajo nivel <code>useradd</code>/<code>userdel</code>.</p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Tarea</th><th>Debian / Ubuntu</th><th>Arch Linux</th><th>Fedora</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-blue">Crear usuario</td><td><code>sudo adduser newuser</code></td><td><code>sudo useradd -m -G wheel newuser</code></td><td><code>sudo useradd -m newuser</code></td></tr>
+                    <tr><td class="u-bold t-blue">Contraseña</td><td>(la pide adduser)</td><td><code>sudo passwd newuser</code></td><td><code>sudo passwd newuser</code></td></tr>
+                    <tr><td class="u-bold t-blue">Crear grupo</td><td><code>sudo addgroup newgroup</code></td><td><code>sudo groupadd newgroup</code></td><td><code>sudo groupadd newgroup</code></td></tr>
+                    <tr><td class="u-bold t-blue">Eliminar usuario</td><td><code>sudo deluser --remove-home newuser</code></td><td><code>sudo userdel -r newuser</code></td><td><code>sudo userdel -r newuser</code></td></tr>
+                    <tr><td class="u-bold t-blue">Eliminar grupo</td><td><code>sudo delgroup newgroup</code></td><td><code>sudo groupdel newgroup</code></td><td><code>sudo groupdel newgroup</code></td></tr>
+                    <tr><td class="u-bold t-blue">Grupo de administradores</td><td><code>sudo</code></td><td><code>wheel</code></td><td><code>wheel</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">adduser / useradd — Crear un usuario</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>adduser</code> (Debian/Ubuntu) es interactivo: crea el home, el grupo y pide la contraseña. <code>useradd</code> es la herramienta estándar y <strong>no crea el home sin <code>-m</code></strong>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sudo adduser usuario  |  sudo useradd -m usuario</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Dar de alta cuentas de personas o servicios.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo adduser newuser<br>
+                                    $ cat /etc/passwd<br>
+                                    <span class="t-green">Pide contraseña y datos opcionales.</span>
+                                </td>
+                                <td>
+                                    $ sudo useradd -m -G wheel newuser<br>
+                                    $ sudo passwd newuser<br>
+                                    <span class="t-green"><code>-m</code> crea /home/newuser; <code>-G</code> añade grupos.</span>
+                                </td>
+                                <td>
+                                    $ sudo useradd -m newuser<br>
+                                    $ sudo passwd newuser<br>
+                                    <span class="t-green">Igual: la cuenta queda bloqueada hasta fijar contraseña.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s8-adduser" data-title="tty // adduser" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">usermod — Modificar un usuario</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>-aG grupo</code> <strong>añade</strong> a un grupo secundario (sin <code>-a</code> los reemplaza todos). <code>-g</code> cambia el grupo principal, <code>-l</code> el nombre de login, <code>-d</code> el home y <code>-u</code> el UID.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sudo usermod [opciones] usuario</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Ajustar membresías y datos de la cuenta sin recrearla.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo usermod -a -G newgroup newuser<br>
+                                    $ sudo usermod -g newgroup newuser<br>
+                                    $ sudo usermod -l newuser2 newuser<br>
+                                    $ sudo usermod -u 250 newuser2<br>
+                                    $ id newuser2<br>
+                                    <span class="t-green">Olvidar <code>-a</code> en <code>-G</code> expulsa al usuario de sus demás grupos.</span>
+                                </td>
+                                <td>
+                                    $ sudo usermod -a -G newgroup newuser<br>
+                                    $ sudo usermod -g newgroup newuser<br>
+                                    $ sudo usermod -l newuser2 newuser<br>
+                                    $ sudo usermod -u 250 newuser2<br>
+                                    $ id newuser2<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ sudo usermod -a -G newgroup newuser<br>
+                                    $ sudo usermod -g newgroup newuser<br>
+                                    $ sudo usermod -l newuser2 newuser<br>
+                                    $ sudo usermod -u 250 newuser2<br>
+                                    $ id newuser2<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s8-usermod" data-title="tty // usermod" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">deluser / userdel — Eliminar usuarios y grupos</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Borra la cuenta. Hay que decidir si también se elimina su carpeta personal y sus ficheros. Un grupo principal de un usuario no se puede borrar mientras exista ese usuario.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sudo deluser --remove-home usuario  |  sudo userdel -r usuario</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Retirar cuentas que ya no se usan de forma limpia.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo deluser newuser2<br>
+                                    $ sudo deluser --remove-home newuser<br>
+                                    $ sudo delgroup newgroup<br>
+                                    <span class="t-green"><code>--remove-home</code> borra /home/usuario.</span>
+                                </td>
+                                <td>
+                                    $ sudo userdel -r newuser2<br>
+                                    $ sudo groupdel newgroup<br>
+                                    <span class="t-green"><code>-r</code> elimina también el home y el buzón.</span>
+                                </td>
+                                <td>
+                                    $ sudo userdel -r newuser2<br>
+                                    $ sudo groupdel newgroup<br>
+                                    <span class="t-green">Igual que en Arch.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s8-deluser" data-title="tty // deluser" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">passwd — Cambiar o asignar contraseña</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Un usuario cambia la suya con <code>passwd</code>; root puede fijar la de cualquier cuenta con <code>sudo passwd usuario</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>passwd [usuario]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Activar cuentas nuevas y rotar contraseñas.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ passwd<br>
+                                    $ sudo passwd newuser2<br>
+                                    <span class="t-green">La contraseña se guarda cifrada en /etc/shadow.</span>
+                                </td>
+                                <td>
+                                    $ passwd<br>
+                                    $ sudo passwd newuser2<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ passwd<br>
+                                    $ sudo passwd newuser2<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s8-passwd-cmd" data-title="tty // passwd-cmd" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="chown" class="card" data-toc>
+            <h2 class="card__title">13. Cambio de propietario: chown y chgrp</h2>
+            <p><code>chown</code> cambia el propietario (y opcionalmente el grupo) de un fichero o directorio. Solo <strong>root</strong> puede cambiar el propietario; el dueño puede cambiar el grupo a uno al que pertenezca.</p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Forma</th><th>Efecto</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-green"><code>chown usuario fichero</code></td><td>Cambia solo el propietario.</td></tr>
+                    <tr><td class="u-bold t-green"><code>chown usuario: fichero</code></td><td>Propietario y grupo = grupo principal del usuario.</td></tr>
+                    <tr><td class="u-bold t-green"><code>chown :grupo fichero</code></td><td>Cambia solo el grupo.</td></tr>
+                    <tr><td class="u-bold t-green"><code>chown usuario:grupo fichero</code></td><td>Cambia ambos a la vez.</td></tr>
+                    <tr><td class="u-bold t-green"><code>chown -R usuario: carpeta/</code></td><td>Aplica recursivamente a todo el árbol.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">chown — Cambiar propietario y grupo</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Reasigna la propiedad de un recurso. Tras el cambio, los permisos se evalúan contra el nuevo dueño.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sudo chown usuario:grupo fichero</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Entregar ficheros a otro usuario o arreglar propiedades tras copiar como root.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo chown testuser: prueba.txt<br>
+                                    $ sudo chown :testuser prueba.txt<br>
+                                    $ sudo chown ruben:ruben prueba.txt<br>
+                                    <span class="t-green">Si el nuevo dueño no tiene permiso, el contenido deja de ser accesible para ti.</span>
+                                </td>
+                                <td>
+                                    $ sudo chown testuser: prueba.txt<br>
+                                    $ sudo chown :testuser prueba.txt<br>
+                                    $ sudo chown ruben:ruben prueba.txt<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ sudo chown testuser: prueba.txt<br>
+                                    $ sudo chown :testuser prueba.txt<br>
+                                    $ sudo chown ruben:ruben prueba.txt<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s8-chown" data-title="tty // chown" data-cwd="~"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">chgrp — Cambiar solo el grupo</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Equivalente a <code>chown :grupo</code>. Útil para compartir ficheros con un grupo de trabajo.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sudo chgrp grupo fichero</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Asignar un recurso a un grupo (por ejemplo <code>sudo</code>, <code>www-data</code> o un grupo de proyecto).</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo chgrp sudo prueba.txt<br>
+                                    $ ls -la prueba.txt<br>
+                                    <span class="t-green">Comprueba el cambio en la cuarta columna de <code>ls -la</code>.</span>
+                                </td>
+                                <td>
+                                    $ sudo chgrp sudo prueba.txt<br>
+                                    $ ls -la prueba.txt<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ sudo chgrp sudo prueba.txt<br>
+                                    $ ls -la prueba.txt<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s8-chgrp" data-title="tty // chgrp" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="cheatsheet" class="card" data-toc>
+            <h2 class="card__title">14. Resumen Rápido — Cheatsheet Sección 8</h2>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper"><tr><th>Comando</th><th>Función</th><th>Categoría</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-green">id</td><td>UID, GID y grupos del usuario</td><td class="t-muted u-xs">Identidad</td></tr>
+                    <tr><td class="u-bold t-green">/etc/passwd, shadow, group</td><td>Cuentas, contraseñas cifradas y grupos</td><td class="t-muted u-xs">Identidad</td></tr>
+                    <tr><td class="u-bold t-amber">chmod 755 f</td><td>Permisos en octal (r=4, w=2, x=1)</td><td class="t-muted u-xs">Permisos</td></tr>
+                    <tr><td class="u-bold t-amber">chmod u+w,g-w f</td><td>Permisos en notación simbólica</td><td class="t-muted u-xs">Permisos</td></tr>
+                    <tr><td class="u-bold t-amber">umask</td><td>Máscara de permisos por defecto</td><td class="t-muted u-xs">Permisos</td></tr>
+                    <tr><td class="u-bold t-amber">chmod 4770 / 2770 / 1770</td><td>setuid, setgid y sticky bit</td><td class="t-muted u-xs">Permisos</td></tr>
+                    <tr><td class="u-bold t-violet">su - usuario</td><td>Cambiar de usuario con su entorno</td><td class="t-muted u-xs">Privilegios</td></tr>
+                    <tr><td class="u-bold t-violet">sudo cmd / sudo -i</td><td>Ejecutar con privilegios de root</td><td class="t-muted u-xs">Privilegios</td></tr>
+                    <tr><td class="u-bold t-violet">sudo visudo</td><td>Editar sudoers con validación</td><td class="t-muted u-xs">Privilegios</td></tr>
+                    <tr><td class="u-bold t-blue">adduser / useradd -m</td><td>Crear usuarios</td><td class="t-muted u-xs">Gestión</td></tr>
+                    <tr><td class="u-bold t-blue">usermod -aG g u</td><td>Añadir un usuario a un grupo</td><td class="t-muted u-xs">Gestión</td></tr>
+                    <tr><td class="u-bold t-blue">deluser / userdel -r</td><td>Eliminar usuarios</td><td class="t-muted u-xs">Gestión</td></tr>
+                    <tr><td class="u-bold t-blue">chown u:g f / chgrp g f</td><td>Cambiar propietario y grupo</td><td class="t-muted u-xs">Gestión</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para mostrar la navegación y las terminales interactivas.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/data/simulations/seccion8.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>
