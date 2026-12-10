@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicios · Sección 16 · Introducción a Shell Script — Linux Core Engine</title>
+    <meta name="description" content="Ejercicios con solución de la sección 16: Introducción a Shell Script.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion16" data-mode="ejercicios" data-root="../">
+
+    <!-- Ejercicios generados: un tema por tarjeta. Las soluciones van en <details>. -->
+    <main id="content" class="content">
+        <section id="ej-que-es" class="card" data-toc>
+            <h2 class="card__title">1. ¿Qué es Shell Script?</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion16.html#que-es"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-que-es-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra la versión de bash instalada y la ruta del ejecutable.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> bash --version | head -n 1
+<span class="p">$</span> which bash
+<span class="o">/usr/bin/bash</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-que-es-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Averigua a qué shell apunta <code>/bin/sh</code> en tu distribución.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls -l /bin/sh
+<span class="c"># Ubuntu: /bin/sh -&gt; dash</span>
+<span class="c"># Arch / Fedora: /bin/sh -&gt; bash</span>
+<span class="p">$</span> readlink -f /bin/sh</pre><p class="ex__exp">Por eso un script de bash puede fallar en Ubuntu si lo lanzas con <code>sh script.sh</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-que-es-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ejecuta varias órdenes desde un fichero de texto sin darle permisos: crea <code>ordenes.txt</code> con <code>date</code> y <code>whoami</code> y ejecútalo con bash.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> printf 'date\nwhoami\n' &gt; ordenes.txt
+<span class="p">$</span> bash ordenes.txt</pre><p class="ex__exp">Un script es solo un fichero de texto con órdenes; <code>bash fichero</code> lo interpreta aunque no sea ejecutable.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-primer-script" class="card" data-toc>
+            <h2 class="card__title">2. Nuestro primer Shell Script: shebang y comentarios</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion16.html#primer-script"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-primer-script-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea <code>hola_mundo.sh</code> con shebang, un comentario y un <code>echo "Hola mundo"</code>. Dale permisos y ejecútalo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cat &gt; hola_mundo.sh &lt;&lt; 'EOF'
+<span class="o">#!/bin/bash</span>
+<span class="c"># Mi primer script</span>
+<span class="o">echo "Hola mundo"</span>
+<span class="o">EOF</span>
+<span class="p">$</span> chmod 755 hola_mundo.sh
+<span class="p">$</span> ./hola_mundo.sh
+<span class="o">Hola mundo</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-primer-script-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Por qué <code>hola_mundo.sh</code> (sin <code>./</code>) da *command not found* aunque estés en su carpeta?</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> hola_mundo.sh
+<span class="o">hola_mundo.sh: command not found</span>
+<span class="p">$</span> echo $PATH   # el directorio actual no está en el PATH
+<span class="p">$</span> ./hola_mundo.sh</pre><p class="ex__exp">La shell solo busca comandos en los directorios del PATH; <code>./</code> indica la ruta explícita.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-primer-script-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea <code>info.sh</code> que muestre el usuario, el equipo, la fecha y el directorio actual, con un comentario por cada línea.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com">#!/bin/bash</span>
+<span class="sh-com"># Usuario actual</span>
+whoami
+<span class="sh-com"># Nombre del equipo</span>
+hostname
+<span class="sh-com"># Fecha y hora</span>
+date
+<span class="sh-com"># Directorio de trabajo</span>
+pwd</pre><p class="ex__exp">Guárdalo, dale permiso con <code>chmod +x info.sh</code> y ejecútalo con <code>./info.sh</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-primer-script-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Haz que <code>hola_mundo.sh</code> se pueda ejecutar desde cualquier carpeta solo con su nombre.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> mkdir -p ~/bin
+<span class="p">$</span> cp hola_mundo.sh ~/bin/hola
+<span class="p">$</span> export PATH="$HOME/bin:$PATH"   # permanente: añádelo a ~/.bashrc
+<span class="p">$</span> cd / &amp;&amp; hola</pre><p class="ex__exp">Al estar en un directorio del PATH ya no necesitas <code>./</code> (sección 12).</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-proyecto" class="card" data-toc>
+            <h2 class="card__title">3. Comenzando el proyecto</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion16.html#proyecto"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-proyecto-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea la carpeta <code>~/shell_scripts/01-comenzando_el_proyecto</code> y entra en ella con una sola línea.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> mkdir -p ~/shell_scripts/01-comenzando_el_proyecto &amp;&amp; cd $_</pre><p class="ex__exp"><code>$_</code> es el último argumento de la orden anterior.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-proyecto-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe la versión 1 de <code>nmap-parser.sh</code> (HTML fijo con <code>echo</code>), genera <code>resultados_nmap.html</code> y ábrelo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="o">#!/bin/bash</span>
+<span class="c"># Parsea los resultados de nmap y construye un HTML</span>
+<span class="o">echo "&lt;html&gt;</span>
+<span class="o">&lt;head&gt;&lt;title&gt;Resultado NMAP&lt;/title&gt;&lt;/head&gt;</span>
+<span class="o">&lt;body&gt;&lt;h1&gt;Resultado NMAP&lt;/h1&gt;&lt;p&gt;Aquí van los resultados&lt;/p&gt;&lt;/body&gt;</span>
+<span class="o">&lt;/html&gt;"</span>
+<span class="o"></span>
+<span class="p">$</span> chmod 775 nmap-parser.sh
+<span class="p">$</span> ./nmap-parser.sh &gt; resultados_nmap.html
+<span class="p">$</span> xdg-open resultados_nmap.html</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-proyecto-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea una copia de la versión 1 en la carpeta <code>02-variables</code> para seguir trabajando sin perderla.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> mkdir ../02-variables
+<span class="p">$</span> cp nmap-parser.sh ../02-variables/
+<span class="p">$</span> ls -l ../02-variables/</pre><p class="ex__exp">Así cada carpeta conserva una versión del proyecto.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-variables" class="card" data-toc>
+            <h2 class="card__title">4. Variables</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion16.html#variables"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-variables-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea la variable <code>nombre</code> con tu nombre y muestra <code>Hola, &lt;nombre&gt;</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> nombre="Rubén"
+<span class="p">$</span> echo "Hola, $nombre"</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-variables-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Cuáles de estas asignaciones son válidas? <code>_variable="valor"</code>, <code>var-1="x"</code>, <code>2var="x"</code>, <code>var2="x"</code>, <code>var ="x"</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com"># Válidas:    _variable="valor"   var2="x"</span>
+<span class="sh-com"># Inválidas:  var-1 (guion)   2var (empieza por número)   var ="x" (espacio)</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-variables-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Guarda en una variable el número de ficheros de <code>/etc</code> y muéstralo en una frase.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> total=$(ls /etc | wc -l)
+<span class="p">$</span> echo "En /etc hay $total entradas"</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-variables-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe <code>${archivo}_backup</code> y <code>$archivo_backup</code> con <code>archivo=datos</code>. ¿Por qué el segundo sale vacío?</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> archivo=datos
+<span class="p">$</span> echo "${archivo}_backup"
+<span class="o">datos_backup</span>
+<span class="p">$</span> echo "$archivo_backup"
+<span class="o"></span>
+<span class="c"># bash busca una variable llamada "archivo_backup", que no existe</span></pre><p class="ex__exp">Las llaves delimitan el nombre de la variable.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-variables-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Haz que un script se detenga si usas una variable no definida.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="o">#!/bin/bash</span>
+<span class="o">set -u</span>
+<span class="o">titulo="Resultado"</span>
+<span class="o">echo "$tituloP"</span>
+<span class="o"></span>
+<span class="p">$</span> ./script.sh
+<span class="o">./script.sh: line 4: tituloP: unbound variable</span></pre><p class="ex__exp"><code>set -u</code> convierte los errores de escritura en nombres de variable en errores visibles.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-constantes" class="card" data-toc>
+            <h2 class="card__title">5. Constantes</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion16.html#constantes"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-constantes-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Declara la constante <code>VERSION="1.0"</code> e intenta cambiarla.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> declare -r VERSION="1.0"
+<span class="p">$</span> VERSION="2.0"
+<span class="o">bash: VERSION: readonly variable</span></pre><p class="ex__exp">También vale <code>readonly VERSION="1.0"</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-constantes-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea <code>FECHA_ACTUAL</code> con la fecha en formato <code>AAAA-MM-DD HH:MM</code> y un <code>TIMESTAMP</code> que la use.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> FECHA_ACTUAL="$(date '+%Y-%m-%d %H:%M')"
+<span class="p">$</span> TIMESTAMP="Informe generado el $FECHA_ACTUAL por $USER"
+<span class="p">$</span> echo "$TIMESTAMP"</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-constantes-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Comprueba si <code>USER</code> y <code>USERNAME</code> tienen valor en tu sesión y por SSH a tu propio equipo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo "USER=$USER USERNAME=$USERNAME"
+<span class="p">$</span> ssh $USER@localhost 'echo "USER=$USER USERNAME=$USERNAME"'</pre><p class="ex__exp"><code>USERNAME</code> depende del entorno gráfico; usa <code>$USER</code> (o <code>$(whoami)</code>) en scripts.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-here-docs" class="card" data-toc>
+            <h2 class="card__title">6. Here Documents</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion16.html#here-docs"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-here-docs-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Usa un here document para mostrar tres líneas, una de ellas con tu usuario.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cat &lt;&lt; EOF
+<span class="o">Primera línea</span>
+<span class="o">Segunda línea</span>
+<span class="o">Usuario: $USER</span>
+<span class="o">EOF</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-here-docs-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Repite el ejercicio anterior pero sin que se expanda <code>$USER</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cat &lt;&lt; 'EOF'
+<span class="o">Usuario: $USER</span>
+<span class="o">EOF</span>
+<span class="o">Usuario: $USER</span></pre><p class="ex__exp">Entrecomillar el delimitador desactiva las expansiones.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-here-docs-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea el fichero <code>config.txt</code> con 3 líneas usando un here document dentro de un script.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com">#!/bin/bash</span>
+<span class="sh-fn">cat</span> &gt; config.txt &lt;&lt; EOF
+servidor=192.168.1.10
+puerto=22
+usuario=<span class="sh-var">$USER</span>
+EOF
+<span class="sh-fn">echo</span> <span class="sh-str">"config.txt creado"</span></pre><p class="ex__exp">La redirección <code>&gt;</code> va junto a <code>cat</code>, antes del <code>&lt;&lt;</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-here-docs-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe la versión 4 de <code>nmap-parser.sh</code> usando <code>cat &lt;&lt;EOF</code> en lugar de <code>echo</code>, con TITULO y TIMESTAMP.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com">#!/bin/bash</span>
+TITULO=<span class="sh-str">"Resultado NMAP"</span>
+TIMESTAMP=<span class="sh-str">"Informe generado el <span class="sh-var">$(</span>date) por el usuario <span class="sh-var">$USER</span>"</span>
+
+<span class="sh-fn">cat</span> &lt;&lt;EOF
+&lt;html&gt;
+&lt;head&gt;&lt;title&gt;<span class="sh-var">$TITULO</span>&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;<span class="sh-var">$TITULO</span>&lt;/h1&gt;
+    &lt;p&gt;<span class="sh-var">$TIMESTAMP</span>&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+EOF</pre></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-funciones" class="card" data-toc>
+            <h2 class="card__title">7. Funciones</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion16.html#funciones"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-funciones-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Define en la terminal una función <code>saludo</code> que imprima <code>Hola desde una función</code> y llámala.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> saludo () { echo "Hola desde una función"; }
+<span class="p">$</span> saludo
+<span class="p">$</span> type saludo</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-funciones-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea una función <code>fecha_corta</code> que imprima la fecha en formato <code>DD/MM/AAAA</code> y guarda su resultado en una variable.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> fecha_corta () { date +%d/%m/%Y; }
+<span class="p">$</span> hoy=$(fecha_corta)
+<span class="p">$</span> echo "Hoy es $hoy"</pre><p class="ex__exp">Para «devolver» un texto, la función lo imprime y se captura con <code>$( )</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-funciones-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe una función <code>es_root</code> que devuelva 0 si el usuario es root y 1 si no, y úsala en un <code>if</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com">#!/bin/bash</span>
+es_root () {
+    [ <span class="sh-str">"<span class="sh-var">$(</span>id -u)"</span> -eq 0 ] &amp;&amp; <span class="sh-kw">return</span> 0
+    <span class="sh-kw">return</span> 1
+}
+<span class="sh-kw">if</span> es_root; <span class="sh-kw">then</span> <span class="sh-fn">echo</span> <span class="sh-str">"Eres root"</span>; <span class="sh-kw">else</span> <span class="sh-fn">echo</span> <span class="sh-str">"No eres root"</span>; <span class="sh-kw">fi</span></pre><p class="ex__exp"><code>return</code> devuelve un código de salida, perfecto para condiciones.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-funciones-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Qué ocurre si llamas a una función <strong>antes</strong> de definirla en el script? Pruébalo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="o">#!/bin/bash</span>
+<span class="o">hola</span>
+<span class="o">hola () { echo "hola"; }</span>
+<span class="o"></span>
+<span class="p">$</span> ./prueba.sh
+<span class="o">./prueba.sh: line 2: hola: command not found</span></pre><p class="ex__exp">Bash ejecuta el script de arriba abajo: la función debe definirse primero.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-parametros" class="card" data-toc>
+            <h2 class="card__title">8. Parámetros y argumentos</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion16.html#parametros"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-parametros-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea una función <code>suma</code> que reciba dos números y muestre su suma.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> suma () { echo $(( $1 + $2 )); }
+<span class="p">$</span> suma 7 5
+<span class="o">12</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-parametros-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea una función <code>info_arg</code> que muestre cuántos argumentos recibió y el primero de ellos.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> info_arg () { echo "Recibí $# argumentos. El primero es: $1"; }
+<span class="p">$</span> info_arg "uno dos" tres
+<span class="o">Recibí 2 argumentos. El primero es: uno dos</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-parametros-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea una función <code>backup</code> que copie el fichero <code>$1</code> a <code>$1.bak</code> y avise del resultado.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> backup () { cp "$1" "$1.bak" &amp;&amp; echo "[OK] Copia de $1 creada"; }
+<span class="p">$</span> backup notas.txt</pre><p class="ex__exp">Las comillas en <code>"$1"</code> permiten nombres con espacios.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-parametros-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Modifica <code>nmap_exec</code> para que reciba la red y el fichero de salida y llámala con tu red.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code">nmap_exec () {
+    <span class="sh-fn">echo</span> <span class="sh-str">"[INFO] Ejecutando nmap en <span class="sh-var">$1</span>..."</span>
+    sudo nmap -sV <span class="sh-str">"<span class="sh-var">$1</span>"</span> &gt; <span class="sh-str">"<span class="sh-var">$2</span>"</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"[OK] Fichero <span class="sh-var">$2</span> generado"</span>
+}
+nmap_exec <span class="sh-str">"192.168.1.0/24"</span> <span class="sh-str">"salida_nmap.raw"</span></pre></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-locales" class="card" data-toc>
+            <h2 class="card__title">9. Variables locales</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion16.html#locales"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-locales-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Demuestra que sin <code>local</code> una función modifica una variable global.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> x="global"
+<span class="p">$</span> cambia () { x="modificada"; }
+<span class="p">$</span> cambia; echo "$x"
+<span class="o">modificada</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-locales-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Repite el ejercicio usando <code>local</code> y comprueba que la global no cambia.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> x="global"
+<span class="p">$</span> cambia () { local x="local"; echo "dentro: $x"; }
+<span class="p">$</span> cambia; echo "fuera: $x"
+<span class="o">dentro: local</span>
+<span class="o">fuera: global</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-locales-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe una función <code>contar_lineas</code> que use variables locales para el fichero y el total, y muestre <code>fichero: N líneas</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code">contar_lineas () {
+    <span class="sh-kw">local</span> fichero=<span class="sh-str">"<span class="sh-var">$1</span>"</span>
+    <span class="sh-kw">local</span> total
+    total=<span class="sh-var">$(</span>wc -l &lt; <span class="sh-str">"<span class="sh-var">$fichero</span>"</span>)
+    <span class="sh-fn">echo</span> <span class="sh-str">"<span class="sh-var">$fichero</span>: <span class="sh-var">$total</span> líneas"</span>
+}
+contar_lineas /etc/passwd</pre><p class="ex__exp">Declarar <code>local</code> en una línea y asignar en otra conserva el código de salida del comando.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-retos" class="card" data-toc>
+            <h2 class="card__title">10. Retos de la sección</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion16.html#cheatsheet"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-retos-1" data-level="2">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe <code>sistema.sh</code> que genere <code>sistema.html</code> con el nombre del equipo, el kernel, la memoria libre y la fecha, usando funciones y un here document.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com">#!/bin/bash</span>
+TITULO=<span class="sh-str">"Informe de <span class="sh-var">$(</span>hostname)"</span>
+
+datos () {
+    <span class="sh-fn">echo</span> <span class="sh-str">"&lt;li&gt;Kernel: <span class="sh-var">$(</span>uname -r)&lt;/li&gt;"</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"&lt;li&gt;Memoria: <span class="sh-var">$(</span>free -h | awk '/Mem/ {print <span class="sh-var">$4</span>}') libres&lt;/li&gt;"</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"&lt;li&gt;Fecha: <span class="sh-var">$(</span>date)&lt;/li&gt;"</span>
+}
+
+generar_html () {
+<span class="sh-fn">cat</span> &lt;&lt;EOF
+&lt;html&gt;&lt;head&gt;&lt;title&gt;<span class="sh-var">$TITULO</span>&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;&lt;h1&gt;<span class="sh-var">$TITULO</span>&lt;/h1&gt;&lt;ul&gt;<span class="sh-var">$(</span>datos)&lt;/ul&gt;&lt;/body&gt;&lt;/html&gt;
+EOF
+}
+
+generar_html &gt; sistema.html
+<span class="sh-fn">echo</span> <span class="sh-str">"[OK] sistema.html generado"</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-2" data-level="3">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea una función <code>log</code> que reciba un nivel y un mensaje e imprima <code>[NIVEL] fecha - mensaje</code>, y úsala en el script anterior.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code">log () {
+    <span class="sh-kw">local</span> nivel=<span class="sh-str">"<span class="sh-var">$1</span>"</span>; <span class="sh-kw">shift</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"[<span class="sh-var">$nivel</span>] <span class="sh-var">$(</span>date '+%H:%M:%S') - <span class="sh-var">$*</span>"</span>
+}
+log INFO <span class="sh-str">"Generando informe..."</span>
+log OK <span class="sh-str">"Informe generado"</span></pre><p class="ex__exp"><code>shift</code> quita el nivel y <code>$*</code> reúne el resto del mensaje.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-cuestionario" class="card" data-toc>
+            <h2 class="card__title">11. Cuestionario de la sección</h2>
+            <p>Elige una respuesta en cada pregunta: verás al instante si es correcta y por qué. Tus respuestas se guardan en este navegador.</p>
+            <div class="ex-toolbar">
+                <div class="quiz-score" data-quiz-score></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-quiz-reset><i class="fas fa-rotate-left" aria-hidden="true"></i><span class="btn__label">Reintentar</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion16.html"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="quiz" data-quiz>
+                <li class="quiz__q" data-quiz-id="q1" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">01</span> ¿Para qué sirve la primera línea <code>#!/bin/bash</code> de un script?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Da permisos de ejecución</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Indica el intérprete que debe ejecutar el script</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Es un comentario sin efecto</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Importa bash</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Se llama shebang.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q2" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">02</span> En Ubuntu, ¿a qué shell apunta <code>/bin/sh</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>dash</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>fish</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>bash</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>zsh</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>En Arch y Fedora apunta a bash; por eso un script de bash lanzado con <code>sh</code> puede fallar en Ubuntu.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q3" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">03</span> ¿Cuál es la asignación correcta de una variable?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>var= "valor"</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>var="valor"</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>var = "valor"</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>$var="valor"</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Sin espacios y sin <code>$</code> al asignar.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q4" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">04</span> ¿Qué hace <code>declare -r NOMBRE="x"</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Crea una variable local</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Exporta la variable</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Borra la variable</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Crea una constante de solo lectura</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Equivale a <code>readonly NOMBRE="x"</code>.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q5" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">05</span> ¿Qué ventaja tiene un here document (<code>cat &lt;&lt;EOF</code>) frente a muchos <code>echo</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Permite escribir bloques de varias líneas sin escapar comillas</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Es más rápido de ejecutar</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>No expande variables nunca</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Solo funciona con HTML</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q6" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">06</span> ¿Qué devuelve <code>return 3</code> dentro de una función?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Nada</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Un código de salida 3, consultable con <code>$?</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>El texto "3"</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Termina el script</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Para devolver texto, la función lo imprime y se captura con <code>$(funcion)</code>.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q7" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">07</span> Dentro de una función, ¿qué contiene <code>$1</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>El primer argumento pasado a la función</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>El código de salida</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>El número de argumentos</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>El nombre del script</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>$#</code> es el número de argumentos.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q8" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">08</span> ¿Qué hace <code>local</code> en una función?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>La hace constante</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Exporta la variable</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Hace que la variable solo exista dentro de la función</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>La guarda en un fichero</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+            </ol>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para la navegación y para guardar tu progreso.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/services/sound.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/exercises.js"></script>
+    <script defer src="../assets/js/data/search-index.js"></script>
+    <script defer src="../assets/js/components/search.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

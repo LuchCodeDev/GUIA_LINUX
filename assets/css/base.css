@@ -67,3 +67,11 @@ body {
         var(--c-bg);
     background-attachment: fixed;
 }
+
+/* ---- Transición circular al cambiar de tema (View Transitions API) ---- */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 2; }
+::view-transition-old(root) { z-index: 1; }
+/* Durante el cambio se desactivan las transiciones CSS para que la captura sea limpia. */
+.is-theme-switching *, .is-theme-switching *::before, .is-theme-switching *::after { transition: none !important; }

@@ -162,3 +162,31 @@
     .btn__label { display: none; }
     .page-hero__title { font-size: var(--fs-lg); }
 }
+
+/* ---- Cabecera de sección con selector Teoría / Ejercicios ---- */
+.page-hero__row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap; }
+.page-hero__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mode-switch {
+    display: inline-flex; padding: 3px; gap: 3px; flex: none;
+    background: color-mix(in srgb, var(--c-surface) 80%, transparent);
+    border: 1px solid var(--c-border); border-radius: var(--radius-md);
+}
+.mode-switch__tab {
+    display: inline-flex; align-items: center; gap: var(--sp-2); padding: 0.35rem 0.8rem;
+    font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 700; color: var(--c-muted);
+    border-radius: calc(var(--radius-md) - 2px);
+    transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.mode-switch__tab:hover { color: var(--c-heading); background: var(--c-surface-2); }
+.mode-switch__tab[aria-current] { color: var(--c-on-accent); background: var(--c-accent); box-shadow: 0 0 14px -2px var(--c-glow); }
+
+.nav-link.is-complete .nav-link__icon { color: var(--tone-green); }
+.nav-link.is-complete::after { content: '✓'; margin-left: auto; color: var(--tone-green); font-weight: 800; }
+
+.hub__ex { display: flex; flex-direction: column; gap: var(--sp-2); }
+.hub__ex-list { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.ws--lg { height: 2.25rem; padding-inline: 0.8rem; gap: 0.35rem; display: inline-flex; align-items: center; border-color: var(--c-border); background: color-mix(in srgb, var(--c-surface) 80%, transparent); }
+
+/* Botón de sonido del teclado */
+.btn--icon[aria-pressed='false'] { color: var(--c-muted); }
+.btn--icon[aria-pressed='true'] i { color: var(--c-accent-2); }

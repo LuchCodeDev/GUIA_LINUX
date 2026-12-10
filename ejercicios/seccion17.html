@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicios · Sección 17 · Shell Script: Control de Flujo — Linux Core Engine</title>
+    <meta name="description" content="Ejercicios con solución de la sección 17: Shell Script: Control de Flujo.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion17" data-mode="ejercicios" data-root="../">
+
+    <!-- Ejercicios generados: un tema por tarjeta. Las soluciones van en <details>. -->
+    <main id="content" class="content">
+        <section id="ej-if" class="card" data-toc>
+            <h2 class="card__title">1. Sentencia if</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion17.html#if"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-if-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe un <code>if</code> que muestre <code>Existe</code> si el usuario <code>root</code> aparece en <code>/etc/passwd</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> if grep -q "^root:" /etc/passwd; then echo "Existe"; fi</pre><p class="ex__exp"><code>grep -q</code> no imprime nada; solo devuelve el código de salida.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-if-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra el código de salida de <code>true</code>, <code>false</code> y de <code>ls /noexiste</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> true; echo $?
+<span class="o">0</span>
+<span class="p">$</span> false; echo $?
+<span class="o">1</span>
+<span class="p">$</span> ls /noexiste 2&gt; /dev/null; echo $?
+<span class="o">2</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-if-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe un script que diga si una variable <code>edad</code> es menor de edad, adulta (18-64) o jubilada (65+), con <code>if/elif/else</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com">#!/bin/bash</span>
+edad=30
+<span class="sh-kw">if</span> [ <span class="sh-var">$edad</span> -lt 18 ]; <span class="sh-kw">then</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"Menor de edad"</span>
+<span class="sh-kw">elif</span> [ <span class="sh-var">$edad</span> -lt 65 ]; <span class="sh-kw">then</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"Adulto"</span>
+<span class="sh-kw">else</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"Jubilado"</span>
+<span class="sh-kw">fi</span></pre></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-test" class="card" data-toc>
+            <h2 class="card__title">2. Sentencia if: comando test</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion17.html#test"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-test-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Comprueba con <code>test</code> y con <code>[ ]</code> si 15 es mayor que 10.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> test 15 -gt 10; echo $?
+<span class="o">0</span>
+<span class="p">$</span> [ 15 -gt 10 ]; echo $?
+<span class="o">0</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-test-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Encuentra el error: <code>if [$a -eq 5]; then echo ok; fi</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># faltan espacios después de [ y antes de ]</span>
+<span class="p">$</span> if [ "$a" -eq 5 ]; then echo ok; fi</pre><p class="ex__exp"><code>[</code> es un comando: necesita espacios como cualquier otro.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-test-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Qué pasa con <code>[ $nombre = "ana" ]</code> si <code>nombre</code> está vacía? ¿Cómo se evita?</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> nombre=""
+<span class="p">$</span> [ $nombre = "ana" ]
+<span class="o">bash: [: =: unary operator expected</span>
+<span class="p">$</span> [ "$nombre" = "ana" ]; echo $?
+<span class="o">1</span></pre><p class="ex__exp">Sin comillas, la variable vacía desaparece y el test queda mal formado.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-expresiones-test" class="card" data-toc>
+            <h2 class="card__title">3. Expresiones para el comando test</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion17.html#expresiones-test"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-expresiones-test-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe una condición que diga si <code>/etc</code> es un directorio y otra si <code>/etc/hosts</code> es un fichero regular.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> [ -d /etc ] &amp;&amp; echo "directorio"
+<span class="p">$</span> [ -f /etc/hosts ] &amp;&amp; echo "fichero"</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-expresiones-test-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe un script que reciba un fichero y diga si existe, si se puede leer y si está vacío.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com">#!/bin/bash</span>
+f=<span class="sh-str">"<span class="sh-var">$1</span>"</span>
+<span class="sh-kw">if</span> [ ! -e <span class="sh-str">"<span class="sh-var">$f</span>"</span> ]; <span class="sh-kw">then</span> <span class="sh-fn">echo</span> <span class="sh-str">"No existe"</span>; <span class="sh-kw">exit</span> 1; <span class="sh-kw">fi</span>
+[ -r <span class="sh-str">"<span class="sh-var">$f</span>"</span> ] &amp;&amp; <span class="sh-fn">echo</span> <span class="sh-str">"Se puede leer"</span> || <span class="sh-fn">echo</span> <span class="sh-str">"Sin permiso de lectura"</span>
+[ -s <span class="sh-str">"<span class="sh-var">$f</span>"</span> ] &amp;&amp; <span class="sh-fn">echo</span> <span class="sh-str">"Tiene contenido"</span> || <span class="sh-fn">echo</span> <span class="sh-str">"Está vacío"</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-expresiones-test-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Comprueba si una variable está vacía con <code>-z</code> y si no lo está con <code>-n</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> v=""; [ -z "$v" ] &amp;&amp; echo "vacía"
+<span class="p">$</span> v="hola"; [ -n "$v" ] &amp;&amp; echo "tiene valor"</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-expresiones-test-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Compara dos ficheros y di cuál es más reciente.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> touch viejo; sleep 1; touch nuevo
+<span class="p">$</span> if [ nuevo -nt viejo ]; then echo "nuevo es más reciente"; fi</pre><p class="ex__exp"><code>-nt</code> (newer than) y <code>-ot</code> (older than).</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-if-avanzado" class="card" data-toc>
+            <h2 class="card__title">4. Sentencia if: condiciones avanzadas</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion17.html#if-avanzado"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-if-avanzado-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Comprueba con <code>[[ ]]</code> si un nombre de fichero termina en <code>.sh</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> f="backup.sh"
+<span class="p">$</span> [[ $f == *.sh ]] &amp;&amp; echo "Es un script"</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-if-avanzado-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Comprueba con una expresión regular si una variable contiene solo dígitos.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> n="2026"
+<span class="p">$</span> [[ $n =~ ^[0-9]+$ ]] &amp;&amp; echo "Es un número" || echo "No es un número"</pre><p class="ex__exp">Con <code>=~</code> el patrón regex se escribe <strong>sin</strong> comillas.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-if-avanzado-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Usa <code>(( ))</code> para comprobar si un número es par.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> n=14
+<span class="p">$</span> if (( n % 2 == 0 )); then echo "par"; else echo "impar"; fi</pre><p class="ex__exp">Dentro de <code>(( ))</code> las variables no necesitan <code>$</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-if-avanzado-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Comprueba si <code>salida_nmap.raw</code> se modificó en los últimos 30 minutos y muestra un mensaje distinto en cada caso.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> if [ -n "$(find salida_nmap.raw -mmin -30 2&gt; /dev/null)" ]; then echo "Reciente"; else echo "Antiguo o no existe"; fi</pre><p class="ex__exp"><code>find -mmin -30</code> solo imprime el nombre si es reciente; <code>-n</code> comprueba que haya salida.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-and-or-not" class="card" data-toc>
+            <h2 class="card__title">5. Combinando expresiones: AND, OR y NOT</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion17.html#and-or-not"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-and-or-not-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Comprueba si un número está entre 1 y 10 (ambos incluidos) de dos formas.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> n=7
+<span class="p">$</span> [ $n -ge 1 -a $n -le 10 ] &amp;&amp; echo "en rango"
+<span class="p">$</span> [[ $n -ge 1 &amp;&amp; $n -le 10 ]] &amp;&amp; echo "en rango"</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-and-or-not-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra <code>Fin de semana</code> si una variable <code>dia</code> es <code>sábado</code> o <code>domingo</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> dia="domingo"
+<span class="p">$</span> if [[ $dia == "sábado" || $dia == "domingo" ]]; then echo "Fin de semana"; fi</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-and-or-not-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea el directorio <code>reportes</code> solo si <strong>no</strong> existe, usando <code>!</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> if [ ! -d reportes ]; then mkdir reportes; fi
+<span class="c"># forma corta:</span>
+<span class="p">$</span> [ -d reportes ] || mkdir reportes</pre></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-exit" class="card" data-toc>
+            <h2 class="card__title">6. Comando exit</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion17.html#exit"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-exit-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe un script que termine con el código 3 y comprueba el código desde la terminal.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="o">#!/bin/bash</span>
+<span class="o">echo "Saliendo con error 3"</span>
+<span class="o">exit 3</span>
+<span class="o"></span>
+<span class="p">$</span> ./salir.sh; echo "Código: $?"
+<span class="o">Código: 3</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-exit-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Haz que un script termine con error si no se ejecuta como root.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com">#!/bin/bash</span>
+<span class="sh-kw">if</span> [ <span class="sh-str">"<span class="sh-var">$(</span>id -u)"</span> -ne 0 ]; <span class="sh-kw">then</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"Este script debe ejecutarse como root"</span> &gt;&amp;2
+    <span class="sh-kw">exit</span> 1
+<span class="sh-kw">fi</span>
+<span class="sh-fn">echo</span> <span class="sh-str">"Continuando como root..."</span></pre><p class="ex__exp">Los mensajes de error van a stderr con <code>&gt;&amp;2</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-exit-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Qué diferencia hay entre <code>return</code> y <code>exit</code> dentro de una función? Demuéstralo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com">#!/bin/bash</span>
+f1 () { <span class="sh-kw">return</span> 1; }
+f2 () { <span class="sh-kw">exit</span> 1; }
+f1; <span class="sh-fn">echo</span> <span class="sh-str">"Después de f1 (sigue el script)"</span>
+f2; <span class="sh-fn">echo</span> <span class="sh-str">"Esto nunca se imprime"</span></pre><p class="ex__exp"><code>return</code> sale de la función; <code>exit</code> termina todo el script.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-for" class="card" data-toc>
+            <h2 class="card__title">7. Bucle for</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion17.html#for"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-for-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Imprime los números del 1 al 10 con un <code>for</code> y un rango.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> for i in {1..10}; do echo $i; done</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-for-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Recorre la lista <code>Ubuntu Arch Fedora</code> e imprime <code>Distro: &lt;nombre&gt;</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> for d in Ubuntu Arch Fedora; do echo "Distro: $d"; done</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-for-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra el tamaño de cada fichero <code>.log</code> de <code>/var/log</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> for f in /var/log/*.log; do echo "$f: $(du -h "$f" | cut -f1)"; done</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-for-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe la tabla de multiplicar del 7 con un <code>for</code> estilo C.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> for (( i=1; i&lt;=10; i++ )); do echo "7 x $i = $((7 * i))"; done</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-for-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Haz ping (1 paquete) a las IPs <code>192.168.1.1</code> a <code>192.168.1.10</code> y muestra solo las que respondan.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> for i in {1..10}; do ping -c1 -W1 192.168.1.$i &gt; /dev/null &amp;&amp; echo "192.168.1.$i responde"; done</pre><p class="ex__exp">Un escáner básico de red con lo aprendido; escanea solo tu red.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-proyecto-for" class="card" data-toc>
+            <h2 class="card__title">8. Complementando el proyecto</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion17.html#proyecto-for"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-proyecto-for-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Divide un fichero por sus líneas vacías con <code>csplit</code> y lista los trozos.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> printf 'a\nb\n\nc\n\nd\n' &gt; prueba.txt
+<span class="p">$</span> csplit prueba.txt '/^$/' '{*}'
+<span class="p">$</span> ls xx*
+<span class="o">xx00  xx01  xx02</span></pre><p class="ex__exp"><code>csplit</code> muestra el tamaño de cada trozo; redirige a <code>/dev/null</code> para ocultarlo.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-proyecto-for-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Extrae la IP de la línea <code>Nmap scan report for 192.168.1.1</code> con <code>grep -E -o</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo 'Nmap scan report for 192.168.1.1' | grep -E -o '[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}'
+<span class="o">192.168.1.1</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-proyecto-for-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ejercicio de la sección: mejora <code>result_parser</code> para añadir una columna con los <strong>servicios</strong> de cada host.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code">servicios=<span class="sh-var">$(</span>grep -E -h <span class="sh-str">'^[0-9]{1,5}/(tcp|udp) open'</span> <span class="sh-str">"<span class="sh-var">$i</span>"</span> | grep -E -o <span class="sh-str">'  .*  '</span>)
+<span class="sh-kw">if</span> [ -n <span class="sh-str">"<span class="sh-var">$servicios</span>"</span> ]; <span class="sh-kw">then</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"&lt;td&gt;<span class="sh-var">$servicios</span>&lt;/td&gt;"</span>
+<span class="sh-kw">else</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"&lt;td&gt;No hay servicios expuestos&lt;/td&gt;"</span>
+<span class="sh-kw">fi</span></pre><p class="ex__exp">Se añade dentro del <code>if</code> de cada host, después de la columna de puertos.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-while" class="card" data-toc>
+            <h2 class="card__title">9. Bucle while</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion17.html#while"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-while-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Haz una cuenta del 1 al 5 con <code>while</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> i=1; while [ $i -le 5 ]; do echo $i; i=$((i + 1)); done</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-while-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lee <code>/etc/passwd</code> línea a línea y muestra solo el nombre de usuario de cada línea.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> while IFS=: read -r usuario resto; do echo "$usuario"; done &lt; /etc/passwd</pre><p class="ex__exp"><code>IFS=:</code> hace que <code>read</code> separe los campos por dos puntos.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-while-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un menú que se repita hasta que el usuario escriba <code>4</code> (salir).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com">#!/bin/bash</span>
+<span class="sh-kw">while</span> <span class="sh-fn">true</span>; <span class="sh-kw">do</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"1) Fecha  2) Usuario  3) Disco  4) Salir"</span>
+    <span class="sh-fn">read</span> -p <span class="sh-str">"Opción: "</span>
+    <span class="sh-kw">if</span> [ <span class="sh-str">"<span class="sh-var">$REPLY</span>"</span> = <span class="sh-str">"1"</span> ]; <span class="sh-kw">then</span> date
+    <span class="sh-kw">elif</span> [ <span class="sh-str">"<span class="sh-var">$REPLY</span>"</span> = <span class="sh-str">"2"</span> ]; <span class="sh-kw">then</span> whoami
+    <span class="sh-kw">elif</span> [ <span class="sh-str">"<span class="sh-var">$REPLY</span>"</span> = <span class="sh-str">"3"</span> ]; <span class="sh-kw">then</span> df -h /
+    <span class="sh-kw">elif</span> [ <span class="sh-str">"<span class="sh-var">$REPLY</span>"</span> = <span class="sh-str">"4"</span> ]; <span class="sh-kw">then</span> <span class="sh-kw">break</span>
+    <span class="sh-kw">fi</span>
+<span class="sh-kw">done</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-while-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Pide un número al usuario hasta que escriba un número válido.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com">#!/bin/bash</span>
+<span class="sh-kw">while</span> <span class="sh-fn">true</span>; <span class="sh-kw">do</span>
+    <span class="sh-fn">read</span> -p <span class="sh-str">"Introduce un número: "</span> n
+    [[ <span class="sh-var">$n</span> =~ ^[0-9]+$ ]] &amp;&amp; <span class="sh-kw">break</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"Eso no es un número"</span>
+<span class="sh-kw">done</span>
+<span class="sh-fn">echo</span> <span class="sh-str">"Gracias: <span class="sh-var">$n</span>"</span></pre></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-break-continue" class="card" data-toc>
+            <h2 class="card__title">10. Break y Continue</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion17.html#break-continue"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-break-continue-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Imprime los números del 1 al 10 pero sáltate los múltiplos de 3.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> for i in {1..10}; do (( i % 3 == 0 )) &amp;&amp; continue; echo $i; done</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-break-continue-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Recorre los ficheros de <code>/etc</code> y detente al encontrar el primero que empiece por <code>h</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> for f in /etc/*; do
+<span class="o">&gt;     if [[ $(basename "$f") == h* ]]; then echo "Encontrado: $f"; break; fi</span>
+<span class="o">&gt; done</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-break-continue-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">En dos bucles anidados (i y j de 1 a 3), sal de <strong>ambos</strong> cuando <code>i*j</code> sea 4.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> for i in 1 2 3; do for j in 1 2 3; do
+<span class="o">&gt;     (( i*j == 4 )) &amp;&amp; break 2</span>
+<span class="o">&gt;     echo "$i x $j"</span>
+<span class="o">&gt; done; done</span></pre><p class="ex__exp"><code>break 2</code> sale de dos niveles de bucle.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-proyecto-while" class="card" data-toc>
+            <h2 class="card__title">11. Complementando el proyecto II</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion17.html#proyecto-while"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-proyecto-while-1" data-level="2">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe una función <code>confirmar</code> que pregunte <code>¿Continuar? [y/n]</code> hasta recibir <code>y</code> o <code>n</code> y devuelva 0 o 1.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code">confirmar () {
+    <span class="sh-kw">while</span> <span class="sh-fn">true</span>; <span class="sh-kw">do</span>
+        <span class="sh-fn">read</span> -p <span class="sh-str">"¿Continuar? [y/n]: "</span>
+        [ <span class="sh-str">"<span class="sh-var">$REPLY</span>"</span> = <span class="sh-str">"y"</span> ] &amp;&amp; <span class="sh-kw">return</span> 0
+        [ <span class="sh-str">"<span class="sh-var">$REPLY</span>"</span> = <span class="sh-str">"n"</span> ] &amp;&amp; <span class="sh-kw">return</span> 1
+    <span class="sh-kw">done</span>
+}
+<span class="sh-kw">if</span> confirmar; <span class="sh-kw">then</span> <span class="sh-fn">echo</span> <span class="sh-str">"Seguimos"</span>; <span class="sh-kw">else</span> <span class="sh-fn">echo</span> <span class="sh-str">"Cancelado"</span>; <span class="sh-kw">fi</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-proyecto-while-2" data-level="3">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Añade al proyecto que, antes de dividir con <code>csplit</code>, se borren los <code>xx*</code> antiguos sin dar error si no existen.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> rm -f xx*
+<span class="p">$</span> csplit salida_nmap.raw '/^$/' '{*}' &gt; /dev/null</pre><p class="ex__exp"><code>rm -f</code> no falla si no hay ficheros.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-until" class="card" data-toc>
+            <h2 class="card__title">12. Bucle until</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion17.html#until"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-until-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Haz una cuenta atrás de 5 a 1 con <code>until</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> n=5; until [ $n -lt 1 ]; do echo $n; n=$((n - 1)); done</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-until-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Espera hasta que exista el fichero <code>/tmp/listo</code>, comprobando cada 2 segundos.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> until [ -f /tmp/listo ]; do echo "Esperando..."; sleep 2; done; echo "¡Listo!"
+<span class="c"># en otra terminal: touch /tmp/listo</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-until-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Reescribe con <code>until</code> un bucle <code>while [ $i -le 3 ]</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> i=1; until [ $i -gt 3 ]; do echo $i; i=$((i + 1)); done</pre><p class="ex__exp">La condición de <code>until</code> es la negación de la de <code>while</code>.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-case" class="card" data-toc>
+            <h2 class="card__title">13. Sentencia case</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion17.html#case"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-case-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe un <code>case</code> que, según una variable <code>distro</code>, muestre su gestor de paquetes (apt, pacman, dnf).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com">#!/bin/bash</span>
+distro=<span class="sh-str">"arch"</span>
+<span class="sh-kw">case</span> <span class="sh-str">"<span class="sh-var">$distro</span>"</span> <span class="sh-kw">in</span>
+    ubuntu|debian) <span class="sh-fn">echo</span> <span class="sh-str">"apt"</span> ;;
+    arch)          <span class="sh-fn">echo</span> <span class="sh-str">"pacman"</span> ;;
+    fedora)        <span class="sh-fn">echo</span> <span class="sh-str">"dnf"</span> ;;
+    *)             <span class="sh-fn">echo</span> <span class="sh-str">"Desconocida"</span> ;;
+<span class="sh-kw">esac</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-case-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Detecta tu distribución leyendo <code>ID</code> de <code>/etc/os-release</code> y usa <code>case</code> para actualizar el sistema con el comando correcto.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com">#!/bin/bash</span>
+. /etc/os-release
+<span class="sh-kw">case</span> <span class="sh-str">"<span class="sh-var">$ID</span>"</span> <span class="sh-kw">in</span>
+    ubuntu|debian) sudo apt update &amp;&amp; sudo apt upgrade ;;
+    arch)          sudo pacman -Syu ;;
+    fedora)        sudo dnf upgrade ;;
+    *)             <span class="sh-fn">echo</span> <span class="sh-str">"Distribución no soportada: <span class="sh-var">$ID</span>"</span> ;;
+<span class="sh-kw">esac</span></pre><p class="ex__exp"><code>/etc/os-release</code> es un fichero de variables: con <code>.</code> (source) se cargan en el script.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-case-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Clasifica una entrada como <code>número</code> (solo dígitos), <code>palabra</code> (solo letras) u <code>otro</code> usando patrones de <code>case</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-fn">read</span> -p <span class="sh-str">"Escribe algo: "</span> v
+<span class="sh-kw">case</span> <span class="sh-str">"<span class="sh-var">$v</span>"</span> <span class="sh-kw">in</span>
+    <span class="sh-str">''</span>|*[!a-zA-Z0-9]*)               <span class="sh-fn">echo</span> <span class="sh-str">"otro"</span> ;;   <span class="sh-com"># vacío o con símbolos</span>
+    *[0-9]*[a-zA-Z]*|*[a-zA-Z]*[0-9]*) <span class="sh-fn">echo</span> <span class="sh-str">"otro"</span> ;;   <span class="sh-com"># mezcla letras y números</span>
+    *[a-zA-Z]*)                       <span class="sh-fn">echo</span> <span class="sh-str">"palabra"</span> ;;
+    *)                                <span class="sh-fn">echo</span> <span class="sh-str">"número"</span> ;;
+<span class="sh-kw">esac</span></pre><p class="ex__exp">El orden importa: <code>case</code> ejecuta solo el <strong>primer</strong> patrón que coincide. <code>[!…]</code> niega un conjunto.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-proyecto-final" class="card" data-toc>
+            <h2 class="card__title">14. Código del proyecto final</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion17.html#proyecto-final"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-proyecto-final-1" data-level="2">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ejecuta el proyecto final contra tu red y abre el informe.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ip -br a                     # averigua tu red, p. ej. 192.168.1.0/24
+<span class="p">$</span> nano nmap-parser.sh          # cambia la red en el script
+<span class="p">$</span> ./nmap-parser.sh
+<span class="p">$</span> xdg-open resultados_nmap.html</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-proyecto-final-2" data-level="3">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Añade al informe una línea con el <strong>número total de hosts</strong> encontrados.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code">total_hosts () {
+    grep -h <span class="sh-str">"Nmap scan report"</span> xx* | wc -l
+}
+<span class="sh-com"># dentro del here document:</span>
+&lt;p&gt;Hosts encontrados: <span class="sh-var">$(</span>total_hosts)&lt;/p&gt;</pre></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-retos" class="card" data-toc>
+            <h2 class="card__title">15. Retos de la sección</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion17.html#cheatsheet"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-retos-1" data-level="2">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe <code>limpiar.sh</code> que borre los ficheros <code>.tmp</code> de una carpeta, pidiendo confirmación con <code>case</code> antes de borrar cada uno.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com">#!/bin/bash</span>
+<span class="sh-kw">for</span> f <span class="sh-kw">in</span> *.tmp; <span class="sh-kw">do</span>
+    [ -e <span class="sh-str">"<span class="sh-var">$f</span>"</span> ] || <span class="sh-kw">continue</span>
+    <span class="sh-fn">read</span> -p <span class="sh-str">"¿Borrar <span class="sh-var">$f</span>? [y/n]: "</span>
+    <span class="sh-kw">case</span> <span class="sh-str">"<span class="sh-var">$REPLY</span>"</span> <span class="sh-kw">in</span>
+        y|Y) rm -- <span class="sh-str">"<span class="sh-var">$f</span>"</span>; <span class="sh-fn">echo</span> <span class="sh-str">"Borrado <span class="sh-var">$f</span>"</span> ;;
+        *)   <span class="sh-fn">echo</span> <span class="sh-str">"Conservado <span class="sh-var">$f</span>"</span> ;;
+    <span class="sh-kw">esac</span>
+<span class="sh-kw">done</span></pre><p class="ex__exp"><code>[ -e "$f" ] || continue</code> evita procesar el patrón literal si no hay ficheros <code>.tmp</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-2" data-level="3">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe un juego que genere un número aleatorio del 1 al 20 y pida intentos hasta acertarlo, diciendo «mayor» o «menor».</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com">#!/bin/bash</span>
+secreto=<span class="sh-var">$((</span> RANDOM % 20 + 1 ))
+intentos=0
+<span class="sh-kw">while</span> <span class="sh-fn">true</span>; <span class="sh-kw">do</span>
+    <span class="sh-fn">read</span> -p <span class="sh-str">"Adivina (1-20): "</span> n
+    intentos=<span class="sh-var">$((</span>intentos + 1))
+    <span class="sh-kw">if</span> (( n &lt; secreto )); <span class="sh-kw">then</span> <span class="sh-fn">echo</span> <span class="sh-str">"Mayor"</span>
+    <span class="sh-kw">elif</span> (( n &gt; secreto )); <span class="sh-kw">then</span> <span class="sh-fn">echo</span> <span class="sh-str">"Menor"</span>
+    <span class="sh-kw">else</span> <span class="sh-fn">echo</span> <span class="sh-str">"¡Acertaste en <span class="sh-var">$intentos</span> intentos!"</span>; <span class="sh-kw">break</span>
+    <span class="sh-kw">fi</span>
+<span class="sh-kw">done</span></pre><p class="ex__exp"><code>$RANDOM</code> genera un número entre 0 y 32767.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-cuestionario" class="card" data-toc>
+            <h2 class="card__title">16. Cuestionario de la sección</h2>
+            <p>Elige una respuesta en cada pregunta: verás al instante si es correcta y por qué. Tus respuestas se guardan en este navegador.</p>
+            <div class="ex-toolbar">
+                <div class="quiz-score" data-quiz-score></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-quiz-reset><i class="fas fa-rotate-left" aria-hidden="true"></i><span class="btn__label">Reintentar</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion17.html"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="quiz" data-quiz>
+                <li class="quiz__q" data-quiz-id="q1" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">01</span> ¿Qué evalúa realmente un <code>if</code> en bash?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Si la variable existe</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Si una expresión es true o false</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>El código de salida de una orden (0 = verdadero)</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>El texto de la salida</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q2" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">02</span> ¿Por qué <code>[$a -eq 5]</code> da error?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Faltan espacios: <code>[</code> es un comando</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>-eq</code> no existe</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Hay que usar comillas simples</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Falta <code>then</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q3" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">03</span> ¿Qué operador de <code>test</code> compara si un número es menor o igual?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>-lt</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>&lt;=</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>-ge</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>-le</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q4" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">04</span> ¿Qué expresión es verdadera si el fichero existe y es un directorio?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>-d</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>-f</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>-e</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>-s</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q5" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">05</span> ¿Qué ventaja tiene <code>[[ ]]</code> sobre <code>[ ]</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Es más antiguo</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Funciona en cualquier shell</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Admite <code>&amp;&amp;</code>, <code>||</code>, comodines y regex con <code>=~</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>No necesita espacios</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Pero es propio de bash: no funciona en <code>sh</code>/dash.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q6" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">06</span> ¿Qué diferencia hay entre <code>exit</code> y <code>return</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Ninguna</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>exit</code> termina el script; <code>return</code> solo la función</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>exit</code> solo funciona en funciones</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>return</code> termina el script</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q7" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">07</span> ¿Qué hace <code>continue</code> dentro de un bucle?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Sale del bucle</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Repite la iteración actual</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Pausa el bucle</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Salta a la siguiente iteración</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>break</code> es el que sale.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q8" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">08</span> ¿Cuándo se detiene <code>until [ $n -lt 1 ]</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>En la primera vuelta</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Cuando n es menor que 1</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Cuando n es mayor que 1</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Nunca</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>until</code> repite mientras la condición es falsa.</p>
+                </li>
+            </ol>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para la navegación y para guardar tu progreso.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/services/sound.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/exercises.js"></script>
+    <script defer src="../assets/js/data/search-index.js"></script>
+    <script defer src="../assets/js/components/search.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

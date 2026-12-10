@@ -16,6 +16,14 @@
     const { site } = LG.config;
     const sections = () => LG.config.sections;
 
+    /** Modo de la página: 'teoria' (secciones/) o 'ejercicios' (ejercicios/). */
+    const mode = () => document.body.getAttribute('data-mode') || 'teoria';
+    const theoryHref = (s) => s.href;
+    const exercisesHref = (s) => 'ejercicios/' + s.id + '.html';
+    /** URL de una sección conservando el modo actual (teoría o ejercicios). */
+    const hrefFor = (s) => (mode() === 'ejercicios' ? exercisesHref(s) : theoryHref(s));
+    LG.routes = { theoryHref, exercisesHref, hrefFor, mode };
+
     const themeLabel = (theme) => (theme === 'light'
         ? { icon: 'fa-moon', text: 'Oscuro' }
         : { icon: 'fa-sun', text: 'Claro' });
@@ -28,7 +36,28 @@
         };
         paint(LG.services.theme.get());
         LG.services.theme.onChange(paint);
-        btn.addEventListener('click', () => LG.services.theme.toggle());
+        btn.addEventListener('click', () => {
+            // El círculo del nuevo tema nace en el centro del botón (esquina superior derecha).
+            const r = btn.getBoundingClientRect();
+            LG.services.theme.toggle({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+        });
+        return btn;
+    }
+
+    function SoundToggle() {
+        const sound = LG.services.sound;
+        if (!sound) return null;
+        const btn = h('button', { class: 'btn btn--ghost btn--icon', type: 'button' });
+        const paint = (on) => {
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            btn.setAttribute('aria-label', on ? 'Silenciar el sonido del teclado' : 'Activar el sonido del teclado');
+            btn.title = on ? 'Sonido del teclado: activado' : 'Sonido del teclado: desactivado';
+            btn.replaceChildren(h('i', { class: 'fas ' + (on ? 'fa-volume-high' : 'fa-volume-xmark'), 'aria-hidden': 'true' }),
+                h('span', { class: 'btn__label u-upper' }, on ? 'Sonido' : 'Mudo'));
+        };
+        paint(sound.enabled());
+        sound.onChange(paint);
+        btn.addEventListener('click', () => sound.toggle());
         return btn;
     }
 
@@ -43,7 +72,7 @@
     function Workspaces(currentId) {
         return h('nav', { class: 'workspaces', 'aria-label': 'Secciones' },
             sections().map((s) => h('a', {
-                class: 'ws', href: LG.url(s.href), title: 'Sección ' + s.number + ': ' + s.title,
+                class: 'ws', href: LG.url(hrefFor(s)), title: 'Sección ' + s.number + ': ' + s.title,
                 'aria-current': s.id === currentId ? 'page' : false,
             }, String(s.number))));
     }
@@ -57,7 +86,7 @@
                         h('span', { class: 'brand__title u-block' }, site.brand),
                         h('span', { class: 'brand__sub u-block' }, subtitle))),
                 Workspaces(currentId),
-                h('div', { class: 'bar-right' }, Clock(), ThemeToggle())));
+                h('div', { class: 'bar-right' }, LG.components.Search ? LG.components.Search.button() : null, Clock(), SoundToggle(), ThemeToggle())));
     }
 
     function Footer() {
@@ -69,7 +98,7 @@
             h('h2', { class: 'sidebar__title' }, 'Módulos'),
             h('a', { class: 'nav-link', href: LG.url('index.html') }, h('span', { class: 'nav-link__icon' }, '~'), 'Inicio'),
             sections().map((s) => h('a', {
-                class: 'nav-link', href: LG.url(s.href), 'aria-current': s.id === currentId ? 'page' : false,
+                class: 'nav-link', href: LG.url(hrefFor(s)), 'aria-current': s.id === currentId ? 'page' : false,
             }, h('span', { class: 'nav-link__icon' }, s.number), s.title)));
     }
 
@@ -86,11 +115,28 @@
         return { group, items };
     }
 
+    function ModeSwitch(section) {
+        if (!section || !section.id) return null;
+        const isEx = mode() === 'ejercicios';
+        const tab = (label, icon, href, active) => h('a', {
+            class: 'mode-switch__tab', href: LG.url(href), 'aria-current': active ? 'page' : false,
+        }, h('i', { class: 'fas ' + icon, 'aria-hidden': 'true' }), label);
+        return h('nav', { class: 'mode-switch', 'aria-label': 'Modo de estudio' },
+            tab('Teoría', 'fa-book-open', theoryHref(section), !isEx),
+            tab('Ejercicios', 'fa-dumbbell', exercisesHref(section), isEx));
+    }
+
     function Hero(section) {
+        const isEx = mode() === 'ejercicios';
         return h('div', { class: 'page-hero', style: '--tone: var(--tone-' + section.tone + ')' },
-            h('span', { class: 'page-hero__kicker' }, 'Sección ' + section.number),
-            h('h1', { class: 'page-hero__title' }, section.title),
-            h('p', { class: 'page-hero__lead', 'data-hero-lead': '' }, section.summary));
+            h('div', { class: 'page-hero__row' },
+                h('div', { class: 'page-hero__text' },
+                    h('span', { class: 'page-hero__kicker' }, (isEx ? 'Ejercicios · ' : '') + 'Sección ' + section.number),
+                    h('h1', { class: 'page-hero__title' }, section.title)),
+                ModeSwitch(section)),
+            h('p', { class: 'page-hero__lead', 'data-hero-lead': '' }, isEx
+                ? 'Practica cada tema: intenta resolver el ejercicio en tu terminal antes de abrir la pista o la solución, y márcalo como hecho para seguir tu progreso.'
+                : section.summary));
     }
 
     function Hub() {
@@ -105,7 +151,12 @@
                     h('span', { class: 'nav-card__body' },
                         h('span', { class: 'nav-card__kicker' }, 'Módulo interactivo'),
                         h('span', { class: 'nav-card__title' }, s.title)),
-                    h('i', { class: 'fas fa-chevron-right nav-card__chev', 'aria-hidden': 'true' })))));
+                    h('i', { class: 'fas fa-chevron-right nav-card__chev', 'aria-hidden': 'true' })))),
+            h('div', { class: 'hub__ex' },
+                h('h2', { class: 'sidebar__title' }, 'Ejercicios por sección'),
+                h('div', { class: 'hub__ex-list' }, sections().map((s) =>
+                    h('a', { class: 'ws ws--lg', href: LG.url(exercisesHref(s)), title: 'Ejercicios · Sección ' + s.number + ': ' + s.title },
+                        h('i', { class: 'fas fa-dumbbell', 'aria-hidden': 'true' }), ' ' + s.number)))));
     }
 
     const AppShell = {
@@ -140,13 +191,13 @@
 
             const shell = h('div', { class: 'shell' },
                 h('a', { class: 'skip-link', href: '#content' }, 'Saltar al contenido'),
-                Header(isHome ? site.tagline : '~/seccion' + (current ? current.number : ''), page),
+                Header(isHome ? site.tagline : (mode() === 'ejercicios' ? '~/ejercicios/seccion' : '~/seccion') + (current ? current.number : ''), page),
                 layout,
                 Footer());
             document.body.prepend(shell);
 
             return {
-                main, toc, current,
+                main, toc, current, hrefFor, mode: mode(),
                 prev: list[index - 1] || null,
                 next: list[index + 1] || null,
             };

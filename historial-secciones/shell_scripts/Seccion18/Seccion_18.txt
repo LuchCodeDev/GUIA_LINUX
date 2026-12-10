@@ -1,0 +1,133 @@
+  559  subl if_sentencia.sh
+  560  true
+  561  echo $?
+  562  false
+  563  echo $?
+  564  test_fun () {\necho "funcion de prueba"\nreturn 4\n}
+  565  test_fun\n
+  566  echo $?
+  567  chmod 775 if_sentencia.sh
+  568  ./if_sentencia.sh
+  569  if true; then echo "resultado verdadero"\n;else echo "resultado falso";\nfi
+  570  clear
+  571  ls -la /usr/bin/test
+  572  ./if_sentencia.sh
+  573  ls
+  574  mv if_sentencia.sh 08-sentencia-if
+  575  ls
+  576  cd 08-sentencia-if
+  577  ls
+  578  rm resultados_nmap.html salida_nmap.raw
+  579  ls
+  580  subl nmap-parser.sh
+  581  ./nmap-parser.sh
+  582  find salida_nmap.raw -mmin -30
+  583  $?
+  584  ./nmap-parser.sh
+  585  [[ "fichero1" =- 1$ ]]
+  586  echo $?
+  587  [[ "fichero2" =- 1$ ]]
+  588  echo $?
+  589  [ 4 -lt 10 -a "texto" = "texto" ]
+  590  echo $?
+  591  [ 4 -lt 10 -a "texto" = "text2" ]
+  592  echo $?
+  593  [ 4 -lt 10 -o "texto" = "text2" ]
+  594  echo $?
+  595  [ 4 -lt 1 -o "texto" = "texto" ]
+  596  echo $?
+  597  [ 4 -lt 1 -o "texto" = "texto2" ]
+  598  echo $?
+  599  [ 4 -lt 10 ]
+  600  echo $?
+  601  [ ! 4 -lt 10 ]
+  602  echo $?
+  603  [[ 4 -lt 1 && "texto" = "texto2" ]]
+  604  [[ 4 -lt 1 || "texto" = "texto2" ]]
+  605  ls
+  606  nano if_sentencia.sh
+  607  nano if_sentencia2.sh
+  608  ls
+  609  clear
+  610  ./nmap-parser.sh
+  611  clear
+  612  ls
+  613  mkdir ../09-bucle-for && cp nmap-parser.sh ../09-bucle-for
+  614  ls
+  615  cd ..
+  616  ls
+  617  cd 09-bucle-for
+  618  ls
+  619  subl for_test.sh
+  620  chmod 775 for_test.sh
+  621  ./for_test.sh
+  622  for i in 1 2 3 4 5; do echo $1, done
+  623  ./for_test.sh
+  624  history
+  625  less history
+  626  less | history
+  627  cd
+  628  ls
+  629  history > Seccion_17.txt
+  630  ls
+  631  nano Seccion_17.txt
+  632  ls
+  633  cd 10-bucle-while
+  634  ls
+  635  clear
+  636  subl while_test.sh
+  637  chmod 775 while_test.sh
+  638  ./while_test.sh
+  639  clear
+  640  ./while_test.sh
+  641  ls
+  642  subl nmap-parser.sh
+  643  ./nmap-parser.sh
+  644  firefox resultados_nmap.html 
+  645  rm XX*
+  646  rm xx*
+  647  ./nmap-parser.sh
+  648  firefox resultados_nmap.html 
+  649  ls
+  650  ./nmap-parser.sh
+  651  firefox resultados_nmap.html 
+  652  ./nmap-parser.sh
+  653  firefox resultados_nmap.html 
+  654  clear
+  655  ./nmap-parser.sh
+  656  firefox resultados_nmap.html 
+  657  ./nmap-parser.sh
+  658  firefox resultados_nmap.html 
+  659  ./nmap-parser.sh
+  660  firefox resultados_nmap.html 
+  661  clera
+  662  cloear
+  663  clear
+  664  cp 10-bucle-while 11-bucle-until 
+  665  cp /10-bucle-while 11-bucle-until 
+  666  ls
+  667  cp ./10-bucle-while/ 11-bucle-until 
+  668  cp -r ./10-bucle-while/ 11-bucle-until 
+  669  ls
+  670  cd 11-bucle-until
+  671  ls
+  672  rm resultados_nmap.html salida_nmap.raw while_test.sh xx00
+  673  ls
+  674  subl antil_test.sh
+  675  chmod 775 antil_test.sh
+  676  ./antil_test.sh
+  677  ls
+  678  subl nmap-parser.sh
+  679  firefox nmap-parser.sh
+  680  subl nmap-parser.sh
+  681  ./ nmap-parser.sh
+  682  chmod 775nmap-parser.sh
+  683  chmod 775 nmap-parser.sh
+  684  ./ nmap-parser.sh
+  685  chmod 777 nmap-parser.sh
+  686  ./ nmap-parser.sh
+  687  ./nmap-parser.sh
+  688  cd ..
+  689  ls
+  690  cd ..
+  691  ls

@@ -113,5 +113,29 @@
             tone: 'amber',
             href: 'secciones/seccion15.html',
         },
+        {
+            id: 'seccion16',
+            number: 16,
+            title: 'Introducción a Shell Script',
+            summary: 'Qué es un shell script, shebang y comentarios, el proyecto nmap-parser, variables, constantes, here documents, funciones, parámetros y variables locales.',
+            tone: 'orange',
+            href: 'secciones/seccion16.html',
+        },
+        {
+            id: 'seccion17',
+            number: 17,
+            title: 'Shell Script: Control de Flujo',
+            summary: 'if y test, [[ ]], AND/OR/NOT, exit, bucles for, while y until, break y continue, case y el proyecto final.',
+            tone: 'red',
+            href: 'secciones/seccion17.html',
+        },
+        {
+            id: 'seccion18',
+            number: 18,
+            title: 'Shell Script: Otros Componentes Importantes',
+            summary: 'read, argumentos del script, $@ y shift, source, arrays, operadores && y || y el código del proyecto final.',
+            tone: 'blue',
+            href: 'secciones/seccion18.html',
+        },
     ];
 })(window.LinuxGuide);

@@ -1,0 +1,211 @@
+  534  echo "AQUI EMPIEZA LAS SECCION 17"
+  535  clear
+  536  man bash
+  537  mkdir shell_scripts
+  538  cd shell_scripts/
+  539  cd
+  540  sudo apt install sublime
+  541  subline
+  542  sublime
+  543  sublime texty
+  544  sublime text
+  545  sublime_text
+  546  subl
+  547  cd shell_scripts/
+  548  subl
+  549  subl hola_mundo.sh
+  550  ls
+  551  cat hola_mundo.sh 
+  552  ls
+  553  hola_mundo.sh
+  554  echo $PATH
+  555  ls
+  556  ./hola_mundo.sh
+  557  ls -lah hola_mundo.sh 
+  558  chmod 755 hola_mundo.sh 
+  559  ls -lah hola_mundo.sh 
+  560  ./hola_mundo.sh
+  561  clear
+  562  cd
+  563  sudo apt install nmap
+  564  clear
+  565  cd shell_scripts/
+  566  subl nmap-parser.sh
+  567  chmod 775 nmap-parser.sh
+  568  ./nmap-parser.sh
+  569  ./nmap-parser.sh > resultados_nmap.html
+  570  firefox resultados_nmap.html 
+  571  echo "hola"
+  572  echo "hola
+  573  que
+  574  tal
+  575  como estas
+  576  tu?
+  577  "
+  578  ./nmap-parser.sh
+  579  ./nmap-parser.sh > resultados_nmap.html
+  580  firefox resultados_nmap.html 
+  581  clear
+  582  ls
+  583  mkdir 01-comenzando_el_proyecto
+  584  ls
+  585  mv hola_mundo.sh nmap-parser.sh  resultados_nmap.html 01-comenzando_el_proyecto/
+  586  ls
+  587  ls -la 01-comenzando_el_proyecto/
+  588  ls
+  589  mkdir 02-variables
+  590  ls
+  591  variable1="valor de prueba"
+  592  echo $variable1
+  593  ls
+  594  cd 01-comenzando_el_proyecto/
+  595  ls
+  596  cp nmap-parser.sh ../02-variables/
+  597  ls
+  598  cd ../02-variables/
+  599  ls
+  600  subl nmap-parser.sh 
+  601  ./nmap-parser.sh 
+  602  echo $variable1 
+  603  echo $variable2
+  604  varaible= "valor"
+  605  _variable="valor"
+  606  _varaible= "valor"
+  607  _varaible="valor"
+  608  varai-ble="valor"
+  609  var=hola
+  610  $var
+  611  echo $var
+  612  var="mi usuario es: $USER"
+  613  echo $var
+  614  a=78 b="hola que tal"
+  615  echo $a
+  616  echo $b
+  617  ls
+  618  subl nmap-parser.sh 
+  619  cd
+  620  ls
+  621  cd Repositorios/
+  622  ls
+  623  cd CRS-UDY/
+  624  ls
+  625  cd Linux/
+  626  ls
+  627  cd
+  628  ls
+  629  cd shell_scripts/
+  630  ls
+  631  mkdir 03-contantes
+  632  ls
+  633  ls -l 02-variables/
+  634  cp 02-variables/nmap-parser.sh 03-contantes/
+  635  ls
+  636  ls -l 03-contantes/
+  637  cd 03
+  638  cd 03-contantes/
+  639  ls
+  640  subl nmap-parser.sh 
+  641  declare -r CONSTANTE="valor de prueba"
+  642  echo CONSTANTE
+  643  CONTANTE="nuevo valor"
+  644  CONSTANTE="nuevo valor"
+  645  date
+  646  ./nmap-parser.sh 
+  647  ls
+  648  nmap-parser.sh > resultado_nmap.html
+  649  ls
+  650  firefox resultado_nmap.html 
+  651  ls
+  652  rm resultado_nmap.html 
+  653  ls
+  654  cat nmap-parser.sh 
+  655  nmap-parser.sh > resultado_nmap.html
+  656  ls
+  657  rm resultado_nmap.html 
+  658  ls
+  659  ./nmap-parser.sh > resultado_nmap.html
+  660  firefox resultado_nmap.html 
+  661  clear
+  662  cd ..
+  663  ls
+  664  04-here_documents
+  665  mkdir 04-here_documents
+  666  ls
+  667  cp 03-contantes/nmap-parser.sh 04-here_documents/
+  668  cd 04-here_documents/
+  669  ls
+  670  subl nmap-parser.sh 
+  671  cat << EOF
+Esto es la primera linea
+Esto es la segunda linea
+$USER
+EOF
+
+  672  echo "
+  673  cat << EOF
+"Este texto esta entre comillas"
+EOF
+
+  674  ftp -n
+  675  nano script_ftp.sh
+  676  chmod 775 script_ftp.sh 
+  677  ./script_ftp.sh 
+  678  nano script_ftp.sh 
+  679  ./script_ftp.sh 
+  680  ls
+  681  subl nmap-parser.sh 
+  682  ./nmap-parser.sh 
+  683  ./nmap-parser.sh > resultado_nmap.html
+  684  firefox resultado_nmap.html 
+  685  nano nmap-parser.sh
+  686  ./nmap-parser.sh > resultado_nmap.html
+  687  firefox resultado_nmap.html 
+  688  clear
+  689  cd ..
+  690  ls
+  691  mkdir [05..07]
+  692  ls
+  693  mkdir [05...07]
+  694  ls
+  695  rm '[05..07]'/
+  696  rm -rdf '[05..07]'/
+  697  rm -rdf '[05...07]'/
+  698  ls
+  699  mkdir 05-funciones
+  700  ls
+  701  cp 04-here_documents/nmap-parser.sh 05-funciones/
+  702  ls
+  703  cd 05-funciones/
+  704  ls
+  705  subl nmap-parser.sh 
+  706  ./nmap-parser.sh 
+  707  comandonuevo () { echo "esto es un comando nuevo"; }
+  708  comandonuevo
+  709  type comandonuevo
+  710* 
+  711  ./nmap-parser.sh 
+  712  cat salida.raw 
+  713  firefox resultados_nmap.html 
+  714  cd ..
+  715  ls
+  716  mkdir 06-parametros_y_argumentos
+  717  cp 05-funciones/nmap-parser.sh 06-parametros_y_argumentos/
+  718  ls
+  719  cd 06-parametros_y_argumentos/
+  720  ls
+  721  subl nmap-parser.sh 
+  722  ./nmap-parser.sh 
+  723  cat salida_nmap.raw 
+  724  cd ..
+  725  ls
+  726  mkdir 07-variables_locales
+  727  cp 06-parametros_y_argumentos/nmap-parser.sh 07-variables_locales/
+  728  cd 07-variables_locales/
+  729  ls
+  730  subl nmap-parser.sh 
+  731  ./nmap-parser.sh 
+  732  clear
+  733  ./nmap-parser.sh 
+  734  cd ..
+  735  ls
+  736  history > Seccion17.txt

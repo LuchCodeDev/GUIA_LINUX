@@ -14,6 +14,7 @@
         mount(ctx) {
             if (!ctx || !ctx.toc || !ctx.toc.items.length) return;
             const { main, toc, current, prev, next } = ctx;
+            const secHref = ctx.hrefFor || ((s) => s.href);
             const ids = toc.items.map((i) => i.id);
             const cards = ids.map((id) => document.getElementById(id));
             const links = [...toc.group.querySelectorAll('[data-toc-link]')];
@@ -38,7 +39,7 @@
                 if (j >= 0 && j < ids.length) return { href: '#' + ids[j], dir: dir < 0 ? '← Tema anterior' : 'Tema siguiente →', name: topicTitle(j) };
                 const sec = dir < 0 ? prev : next;
                 if (!sec) return null;
-                return { href: LG.url(sec.href), dir: dir < 0 ? '← Sección anterior' : 'Siguiente sección →', name: 'Sección ' + sec.number + ' — ' + sec.title };
+                return { href: LG.url(secHref(sec)), dir: dir < 0 ? '← Sección anterior' : 'Siguiente sección →', name: 'Sección ' + sec.number + ' — ' + sec.title };
             }
 
             function paintNav(btn, t) {
@@ -52,7 +53,7 @@
                     a.classList.toggle('is-active', k === i);
                     if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
                 });
-                path.replaceChildren('~/seccion' + (current ? current.number : '') + '/', h('b', {}, ids[i]));
+                path.replaceChildren((ctx.mode === 'ejercicios' ? '~/ejercicios/seccion' : '~/seccion') + (current ? current.number : '') + '/', h('b', {}, ids[i]));
                 count.textContent = String(i + 1).padStart(2, '0') + ' / ' + total;
                 if (lead) lead.hidden = i !== 0;
 

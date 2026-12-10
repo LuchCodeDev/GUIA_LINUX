@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicios · Sección 9 · Procesos en Linux — Linux Core Engine</title>
+    <meta name="description" content="Ejercicios con solución de la sección 9: Procesos en Linux.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion9" data-mode="ejercicios" data-root="../">
+
+    <!-- Ejercicios generados: un tema por tarjeta. Las soluciones van en <details>. -->
+    <main id="content" class="content">
+        <section id="ej-procesos" class="card" data-toc>
+            <h2 class="card__title">1. Procesos en Linux</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion9.html#procesos"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-procesos-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra el PID de tu shell actual y el de su proceso padre.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo $$
+<span class="o">2841</span>
+<span class="p">$</span> echo $PPID
+<span class="o">2830</span></pre><p class="ex__exp"><code>$$</code> es el PID de la shell; <code>$PPID</code> el de su padre (la terminal).</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-procesos-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra el árbol de procesos del sistema y localiza tu shell.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> pstree -p | less
+<span class="c"># o</span>
+<span class="p">$</span> ps -ef --forest | less</pre><p class="ex__exp">Todos los procesos descienden del PID 1 (systemd).</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-procesos-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Qué proceso tiene el PID 1 en tu sistema?</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ps -p 1 -o pid,comm
+<span class="o">  PID COMMAND</span>
+<span class="o">    1 systemd</span></pre><p class="ex__exp">Ubuntu, Arch y Fedora usan systemd como proceso init.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-ps" class="card" data-toc>
+            <h2 class="card__title">2. Visualización estática de procesos: ps</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion9.html#ps"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-ps-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra los procesos de tu terminal actual.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ps</pre><p class="ex__exp">Sin opciones, <code>ps</code> solo muestra los procesos de la terminal actual.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ps-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra todos los procesos del sistema con su usuario, CPU y memoria.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ps aux</pre><p class="ex__exp">Sintaxis BSD: <code>a</code> de todos los usuarios, <code>u</code> formato de usuario, <code>x</code> también sin terminal.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ps-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Busca todos los procesos de <code>bash</code> sin que aparezca el propio <code>grep</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ps aux | grep [b]ash
+<span class="c"># alternativa:</span>
+<span class="p">$</span> pgrep -a bash</pre><p class="ex__exp">El truco <code>[b]ash</code> hace que el patrón no coincida con la línea del propio grep.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ps-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra solo PID, usuario, %CPU y comando, ordenados por uso de CPU.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ps -eo pid,user,%cpu,comm --sort=-%cpu | head</pre><p class="ex__exp"><code>-o</code> elige columnas y <code>--sort=-campo</code> ordena de mayor a menor.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ps-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Cuenta cuántos procesos está ejecutando cada usuario.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ps -eo user= | sort | uniq -c | sort -rn</pre><p class="ex__exp"><code>user=</code> quita la cabecera de la columna.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-top" class="card" data-toc>
+            <h2 class="card__title">3. Visualización dinámica de procesos: top</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion9.html#top"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-top-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Abre <code>top</code> y ordena los procesos por memoria y después por CPU.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> top
+<span class="c"># M → ordenar por memoria</span>
+<span class="c"># P → ordenar por CPU</span>
+<span class="c"># q → salir</span></pre><p class="ex__exp">Pulsa <code>h</code> dentro de top para ver la ayuda.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-top-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra en <code>top</code> solo los procesos de tu usuario.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> top -u $USER
+<span class="c"># o dentro de top pulsa u y escribe el usuario</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-top-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Instala y abre <code>htop</code> en tu distribución.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> sudo apt install htop
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> sudo pacman -S htop
+<span class="c"># Fedora</span>
+<span class="p">$</span> sudo dnf install htop
+<span class="p">$</span> htop</pre><p class="ex__exp"><code>htop</code> es más visual: permite usar el ratón, filtrar (F4) y matar procesos (F9).</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-top-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Guarda una captura de <code>top</code> (una sola iteración) en un fichero.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> top -b -n 1 &gt; top.txt
+<span class="p">$</span> head -n 15 top.txt</pre><p class="ex__exp"><code>-b</code> modo batch (sin interfaz), <code>-n 1</code> una sola actualización.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-interrupcion" class="card" data-toc>
+            <h2 class="card__title">4. Interrupción de procesos</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion9.html#interrupcion"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-interrupcion-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ejecuta <code>ping localhost</code> y detenlo de forma definitiva.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ping localhost
+<span class="o">^C</span></pre><p class="ex__exp"><code>Ctrl + C</code> envía SIGINT y termina el proceso.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-interrupcion-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ejecuta <code>sleep 300</code> y suspéndelo sin terminarlo. Comprueba su estado.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sleep 300
+<span class="o">^Z</span>
+<span class="o">[1]+  Stopped                 sleep 300</span>
+<span class="p">$</span> jobs</pre><p class="ex__exp"><code>Ctrl + Z</code> envía SIGTSTP: el proceso queda pausado, no cerrado.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-interrupcion-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ejecuta <code>cat</code> (que espera texto) y termínalo indicando fin de entrada, sin usar Ctrl + C.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cat
+<span class="o">hola</span>
+<span class="o">hola</span>
+<span class="o">^D</span></pre><p class="ex__exp"><code>Ctrl + D</code> envía fin de fichero (EOF): <code>cat</code> termina de forma normal.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-background" class="card" data-toc>
+            <h2 class="card__title">5. Procesos en segundo plano: &amp;, jobs, fg y bg</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion9.html#background"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-background-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lanza <code>sleep 200</code> directamente en segundo plano y muestra los trabajos.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sleep 200 &amp;
+<span class="o">[1] 3510</span>
+<span class="p">$</span> jobs</pre><p class="ex__exp"><code>&amp;</code> al final lanza el proceso en segundo plano y te devuelve el prompt.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-background-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Suspende un <code>sleep 500</code>, reanúdalo en segundo plano y después tráelo al primer plano.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sleep 500
+<span class="o">^Z</span>
+<span class="p">$</span> bg %1
+<span class="p">$</span> jobs
+<span class="p">$</span> fg %1</pre><p class="ex__exp"><code>bg</code> continúa un trabajo pausado en segundo plano; <code>fg</code> lo trae al primer plano.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-background-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lanza tres <code>sleep</code> en segundo plano y trae al primer plano solo el segundo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sleep 100 &amp; sleep 200 &amp; sleep 300 &amp;
+<span class="p">$</span> jobs
+<span class="p">$</span> fg %2</pre><p class="ex__exp"><code>%N</code> hace referencia al número de trabajo, no al PID.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-background-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lanza un proceso que siga funcionando aunque cierres la terminal.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> nohup ping localhost &gt; ping.log 2&gt;&amp;1 &amp;
+<span class="c"># o, tras lanzarlo:</span>
+<span class="p">$</span> disown -h %1</pre><p class="ex__exp"><code>nohup</code> ignora la señal SIGHUP que se envía al cerrar la terminal.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-senales" class="card" data-toc>
+            <h2 class="card__title">6. Señales (signals) y kill</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion9.html#senales"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-senales-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lista todas las señales disponibles.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> kill -l</pre><p class="ex__exp">Las más usadas: 1 SIGHUP, 2 SIGINT, 9 SIGKILL, 15 SIGTERM, 19 SIGSTOP, 18 SIGCONT.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-senales-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lanza <code>sleep 1000 &amp;</code> y termínalo de forma ordenada con su PID.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sleep 1000 &amp;
+<span class="o">[1] 4021</span>
+<span class="p">$</span> kill 4021</pre><p class="ex__exp">Sin opciones, <code>kill</code> envía SIGTERM (15): pide al proceso que termine limpiamente.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-senales-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Pausa y reanuda un proceso en segundo plano usando señales.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sleep 1000 &amp;
+<span class="p">$</span> kill -STOP %1
+<span class="p">$</span> jobs
+<span class="p">$</span> kill -CONT %1</pre><p class="ex__exp">SIGSTOP no puede ser ignorada por el proceso.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-senales-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Termina todos los procesos <code>sleep</code> de tu usuario con un solo comando.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> killall sleep
+<span class="c"># o</span>
+<span class="p">$</span> pkill sleep</pre><p class="ex__exp"><code>killall</code> usa el nombre exacto; <code>pkill</code> admite patrones.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-senales-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Cuándo usar <code>kill -9</code>? Mata un proceso que no responde y explica el riesgo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> kill -9 4021
+<span class="c"># equivalente: kill -SIGKILL 4021</span></pre><p class="ex__exp">SIGKILL lo detiene el kernel sin dar al proceso la oportunidad de guardar datos ni limpiar. Úsalo solo si SIGTERM no funciona.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-init" class="card" data-toc>
+            <h2 class="card__title">7. Init, demonios y servicios</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion9.html#init"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-init-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Comprueba qué sistema de init usa tu distribución.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ps -p 1 -o comm=
+<span class="o">systemd</span>
+<span class="p">$</span> ls -l /sbin/init</pre><p class="ex__exp"><code>/sbin/init</code> suele ser un enlace a systemd.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-init-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lista los servicios que están en ejecución ahora mismo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> systemctl list-units --type=service --state=running</pre><p class="ex__exp">Los demonios suelen terminar en <code>d</code>: <code>sshd</code>, <code>crond</code>, <code>systemd-journald</code>…</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-init-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra cuánto tardó el arranque y qué servicios fueron los más lentos.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> systemd-analyze
+<span class="p">$</span> systemd-analyze blame | head</pre><p class="ex__exp">Útil para optimizar el tiempo de arranque.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-servicios" class="card" data-toc>
+            <h2 class="card__title">8. Gestión de servicios: init.d, systemctl y service</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion9.html#servicios"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-servicios-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra el estado del servicio SSH de tu distribución.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> systemctl status ssh
+<span class="c"># Arch / Fedora</span>
+<span class="p">$</span> systemctl status sshd</pre><p class="ex__exp">El nombre del servicio cambia según la distribución.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-servicios-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Reinicia el servicio de cron de tu distribución.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> sudo systemctl restart cron
+<span class="c"># Arch (paquete cronie)</span>
+<span class="p">$</span> sudo systemctl restart cronie
+<span class="c"># Fedora</span>
+<span class="p">$</span> sudo systemctl restart crond</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-servicios-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Haz que SSH arranque automáticamente al iniciar el sistema y arráncalo ya.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo systemctl enable --now sshd
+<span class="c"># (en Ubuntu: ssh)</span>
+<span class="p">$</span> systemctl is-enabled sshd</pre><p class="ex__exp"><code>enable</code> = al arrancar; <code>--now</code> = además lo inicia en este momento.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-servicios-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra los últimos 20 mensajes del log del servicio SSH y síguelo en tiempo real.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> journalctl -u sshd -n 20 -f</pre><p class="ex__exp"><code>-u</code> filtra por unidad, <code>-n</code> número de líneas, <code>-f</code> sigue el log.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-arranque" class="card" data-toc>
+            <h2 class="card__title">9. Las 6 etapas del proceso de arranque de Linux</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion9.html#arranque"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-arranque-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ordena las 6 etapas del arranque: kernel, BIOS/UEFI, init (systemd), MBR/GPT, runlevel/target, bootloader (GRUB).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com"># 1. BIOS / UEFI</span>
+<span class="sh-com"># 2. MBR / GPT</span>
+<span class="sh-com"># 3. Bootloader (GRUB)</span>
+<span class="sh-com"># 4. Kernel</span>
+<span class="sh-com"># 5. Init (systemd)</span>
+<span class="sh-com"># 6. Runlevel / target</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-arranque-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra los mensajes del kernel del arranque actual.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo dmesg | less
+<span class="p">$</span> journalctl -k -b</pre><p class="ex__exp"><code>-b</code> limita al arranque actual; <code>-b -1</code> al anterior.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-arranque-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra el *target* (equivalente al runlevel) por defecto de tu sistema.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> systemctl get-default
+<span class="o">graphical.target</span></pre><p class="ex__exp"><code>multi-user.target</code> ≈ runlevel 3 (sin entorno gráfico); <code>graphical.target</code> ≈ runlevel 5.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-arranque-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Configura que el sistema arranque sin entorno gráfico y revierte el cambio.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo systemctl set-default multi-user.target
+<span class="p">$</span> sudo systemctl set-default graphical.target</pre><p class="ex__exp">Útil en servidores para ahorrar recursos.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-apagado" class="card" data-toc>
+            <h2 class="card__title">10. Apagado del sistema: halt, poweroff, reboot y shutdown</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion9.html#apagado"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-apagado-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Programa el apagado del equipo dentro de 10 minutos con un mensaje y cancélalo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo shutdown -h +10 "Mantenimiento en 10 minutos"
+<span class="p">$</span> sudo shutdown -c</pre><p class="ex__exp"><code>-h</code> apagar, <code>-r</code> reiniciar, <code>-c</code> cancelar.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-apagado-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Programa un reinicio a las 23:30.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo shutdown -r 23:30</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-apagado-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra el historial de reinicios y apagados del sistema.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> last -x reboot shutdown | head</pre><p class="ex__exp"><code>last</code> lee <code>/var/log/wtmp</code>.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-prioridad" class="card" data-toc>
+            <h2 class="card__title">11. Cambio de prioridad: nice, renice y taskset</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion9.html#prioridad"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-prioridad-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lanza <code>sleep 500</code> con la prioridad más baja posible.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> nice -n 19 sleep 500 &amp;
+<span class="p">$</span> ps -o pid,ni,comm -p $!</pre><p class="ex__exp">El valor *nice* va de −20 (máxima prioridad) a 19 (mínima). <code>$!</code> es el PID del último proceso en segundo plano.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-prioridad-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Cambia la prioridad de un proceso ya en ejecución a 10.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> renice -n 10 -p 5120</pre><p class="ex__exp">Un usuario normal solo puede <strong>bajar</strong> la prioridad (subir el número). Para valores negativos se necesita sudo.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-prioridad-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lanza un proceso con prioridad −5.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo nice -n -5 sleep 500 &amp;</pre><p class="ex__exp">Las prioridades altas (negativas) requieren privilegios.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-prioridad-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra en qué CPUs puede ejecutarse tu shell y lanza un proceso fijado a la CPU 0.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> nproc
+<span class="p">$</span> taskset -p $$
+<span class="p">$</span> taskset -c 0 sleep 500 &amp;</pre><p class="ex__exp"><code>taskset</code> fija la afinidad de CPU de un proceso.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-retos" class="card" data-toc>
+            <h2 class="card__title">12. Retos de la sección</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion9.html#cheatsheet"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-retos-1" data-level="2">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lanza 3 procesos <code>sleep</code> en segundo plano, muestra sus PID y termínalos todos con una sola orden usando <code>jobs</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sleep 600 &amp; sleep 600 &amp; sleep 600 &amp;
+<span class="p">$</span> jobs -p
+<span class="p">$</span> kill $(jobs -p)</pre><p class="ex__exp"><code>jobs -p</code> muestra solo los PID de los trabajos.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-2" data-level="3">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Encuentra el proceso que más CPU consume y baja su prioridad al mínimo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> pid=$(ps -eo pid --sort=-%cpu | sed -n 2p)
+<span class="p">$</span> sudo renice -n 19 -p $pid</pre><p class="ex__exp">Se toma la segunda línea (la primera es la cabecera).</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un servicio de systemd de usuario que escriba la fecha cada minuto en <code>~/latido.log</code> (con timer).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> mkdir -p ~/.config/systemd/user
+<span class="c"># ~/.config/systemd/user/latido.service</span>
+<span class="o">[Service]</span>
+<span class="o">ExecStart=/bin/sh -c 'date &gt;&gt; %h/latido.log'</span>
+<span class="c"># ~/.config/systemd/user/latido.timer</span>
+<span class="o">[Timer]</span>
+<span class="o">OnCalendar=*:0/1</span>
+<span class="o">[Install]</span>
+<span class="o">WantedBy=timers.target</span>
+<span class="p">$</span> systemctl --user daemon-reload
+<span class="p">$</span> systemctl --user enable --now latido.timer</pre><p class="ex__exp">Los timers de systemd son la alternativa moderna a cron. <code>%h</code> es el home del usuario.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-cuestionario" class="card" data-toc>
+            <h2 class="card__title">13. Cuestionario de la sección</h2>
+            <p>Elige una respuesta en cada pregunta: verás al instante si es correcta y por qué. Tus respuestas se guardan en este navegador.</p>
+            <div class="ex-toolbar">
+                <div class="quiz-score" data-quiz-score></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-quiz-reset><i class="fas fa-rotate-left" aria-hidden="true"></i><span class="btn__label">Reintentar</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion9.html"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="quiz" data-quiz>
+                <li class="quiz__q" data-quiz-id="q1" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">01</span> ¿Qué proceso tiene el PID 1 en Ubuntu, Arch y Fedora?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>kernel</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>init.d</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>systemd</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>bash</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q2" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">02</span> ¿Qué señal envía <code>kill PID</code> por defecto?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>SIGINT (2)</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>SIGKILL (9)</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>SIGTERM (15)</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>SIGHUP (1)</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>SIGTERM pide al proceso que termine limpiamente.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q3" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">03</span> ¿Qué hace <code>Ctrl + Z</code> sobre un proceso en primer plano?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Lo reinicia</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Lo pasa a segundo plano en ejecución</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Lo suspende (pausa)</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Lo termina</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Después puedes usar <code>bg</code> o <code>fg</code>.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q4" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">04</span> ¿Cómo lanzas un comando directamente en segundo plano?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>jobs comando</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>nohup</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>bg comando</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>comando &amp;</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q5" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">05</span> ¿Qué valor *nice* da la prioridad MÁS BAJA?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>10</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>19</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>-20</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>0</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>El rango va de -20 (más prioridad) a 19 (menos).</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q6" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">06</span> ¿Qué hace <code>systemctl enable --now sshd</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Solo lo activa para el próximo arranque</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Lo desinstala</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Solo lo arranca ahora</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Lo activa en el arranque y lo inicia ahora</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q7" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">07</span> ¿Cuál es el nombre del servicio SSH en Ubuntu?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>sshd</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>openssh</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>ssh</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>secure-shell</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>En Arch y Fedora se llama <code>sshd</code>.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q8" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">08</span> ¿Qué comando muestra los procesos en tiempo real?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>pgrep</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>jobs</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>top</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>ps</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>ps</code> es una foto estática; <code>top</code> (o <code>htop</code>) se actualiza continuamente.</p>
+                </li>
+            </ol>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para la navegación y para guardar tu progreso.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/services/sound.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/exercises.js"></script>
+    <script defer src="../assets/js/data/search-index.js"></script>
+    <script defer src="../assets/js/components/search.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicios · Sección 10 · Networking en Linux — Linux Core Engine</title>
+    <meta name="description" content="Ejercicios con solución de la sección 10: Networking en Linux.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion10" data-mode="ejercicios" data-root="../">
+
+    <!-- Ejercicios generados: un tema por tarjeta. Las soluciones van en <details>. -->
+    <main id="content" class="content">
+        <section id="ej-interfaces" class="card" data-toc>
+            <h2 class="card__title">1. Interfaces de red</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion10.html#interfaces"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-interfaces-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lista las interfaces de red de tu equipo y su estado.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ip link
+<span class="c"># forma corta:</span>
+<span class="p">$</span> ip l</pre><p class="ex__exp"><code>lo</code> es la interfaz de loopback; las Ethernet suelen llamarse <code>ens33</code>, <code>enp0s3</code>…</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-interfaces-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra solo los nombres de las interfaces, uno por línea.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls /sys/class/net
+<span class="o">ens33  lo</span></pre><p class="ex__exp">Cada interfaz aparece como un directorio en <code>/sys/class/net</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-interfaces-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra las estadísticas de paquetes y errores de tu interfaz principal.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ip -s link show dev ens33</pre><p class="ex__exp">Si hay muchos <code>errors</code> o <code>dropped</code>, puede haber problemas de cable o de driver.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-interfaces-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Desactiva y vuelve a activar la interfaz principal (en una máquina virtual, no por SSH).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo ip link set ens33 down
+<span class="p">$</span> ip l show ens33
+<span class="p">$</span> sudo ip link set ens33 up</pre><p class="ex__exp">Si lo haces por SSH sobre esa interfaz, perderás la conexión.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-ip" class="card" data-toc>
+            <h2 class="card__title">2. Direcciones IP</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion10.html#ip"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-ip-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra tu dirección IPv4 y su máscara.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ip -4 a
+<span class="o">    inet 192.168.214.176/24 brd 192.168.214.255 ...</span></pre><p class="ex__exp"><code>/24</code> equivale a la máscara <code>255.255.255.0</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ip-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra solo las direcciones IP de forma resumida.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ip -br a
+<span class="o">lo     UNKNOWN  127.0.0.1/8 ::1/128</span>
+<span class="o">ens33  UP       192.168.214.176/24</span></pre><p class="ex__exp"><code>-br</code> (*brief*) da una línea por interfaz.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ip-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Cuántas direcciones útiles tiene una red <code>/24</code>? ¿Y una <code>/26</code>?</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com"># /24 → 2^(32-24) = 256 direcciones − 2 (red y broadcast) = 254 hosts</span>
+<span class="sh-com"># /26 → 2^(32-26) = 64 − 2 = 62 hosts</span></pre><p class="ex__exp">Se restan la dirección de red y la de broadcast.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ip-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Añade temporalmente una segunda IP a tu interfaz y elimínala después.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo ip a add 192.168.214.188/24 dev ens33
+<span class="p">$</span> ip -br a
+<span class="p">$</span> sudo ip a del 192.168.214.188/24 dev ens33</pre><p class="ex__exp">El cambio desaparece al reiniciar.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ip-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Configura una IP adicional de forma <strong>permanente</strong> con NetworkManager.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> nmcli connection show
+<span class="p">$</span> sudo nmcli connection modify "Wired connection 1" +ipv4.addresses 192.168.214.188/24
+<span class="p">$</span> sudo nmcli connection up "Wired connection 1"</pre><p class="ex__exp">NetworkManager se usa en Fedora, en Ubuntu Desktop y suele usarse en Arch. Ubuntu Server usa netplan.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-broadcast" class="card" data-toc>
+            <h2 class="card__title">3. Dirección de broadcast</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion10.html#broadcast"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-broadcast-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra la dirección de broadcast de tu red.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ip -4 a show ens33 | grep brd</pre><p class="ex__exp">Aparece después de <code>brd</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-broadcast-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Calcula la dirección de red y la de broadcast de <code>10.0.5.77/16</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com"># red:       10.0.0.0</span>
+<span class="sh-com"># broadcast: 10.0.255.255</span></pre><p class="ex__exp">Con <code>/16</code> los dos primeros octetos son la red; el broadcast pone todos los bits de host a 1.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-broadcast-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Instala <code>ipcalc</code> y comprueba tu cálculo anterior.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> sudo apt install ipcalc
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> sudo pacman -S ipcalc
+<span class="c"># Fedora</span>
+<span class="p">$</span> sudo dnf install ipcalc
+<span class="p">$</span> ipcalc 10.0.5.77/16</pre><p class="ex__exp"><code>ipcalc</code> muestra red, broadcast, máscara y rango de hosts.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-routing" class="card" data-toc>
+            <h2 class="card__title">4. Routing — Rutas y puerta de enlace</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion10.html#routing"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-routing-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra la tabla de rutas y tu puerta de enlace.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ip r
+<span class="o">default via 192.168.214.2 dev ens33 ...</span></pre><p class="ex__exp">La ruta <code>default</code> es la puerta de enlace.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-routing-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Averigua qué ruta y qué interfaz se usarían para llegar a <code>8.8.8.8</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ip route get 8.8.8.8
+<span class="o">8.8.8.8 via 192.168.214.2 dev ens33 src 192.168.214.176</span></pre><p class="ex__exp">Muy útil cuando hay varias interfaces o VPNs.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-routing-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Comprueba por cuántos routers pasan tus paquetes para llegar a <code>google.com</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> traceroute google.com
+<span class="c"># si los saltos salen como * * *, prueba con TCP:</span>
+<span class="p">$</span> sudo traceroute -T google.com</pre><p class="ex__exp">Instálalo con el paquete <code>traceroute</code> en las tres distribuciones.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-routing-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Añade una ruta para la red <code>10.10.0.0/16</code> a través de <code>192.168.214.3</code> y elimínala.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo ip route add 10.10.0.0/16 via 192.168.214.3
+<span class="p">$</span> ip r
+<span class="p">$</span> sudo ip route del 10.10.0.0/16</pre><p class="ex__exp">Las rutas estáticas indican a qué router enviar el tráfico de una red concreta.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-sniffers" class="card" data-toc>
+            <h2 class="card__title">5. Sniffers: Wireshark y tcpdump</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion10.html#sniffers"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-sniffers-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Captura 5 paquetes de tu interfaz principal con tcpdump.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo tcpdump -i ens33 -c 5</pre><p class="ex__exp"><code>-c N</code> se detiene tras N paquetes.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-sniffers-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Captura solo el tráfico DNS (puerto 53) mientras haces un <code>ping google.com</code> en otra terminal.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo tcpdump -i ens33 port 53</pre><p class="ex__exp">Los filtros de tcpdump (sintaxis BPF) permiten <code>host</code>, <code>port</code>, <code>tcp</code>, <code>udp</code>…</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-sniffers-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Guarda 100 paquetes en un fichero <code>.pcap</code> para abrirlo después en Wireshark.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo tcpdump -i ens33 -c 100 -w captura.pcap
+<span class="p">$</span> wireshark captura.pcap</pre><p class="ex__exp"><code>-w</code> guarda la captura en bruto; <code>-r</code> la lee.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-sniffers-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Permite a tu usuario capturar con Wireshark sin usar sudo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> sudo dpkg-reconfigure wireshark-common
+<span class="c"># en las tres:</span>
+<span class="p">$</span> sudo usermod -aG wireshark $USER
+<span class="c"># cierra sesión y vuelve a entrar</span></pre><p class="ex__exp">Ejecutar toda la interfaz gráfica como root es un riesgo innecesario.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-ping-nmap" class="card" data-toc>
+            <h2 class="card__title">6. Examinando la red: ping y nmap</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion10.html#ping-nmap"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-ping-nmap-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Envía 4 pings a tu puerta de enlace.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ping -c 4 $(ip r | awk '/default/ {print $3}')</pre><p class="ex__exp">La sustitución de comandos extrae la IP de la ruta por defecto.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ping-nmap-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Comprueba si tienes salida a Internet y si funciona la resolución DNS.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ping -c 2 8.8.8.8      # conectividad IP
+<span class="p">$</span> ping -c 2 google.com   # además DNS</pre><p class="ex__exp">Si el primero funciona y el segundo no, el problema es el DNS.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ping-nmap-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Descubre qué equipos están encendidos en tu red local sin escanear puertos.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo nmap -sn 192.168.214.0/24</pre><p class="ex__exp"><code>-sn</code> hace solo descubrimiento de hosts (*ping scan*). Escanea solo redes propias o con permiso.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ping-nmap-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escanea los puertos abiertos de tu propio equipo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo nmap -sS localhost</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ping-nmap-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Detecta la versión del servicio que escucha en el puerto 22 de tu equipo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo nmap -sV -p 22 localhost
+<span class="o">22/tcp open  ssh  OpenSSH 9.6 ...</span></pre><p class="ex__exp"><code>-sV</code> intenta identificar el software y su versión.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-dhcp-dns" class="card" data-toc>
+            <h2 class="card__title">7. DHCP y DNS</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion10.html#dhcp-dns"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-dhcp-dns-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra qué servidores DNS usa tu sistema.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cat /etc/resolv.conf
+<span class="c"># con systemd-resolved (Ubuntu, Fedora):</span>
+<span class="p">$</span> resolvectl status</pre><p class="ex__exp">En Ubuntu <code>resolv.conf</code> apunta a <code>127.0.0.53</code>, el resolvedor local.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-dhcp-dns-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Averigua la IP de <code>www.google.com</code> con dig, en formato corto.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> dig +short www.google.com</pre><p class="ex__exp"><code>dig</code> viene en <code>dnsutils</code> (Ubuntu), <code>bind</code> (Arch) o <code>bind-utils</code> (Fedora).</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-dhcp-dns-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Consulta los servidores de correo (registro MX) de <code>gmail.com</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> dig gmail.com MX +short</pre><p class="ex__exp">Otros tipos útiles: <code>A</code>, <code>AAAA</code>, <code>NS</code>, <code>TXT</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-dhcp-dns-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Resuelve un nombre usando un servidor DNS concreto, por ejemplo <code>1.1.1.1</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> dig @1.1.1.1 www.google.com +short</pre><p class="ex__exp">Sirve para comprobar si el problema está en tu DNS o en el dominio.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-dhcp-dns-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Haz que <code>miweb.local</code> resuelva a <code>127.0.0.1</code> solo en tu equipo y compruébalo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo "127.0.0.1 miweb.local" | sudo tee -a /etc/hosts
+<span class="p">$</span> getent hosts miweb.local
+<span class="p">$</span> ping -c 1 miweb.local</pre><p class="ex__exp"><code>/etc/hosts</code> se consulta antes que el DNS. <code>dig</code> no lo usa; <code>getent</code> sí.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-curl-wget" class="card" data-toc>
+            <h2 class="card__title">8. Descarga y subida de información: curl y wget</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion10.html#curl-wget"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-curl-wget-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Descarga la página <code>https://example.com</code> y guárdala como <code>pagina.html</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> curl -o pagina.html https://example.com
+<span class="c"># o</span>
+<span class="p">$</span> wget -O pagina.html https://example.com</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-curl-wget-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra solo las cabeceras HTTP de <code>https://example.com</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> curl -I https://example.com
+<span class="o">HTTP/2 200</span>
+<span class="o">content-type: text/html; charset=UTF-8</span>
+<span class="o">...</span></pre><p class="ex__exp"><code>-I</code> hace una petición HEAD.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-curl-wget-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Averigua tu IP pública desde la terminal.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> curl ifconfig.me
+<span class="p">$</span> curl -s https://api.ipify.org</pre><p class="ex__exp">Muestra la IP con la que te ven en Internet (la de tu router), no la de tu red local.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-curl-wget-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Descarga un fichero grande en segundo plano y consulta el progreso.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> wget -b https://releases.ubuntu.com/24.04/ubuntu-24.04-desktop-amd64.iso
+<span class="p">$</span> tail -f wget-log</pre><p class="ex__exp">Si se corta, <code>wget -c</code> continúa la descarga.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-curl-wget-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Envía datos JSON por POST a <code>https://httpbin.org/post</code> y muestra la respuesta.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> curl -X POST -H "Content-Type: application/json" \
+<span class="o">       -d '{"nombre":"ruben"}' https://httpbin.org/post</span></pre><p class="ex__exp"><code>-X</code> método, <code>-H</code> cabecera y <code>-d</code> cuerpo de la petición.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-ssh" class="card" data-toc>
+            <h2 class="card__title">9. Conexiones remotas: SSH</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion10.html#ssh"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-ssh-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Instala y arranca el servidor SSH en tu distribución.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> sudo apt install openssh-server
+<span class="p">$</span> sudo systemctl enable --now ssh
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> sudo pacman -S openssh
+<span class="p">$</span> sudo systemctl enable --now sshd
+<span class="c"># Fedora</span>
+<span class="p">$</span> sudo dnf install openssh-server
+<span class="p">$</span> sudo systemctl enable --now sshd</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ssh-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Conéctate por SSH a tu propio equipo y sal.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ssh $USER@localhost
+<span class="p">$</span> exit</pre><p class="ex__exp">La primera vez te pedirá confirmar la huella del servidor.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ssh-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un par de claves ed25519 y cópialas al servidor para entrar sin contraseña.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ssh-keygen -t ed25519
+<span class="p">$</span> ssh-copy-id usuario@192.168.1.103
+<span class="p">$</span> ssh usuario@192.168.1.103</pre><p class="ex__exp">La clave privada queda en <code>~/.ssh/id_ed25519</code> (permisos <code>600</code>) y la pública se añade a <code>~/.ssh/authorized_keys</code> del servidor.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ssh-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ejecuta un comando remoto sin abrir una sesión interactiva.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ssh usuario@192.168.1.103 "uptime; df -h /"</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ssh-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un alias <code>servidor</code> en <code>~/.ssh/config</code> con usuario, IP y puerto 2222.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># ~/.ssh/config</span>
+<span class="o">Host servidor</span>
+<span class="o">    HostName 192.168.1.103</span>
+<span class="o">    User usuario</span>
+<span class="o">    Port 2222</span>
+<span class="p">$</span> ssh servidor</pre><p class="ex__exp">Evita escribir los datos de conexión cada vez.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ssh-6" data-level="3">
+            <header class="ex__head"><span class="ex__num">06</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Copia <code>informe.pdf</code> al servidor y trae <code>/etc/hostname</code> del servidor con <code>scp</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> scp informe.pdf usuario@192.168.1.103:/home/usuario/
+<span class="p">$</span> scp usuario@192.168.1.103:/etc/hostname .</pre><p class="ex__exp"><code>scp</code> usa SSH para copiar; <code>rsync -avz</code> es mejor para carpetas grandes.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-ftp-sftp" class="card" data-toc>
+            <h2 class="card__title">10. Intercambio de ficheros: FTP y SFTP</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion10.html#ftp-sftp"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-ftp-sftp-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Conéctate por SFTP a tu propio equipo, lista el directorio remoto y sal.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sftp $USER@localhost
+<span class="o">sftp&gt; ls</span>
+<span class="o">sftp&gt; exit</span></pre><p class="ex__exp">SFTP usa el servidor SSH: no necesitas instalar nada más.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ftp-sftp-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Dentro de una sesión SFTP, sube <code>nota.txt</code> y descarga <code>.bashrc</code> con otro nombre.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code">sftp&gt; put nota.txt
+sftp&gt; get .bashrc bashrc_remoto
+sftp&gt; lls</pre><p class="ex__exp"><code>lls</code>, <code>lcd</code> y <code>lpwd</code> actúan sobre tu equipo local.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ftp-sftp-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Por qué se desaconseja FTP en redes no confiables? Compruébalo con tcpdump.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo tcpdump -i lo -A port 21
+<span class="c"># en otra terminal: ftp localhost</span>
+<span class="c"># verás USER y PASS en texto plano</span></pre><p class="ex__exp">FTP no cifra nada: usuario y contraseña viajan visibles. Usa SFTP o FTPS.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ftp-sftp-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Instala vsftpd y comprueba que escucha en el puerto 21.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> sudo apt install vsftpd
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> sudo pacman -S vsftpd &amp;&amp; sudo systemctl start vsftpd
+<span class="c"># Fedora</span>
+<span class="p">$</span> sudo dnf install vsftpd &amp;&amp; sudo systemctl start vsftpd
+<span class="p">$</span> ss -tln | grep :21</pre><p class="ex__exp">En Fedora puede que necesites abrir el puerto en firewalld.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-ss-netstat" class="card" data-toc>
+            <h2 class="card__title">11. Conexiones activas: ss y netstat</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion10.html#ss-netstat"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-ss-netstat-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra los puertos TCP que están escuchando en tu equipo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ss -tln</pre><p class="ex__exp"><code>-t</code> TCP, <code>-l</code> escuchando, <code>-n</code> sin resolver nombres.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ss-netstat-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra qué proceso está escuchando en cada puerto TCP y UDP.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo ss -tulpn</pre><p class="ex__exp"><code>-p</code> muestra el proceso; requiere sudo para ver los de otros usuarios.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ss-netstat-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Averigua qué programa usa el puerto 22.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo ss -ltnp 'sport = :22'
+<span class="c"># alternativa:</span>
+<span class="p">$</span> sudo lsof -i :22</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ss-netstat-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Cuenta cuántas conexiones TCP establecidas hay por cada dirección remota.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ss -tn state established | awk 'NR&gt;1 {split($4,a,":"); print a[1]}' | sort | uniq -c | sort -rn</pre><p class="ex__exp">La columna 4 es la dirección remota (en este formato de ss); se separa la IP del puerto.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-retos" class="card" data-toc>
+            <h2 class="card__title">12. Retos de la sección</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion10.html#cheatsheet"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-retos-1" data-level="2">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe una línea que muestre tu IP local, tu puerta de enlace y tu IP pública.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo "Local: $(ip -4 -br a show ens33 | awk '{print $3}') | Gateway: $(ip r | awk '/default/ {print $3}') | Pública: $(curl -s ifconfig.me)"</pre><p class="ex__exp">Combina <code>ip</code>, <code>awk</code>, <code>curl</code> y sustitución de comandos.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-2" data-level="3">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Diagnostica paso a paso por qué no carga una web: interfaz, IP, gateway, Internet, DNS y puerto.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ip -br link              # 1. ¿interfaz UP?
+<span class="p">$</span> ip -br a                 # 2. ¿tengo IP?
+<span class="p">$</span> ping -c 2 $(ip r | awk '/default/ {print $3}')   # 3. ¿llego al router?
+<span class="p">$</span> ping -c 2 8.8.8.8        # 4. ¿hay Internet?
+<span class="p">$</span> dig +short example.com   # 5. ¿resuelve el DNS?
+<span class="p">$</span> curl -I https://example.com   # 6. ¿responde la web?</pre><p class="ex__exp">Comprobar capa por capa permite encontrar el fallo exacto.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un túnel SSH para acceder desde tu puerto local 8080 a un servicio web que solo escucha en el puerto 80 del servidor.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ssh -L 8080:localhost:80 usuario@192.168.1.103
+<span class="c"># en otra terminal:</span>
+<span class="p">$</span> curl http://localhost:8080</pre><p class="ex__exp"><code>-L puerto_local:destino:puerto_destino</code> reenvía el tráfico cifrado por SSH.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-cuestionario" class="card" data-toc>
+            <h2 class="card__title">13. Cuestionario de la sección</h2>
+            <p>Elige una respuesta en cada pregunta: verás al instante si es correcta y por qué. Tus respuestas se guardan en este navegador.</p>
+            <div class="ex-toolbar">
+                <div class="quiz-score" data-quiz-score></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-quiz-reset><i class="fas fa-rotate-left" aria-hidden="true"></i><span class="btn__label">Reintentar</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion10.html"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="quiz" data-quiz>
+                <li class="quiz__q" data-quiz-id="q1" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">01</span> ¿Qué comando muestra las direcciones IP de las interfaces?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>ss -t</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>ip r</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>ip a</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>ip link set</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>ip r</code> muestra rutas; <code>ip a</code> direcciones.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q2" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">02</span> ¿Cuántos equipos (hosts útiles) admite una red <code>/24</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>24</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>256</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>254</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>255</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>256 direcciones menos la de red y la de broadcast.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q3" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">03</span> ¿Qué indica la ruta <code>default via 192.168.1.1</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>La dirección de broadcast</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>La IP del equipo</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>La puerta de enlace</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>El servidor DNS</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q4" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">04</span> ¿Qué fichero contiene los servidores DNS que usa el sistema?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>/etc/network</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>/etc/hosts</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>/etc/resolv.conf</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>/etc/dns</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>/etc/hosts</code> resuelve nombres localmente, antes que el DNS.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q5" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">05</span> ¿En qué paquete viene <code>dig</code> en Fedora?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>bind</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>dnsutils</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>net-tools</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>bind-utils</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Ubuntu: <code>dnsutils</code>; Arch: <code>bind</code>.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q6" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">06</span> ¿Por qué se prefiere SFTP a FTP?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Cifra la conexión (va sobre SSH)</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>No necesita usuario</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Usa el puerto 21</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Es más rápido</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>FTP envía usuario y contraseña en texto plano.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q7" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">07</span> ¿Qué hace <code>ss -tulpn</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Hace ping a todos los hosts</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Muestra rutas</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Lista puertos TCP y UDP que escuchan, con su proceso</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Escanea la red</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q8" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">08</span> ¿Qué hace <code>ssh-copy-id usuario@host</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Cambia la contraseña remota</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Instala tu clave pública en el servidor para entrar sin contraseña</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Genera un par de claves</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Copia ficheros por SSH</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Las claves se generan antes con <code>ssh-keygen</code>.</p>
+                </li>
+            </ol>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para la navegación y para guardar tu progreso.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/services/sound.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/exercises.js"></script>
+    <script defer src="../assets/js/data/search-index.js"></script>
+    <script defer src="../assets/js/components/search.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sección 18 · Shell Script: Otros Componentes Importantes — Linux Core Engine</title>
+    <meta name="description" content="Lectura de teclado con read, argumentos del script, $*, $@ y shift, importar scripts con source, arrays, operadores &amp;&amp; y || y el código del proyecto final.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion18" data-root="../">
+
+    <main id="content" class="content">
+        <section id="read" class="card" data-toc>
+            <h2 class="card__title">1. Lectura de teclado: read</h2>
+            <p><code>read</code> detiene el script y espera a que el usuario escriba algo y pulse Enter. Guarda lo escrito en una o varias variables; si no indicas ninguna, se guarda en <code>REPLY</code>.</p>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> readtest.sh</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+
+<span class="sh-fn">echo</span> <span class="sh-str">"Introduce tres valores: "</span>
+<span class="sh-fn">read</span> var1 var2 var3
+
+<span class="sh-fn">echo</span> <span class="sh-str">"<span class="sh-var">$var1</span>"</span>
+<span class="sh-fn">echo</span> <span class="sh-str">"<span class="sh-var">$var2</span>"</span>
+<span class="sh-fn">echo</span> <span class="sh-str">"<span class="sh-var">$var3</span>"</span></code></pre>
+            </figure>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">read [opciones] [variables]</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Con varias variables, cada palabra va a una y la última recibe el resto de la línea. <code>-p</code> muestra un mensaje, <code>-s</code> oculta lo que se escribe (contraseñas), <code>-t N</code> espera como máximo N segundos y <code>-r</code> no interpreta las barras invertidas.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>read -p "Mensaje: " variable</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Pedir datos al usuario: nombres, confirmaciones, contraseñas.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ read -p "Tu nombre: " nombre; echo "Hola $nombre"<br>
+                                    $ read -s -p "Contraseña: " clave; echo<br>
+                                    $ read -t 5 -p "Rápido (5 s): " || echo "Tiempo agotado"<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ read -p "Tu nombre: " nombre; echo "Hola $nombre"<br>
+                                    $ read -s -p "Contraseña: " clave; echo<br>
+                                    $ read -t 5 -p "Rápido (5 s): " || echo "Tiempo agotado"<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ read -p "Tu nombre: " nombre; echo "Hola $nombre"<br>
+                                    $ read -s -p "Contraseña: " clave; echo<br>
+                                    $ read -t 5 -p "Rápido (5 s): " || echo "Tiempo agotado"<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s18-read" data-title="tty // read" data-cwd="~/shell_scripts"></div>
+            </article>
+            <div class="callout" data-tone="blue"><strong>Detalle:</strong> Si escribes más palabras que variables, <strong>la última variable se queda con todo lo que sobra</strong> (<code>tres cuatro</code>).</div>
+        </section>
+
+        <section id="argumentos" class="card" data-toc>
+            <h2 class="card__title">2. Argumentos en un shell script</h2>
+            <p>Igual que las funciones, un script recibe <strong>argumentos</strong> desde la línea de comandos: <code>./script.sh uno dos</code>. Dentro se leen con los parámetros posicionales.</p>
+            <div class="keygrid">
+                <div class="keycard" data-tone="violet">
+                    <kbd class="keycard__key">$0</kbd>
+                    <p class="keycard__desc">Nombre con el que se invocó el script</p>
+                </div>
+                <div class="keycard" data-tone="green">
+                    <kbd class="keycard__key">$1 … $9</kbd>
+                    <p class="keycard__desc">Primer a noveno argumento</p>
+                </div>
+                <div class="keycard" data-tone="cyan">
+                    <kbd class="keycard__key">${10}</kbd>
+                    <p class="keycard__desc">Del décimo en adelante, con llaves</p>
+                </div>
+                <div class="keycard" data-tone="amber">
+                    <kbd class="keycard__key">$#</kbd>
+                    <p class="keycard__desc">Número de argumentos recibidos</p>
+                </div>
+                <div class="keycard" data-tone="red">
+                    <kbd class="keycard__key">$?</kbd>
+                    <p class="keycard__desc">Código de salida de la última orden</p>
+                </div>
+                <div class="keycard" data-tone="blue">
+                    <kbd class="keycard__key">$$</kbd>
+                    <p class="keycard__desc">PID del propio script</p>
+                </div>
+            </div>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> argtest.sh</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+
+<span class="sh-fn">echo</span> <span class="sh-str">"Nombre del script: <span class="sh-var">$0</span>"</span>
+<span class="sh-fn">echo</span> <span class="sh-str">"El número de argumentos es: <span class="sh-var">$#</span>"</span>
+<span class="sh-fn">echo</span> <span class="sh-str">"Argumento uno: <span class="sh-var">$1</span>"</span>
+<span class="sh-fn">echo</span> <span class="sh-str">"Argumento dos: <span class="sh-var">$2</span>"</span></code></pre>
+            </figure>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">./script.sh arg1 arg2</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Un argumento con espacios debe ir entre comillas al llamar al script: <code>./argtest.sh "hola mundo" dos</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>./argtest.sh uno dos</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Hacer scripts reutilizables sin editar su código.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ./argtest.sh uno dos<br>
+                                    $ ./argtest.sh "hola mundo" dos<br>
+                                    $ ./argtest.sh<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ ./argtest.sh uno dos<br>
+                                    $ ./argtest.sh "hola mundo" dos<br>
+                                    $ ./argtest.sh<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ./argtest.sh uno dos<br>
+                                    $ ./argtest.sh "hola mundo" dos<br>
+                                    $ ./argtest.sh<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s18-argtest" data-title="tty // argtest" data-cwd="~/shell_scripts"></div>
+            </article>
+        </section>
+
+        <section id="argumentos-avanzados" class="card" data-toc>
+            <h2 class="card__title">3. Argumentos y parámetros: conceptos avanzados</h2>
+            <p>Para trabajar con <strong>todos</strong> los argumentos a la vez se usan <code>$*</code> y <code>$@</code>. <code>shift</code> desplaza los argumentos a la izquierda (el <code>$2</code> pasa a ser <code>$1</code>), lo que permite recorrerlos uno a uno.</p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper"><tr><th>Forma</th><th>Resultado con ./s.sh "a b" c</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-violet"><code>"$*"</code></td><td>Una sola cadena: <code>a b c</code></td></tr>
+                    <tr><td class="u-bold t-violet"><code>"$@"</code></td><td>Cada argumento por separado: <code>a b</code> y <code>c</code> (respeta los espacios)</td></tr>
+                    <tr><td class="u-bold t-violet"><code>$*</code> / <code>$@</code> sin comillas</td><td>Se parten por espacios: <code>a</code>, <code>b</code>, <code>c</code> (evítalo)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> paramtest.sh</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+
+<span class="sh-fn">echo</span> <span class="sh-str">"Todos los argumentos son: <span class="sh-var">$*</span>"</span>
+
+<span class="sh-com"># Recorrer los argumentos con shift</span>
+<span class="sh-kw">while</span> [[ <span class="sh-var">$#</span> -gt 0 ]]; <span class="sh-kw">do</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"Argumento: <span class="sh-var">$1</span>"</span>
+    <span class="sh-kw">shift</span>
+<span class="sh-kw">done</span>
+
+<span class="sh-com"># Alternativa: for sobre "$@"</span>
+<span class="sh-com"># for arg in "$@"; do echo "Argumento: $arg"; done</span></code></pre>
+            </figure>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">shift, "$@" y "$*"</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Usa casi siempre <code>"$@"</code> entre comillas para pasar los argumentos a otro comando sin romperlos. Para opciones tipo <code>-v -f fichero</code> existe <code>getopts</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>shift [N]  |  for a in "$@"; do …; done</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Scripts que aceptan un número variable de argumentos.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ./paramtest.sh uno "dos tres" cuatro<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ ./paramtest.sh uno "dos tres" cuatro<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ./paramtest.sh uno "dos tres" cuatro<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s18-shift" data-title="tty // shift" data-cwd="~/shell_scripts"></div>
+            </article>
+        </section>
+
+        <section id="source" class="card" data-toc>
+            <h2 class="card__title">4. Importando otros scripts: source</h2>
+            <p><code>source fichero</code> (o su forma corta <code>. fichero</code>) ejecuta el fichero <strong>dentro de la shell actual</strong>: sus variables y funciones quedan disponibles. Así se divide un proyecto grande en varios ficheros. Ejecutarlo con <code>./fichero</code> en cambio lanza una <strong>subshell</strong> y lo que define se pierde al terminar.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">source / .</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Es lo mismo que haces con <code>source ~/.bashrc</code> para recargar tu configuración (sección 12).</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>source fichero.sh  |  . fichero.sh</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Reutilizar funciones comunes en varios scripts y cargar configuración.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ echo 'saludo () { echo "Hola $1"; }' &gt; libreria.sh<br>
+                                    $ source libreria.sh<br>
+                                    $ saludo Ana<br>
+                                    $ . libreria.sh<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ echo 'saludo () { echo "Hola $1"; }' &gt; libreria.sh<br>
+                                    $ source libreria.sh<br>
+                                    $ saludo Ana<br>
+                                    $ . libreria.sh<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ echo 'saludo () { echo "Hola $1"; }' &gt; libreria.sh<br>
+                                    $ source libreria.sh<br>
+                                    $ saludo Ana<br>
+                                    $ . libreria.sh<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s18-source" data-title="tty // source" data-cwd="~/shell_scripts"></div>
+            </article>
+            <div class="callout" data-tone="amber"><strong>Cuidado:</strong> Con <code>source</code> el código importado <strong>puede modificar</strong> variables del script principal. Usa <code>local</code> en sus funciones y nombres claros.</div>
+        </section>
+
+        <section id="arrays" class="card" data-toc>
+            <h2 class="card__title">5. Arrays</h2>
+            <p>Un <strong>array</strong> guarda varios valores en una sola variable, accesibles por su posición (empezando en 0). Bash tiene también arrays <strong>asociativos</strong> (clave → valor) con <code>declare -A</code>.</p>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> arrays.sh</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+
+distros=(<span class="sh-str">"Ubuntu"</span> <span class="sh-str">"Arch Linux"</span> <span class="sh-str">"Fedora"</span>)
+
+<span class="sh-fn">echo</span> <span class="sh-str">"Primera: <span class="sh-var">${distros[0]}</span>"</span>
+<span class="sh-fn">echo</span> <span class="sh-str">"Todas: <span class="sh-var">${distros[@]}</span>"</span>
+<span class="sh-fn">echo</span> <span class="sh-str">"Cantidad: <span class="sh-var">${#distros[@]}</span>"</span>
+
+distros+=(<span class="sh-str">"Debian"</span>)          <span class="sh-com"># añadir al final</span>
+distros[1]=<span class="sh-str">"Arch"</span>            <span class="sh-com"># modificar una posición</span>
+
+<span class="sh-kw">for</span> d <span class="sh-kw">in</span> <span class="sh-str">"<span class="sh-var">${distros[@]}</span>"</span>; <span class="sh-kw">do</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"- <span class="sh-var">$d</span>"</span>
+<span class="sh-kw">done</span>
+
+<span class="sh-com"># Array asociativo: clave -&gt; valor</span>
+<span class="sh-kw">declare</span> -A gestor=([Ubuntu]=<span class="sh-str">"apt"</span> [Arch]=<span class="sh-str">"pacman"</span> [Fedora]=<span class="sh-str">"dnf"</span>)
+<span class="sh-fn">echo</span> <span class="sh-str">"Fedora usa <span class="sh-var">${gestor[Fedora]}</span>"</span>
+<span class="sh-kw">for</span> clave <span class="sh-kw">in</span> <span class="sh-str">"<span class="sh-var">${!gestor[@]}</span>"</span>; <span class="sh-kw">do</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"<span class="sh-var">$clave</span> -&gt; <span class="sh-var">${gestor[$clave]}</span>"</span>
+<span class="sh-kw">done</span></code></pre>
+            </figure>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">nombre=(a b c) · ${nombre[i]}</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>${array[@]}</code> son todos los elementos, <code>${#array[@]}</code> cuántos hay y <code>${!array[@]}</code> sus índices o claves. Entrecomilla <code>"${array[@]}"</code> para respetar los elementos con espacios. <code>mapfile -t lineas &lt; fichero</code> carga un fichero en un array.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>arr=(v1 v2); echo "${arr[0]}"</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Manejar listas de hosts, ficheros o valores dentro del script.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ distros=("Ubuntu" "Arch Linux" "Fedora")<br>
+                                    $ echo ${distros[1]}<br>
+                                    $ echo ${#distros[@]}<br>
+                                    $ mapfile -t usuarios &lt; &lt;(cut -d: -f1 /etc/passwd)<br>
+                                    <span class="t-green">Los arrays son de bash (no existen en <code>sh</code>/dash).</span>
+                                </td>
+                                <td>
+                                    $ distros=("Ubuntu" "Arch Linux" "Fedora")<br>
+                                    $ echo ${distros[1]}<br>
+                                    $ echo ${#distros[@]}<br>
+                                    $ mapfile -t usuarios &lt; &lt;(cut -d: -f1 /etc/passwd)<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ distros=("Ubuntu" "Arch Linux" "Fedora")<br>
+                                    $ echo ${distros[1]}<br>
+                                    $ echo ${#distros[@]}<br>
+                                    $ mapfile -t usuarios &lt; &lt;(cut -d: -f1 /etc/passwd)<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s18-arrays" data-title="tty // arrays" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="operadores-logicos" class="card" data-toc>
+            <h2 class="card__title">6. Operadores lógicos: &amp;&amp; y ||</h2>
+            <p><code>&amp;&amp;</code> y <code>||</code> encadenan órdenes según su resultado (sección 4), y en scripts permiten escribir condiciones cortas sin <code>if</code>.</p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper"><tr><th>Forma</th><th>Equivale a</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-violet"><code>orden1 &amp;&amp; orden2</code></td><td><code>if orden1; then orden2; fi</code></td></tr>
+                    <tr><td class="u-bold t-violet"><code>orden1 || orden2</code></td><td><code>if ! orden1; then orden2; fi</code></td></tr>
+                    <tr><td class="u-bold t-violet"><code>[ -d dir ] || mkdir dir</code></td><td>crea el directorio solo si no existe</td></tr>
+                    <tr><td class="u-bold t-violet"><code>cd dir || exit 1</code></td><td>termina el script si no puede entrar</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">&amp;&amp; y || en scripts</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>A &amp;&amp; B || C</code> <strong>no</strong> es exactamente un if/else: si <code>B</code> falla, también se ejecuta <code>C</code>. Para lógica compleja usa <code>if</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>orden1 &amp;&amp; orden2 || orden3</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Validaciones rápidas y manejo de errores en una línea.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ [ -f /etc/hosts ] &amp;&amp; echo "existe" || echo "no existe"<br>
+                                    $ mkdir -p reportes &amp;&amp; cd reportes<br>
+                                    $ command -v nmap &gt; /dev/null || echo "Instala nmap"<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ [ -f /etc/hosts ] &amp;&amp; echo "existe" || echo "no existe"<br>
+                                    $ mkdir -p reportes &amp;&amp; cd reportes<br>
+                                    $ command -v nmap &gt; /dev/null || echo "Instala nmap"<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ [ -f /etc/hosts ] &amp;&amp; echo "existe" || echo "no existe"<br>
+                                    $ mkdir -p reportes &amp;&amp; cd reportes<br>
+                                    $ command -v nmap &gt; /dev/null || echo "Instala nmap"<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s18-and-or" data-title="tty // and-or" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="green"><strong>Buena práctica:</strong> Comprueba requisitos al inicio de tus scripts: <code>command -v nmap &gt; /dev/null || { echo "Falta nmap" &gt;&amp;2; exit 1; }</code>. El paquete se llama <code>nmap</code> en Ubuntu, Arch y Fedora.</div>
+        </section>
+
+        <section id="proyecto-final" class="card" data-toc>
+            <h2 class="card__title">7. Código del proyecto final</h2>
+            <p>Versión final y modular: el script principal recibe <strong>tres argumentos</strong> (red, fichero raw y nombre del informe), valida que estén, ejecuta nmap y <strong>importa</strong> con <code>source</code> el fichero que genera el HTML.</p>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> nmap-parser.sh</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+<span class="sh-com"># Uso: ./nmap-parser.sh RED FICHERO_RAW INFORME_HTML</span>
+<span class="sh-com"># Ejemplo: ./nmap-parser.sh 192.168.1.0/24 salida.raw informe.html</span>
+
+TITULO=<span class="sh-str">"Resultados nmap"</span>
+FECHA_ACTUAL=<span class="sh-str">"<span class="sh-var">$(</span>date)"</span>
+TIMESTAMP=<span class="sh-str">"Informe generado el <span class="sh-var">$FECHA_ACTUAL</span> por el usuario <span class="sh-var">$USER</span>"</span>
+
+<span class="sh-com"># Validamos los argumentos</span>
+<span class="sh-kw">if</span> [[ <span class="sh-var">$#</span> -ne 3 ]]; <span class="sh-kw">then</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"Uso: <span class="sh-var">$0</span> RED FICHERO_RAW INFORME_HTML"</span> &gt;&amp;2
+    <span class="sh-kw">exit</span> 1
+<span class="sh-kw">fi</span>
+
+nmap_report () {
+    <span class="sh-fn">echo</span> <span class="sh-str">"[INFO] Ejecutando nmap en la red <span class="sh-var">$1</span>, por favor espere unos segundos..."</span>
+    sudo nmap -sV <span class="sh-str">"<span class="sh-var">$1</span>"</span> &gt; <span class="sh-str">"<span class="sh-var">$2</span>"</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"[OK] Fichero <span class="sh-var">$2</span> generado correctamente"</span>
+    rm -f xx*
+    <span class="sh-fn">echo</span> <span class="sh-str">"[INFO] Dividiendo el fichero <span class="sh-var">$2</span>..."</span>
+    csplit <span class="sh-str">"<span class="sh-var">$2</span>"</span> <span class="sh-str">'/^$/'</span> <span class="sh-str">'{*}'</span> &gt; /dev/null
+    <span class="sh-fn">echo</span> <span class="sh-str">"[OK] Fichero <span class="sh-var">$2</span> dividido en: <span class="sh-var">$(</span>echo xx*)"</span>
+    <span class="sh-kw">return</span> 0
+}
+
+<span class="sh-kw">if</span> [ -n <span class="sh-str">"<span class="sh-var">$(</span>find "</span><span class="sh-var">$2</span><span class="sh-str">" -mmin -30 2&gt; /dev/null)"</span> ]; <span class="sh-kw">then</span>
+    <span class="sh-kw">while</span> <span class="sh-fn">true</span>; <span class="sh-kw">do</span>
+        <span class="sh-fn">read</span> -p <span class="sh-str">"Existe <span class="sh-var">$2</span> con antigüedad menor a 30 minutos. ¿Sobrescribir? [y/n]: "</span>
+        <span class="sh-kw">case</span> <span class="sh-str">"<span class="sh-var">$REPLY</span>"</span> <span class="sh-kw">in</span>
+            y)  nmap_report <span class="sh-str">"<span class="sh-var">$1</span>"</span> <span class="sh-str">"<span class="sh-var">$2</span>"</span>; <span class="sh-kw">break</span> ;;
+            n)  <span class="sh-fn">echo</span> <span class="sh-str">"[INFO] Utilizando el fichero <span class="sh-var">$2</span> existente"</span>; <span class="sh-kw">break</span> ;;
+        <span class="sh-kw">esac</span>
+    <span class="sh-kw">done</span>
+<span class="sh-kw">else</span>
+    nmap_report <span class="sh-str">"<span class="sh-var">$1</span>"</span> <span class="sh-str">"<span class="sh-var">$2</span>"</span>
+<span class="sh-kw">fi</span>
+
+<span class="sh-fn">echo</span> <span class="sh-str">"[INFO] Generando reporte html..."</span>
+<span class="sh-com"># Importamos las funciones que generan el HTML</span>
+<span class="sh-kw">source</span> ./html_report.sh
+generar_html &gt; <span class="sh-str">"<span class="sh-var">$3</span>"</span>
+<span class="sh-fn">echo</span> <span class="sh-str">"[OK] Reporte <span class="sh-var">$3</span> generado correctamente"</span></code></pre>
+            </figure>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> html_report.sh</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+<span class="sh-com"># html_report.sh — funciones para construir el informe HTML.</span>
+<span class="sh-com"># No se ejecuta solo: lo importa nmap-parser.sh con "source".</span>
+
+result_parser () {
+    <span class="sh-kw">for</span> i <span class="sh-kw">in</span> xx*; <span class="sh-kw">do</span>
+        host_ip=<span class="sh-var">$(</span>grep -E <span class="sh-str">'Nmap scan report'</span> <span class="sh-str">"<span class="sh-var">$i</span>"</span> | grep -E -o <span class="sh-str">'[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}'</span>)
+        <span class="sh-kw">if</span> [ -n <span class="sh-str">"<span class="sh-var">$host_ip</span>"</span> ]; <span class="sh-kw">then</span>
+            <span class="sh-fn">echo</span> <span class="sh-str">"&lt;tr&gt;"</span>
+            <span class="sh-fn">echo</span> <span class="sh-str">"&lt;td&gt;<span class="sh-var">$host_ip</span>&lt;/td&gt;"</span>
+            puertos=<span class="sh-var">$(</span>grep -E -h <span class="sh-str">'^[0-9]{1,5}/(tcp|udp) open'</span> <span class="sh-str">"<span class="sh-var">$i</span>"</span> | grep -E -o <span class="sh-str">'^[0-9]{1,5}/(tcp|udp)'</span>)
+            [ -n <span class="sh-str">"<span class="sh-var">$puertos</span>"</span> ] &amp;&amp; <span class="sh-fn">echo</span> <span class="sh-str">"&lt;td&gt;<span class="sh-var">$puertos</span>&lt;/td&gt;"</span> || <span class="sh-fn">echo</span> <span class="sh-str">"&lt;td&gt;No hay puertos abiertos&lt;/td&gt;"</span>
+            servicios=<span class="sh-var">$(</span>grep -E -h <span class="sh-str">'^[0-9]{1,5}/(tcp|udp) open'</span> <span class="sh-str">"<span class="sh-var">$i</span>"</span> | grep -E -o <span class="sh-str">'  .*  '</span>)
+            [ -n <span class="sh-str">"<span class="sh-var">$servicios</span>"</span> ] &amp;&amp; <span class="sh-fn">echo</span> <span class="sh-str">"&lt;td&gt;<span class="sh-var">$servicios</span>&lt;/td&gt;"</span> || <span class="sh-fn">echo</span> <span class="sh-str">"&lt;td&gt;No hay servicios expuestos&lt;/td&gt;"</span>
+            <span class="sh-fn">echo</span> <span class="sh-str">"&lt;/tr&gt;"</span>
+        <span class="sh-kw">fi</span>
+    <span class="sh-kw">done</span>
+    <span class="sh-kw">return</span> 0
+}
+
+generar_html () {
+<span class="sh-fn">cat</span> &lt;&lt;EOF
+&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;<span class="sh-var">$TITULO</span>&lt;/title&gt;
+    &lt;style&gt;
+        table { font-family: arial, sans-serif; border-collapse: collapse; width: 100%; }
+        td, th { border: 1px solid <span class="sh-com">#dddddd; text-align: left; padding: 8px; }</span>
+        tr:nth-child(even) { background-color: <span class="sh-com">#dddddd; }</span>
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;<span class="sh-var">$TITULO</span>&lt;/h1&gt;
+    &lt;p&gt;<span class="sh-var">$TIMESTAMP</span>&lt;/p&gt;
+    &lt;table&gt;
+        &lt;tr&gt;&lt;th&gt;Host IP&lt;/th&gt;&lt;th&gt;Puertos abiertos&lt;/th&gt;&lt;th&gt;Servicio&lt;/th&gt;&lt;/tr&gt;
+        <span class="sh-var">$(</span>result_parser)
+    &lt;/table&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+EOF
+}</code></pre>
+            </figure>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">Ejecutar el proyecto final</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Los dos ficheros deben estar en la misma carpeta. Solo <code>nmap-parser.sh</code> necesita permiso de ejecución.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>./nmap-parser.sh RED RAW HTML</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Generar informes de cualquier red sin tocar el código.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ chmod +x nmap-parser.sh<br>
+                                    $ ./nmap-parser.sh 192.168.1.0/24 salida.raw informe.html<br>
+                                    $ xdg-open informe.html<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ chmod +x nmap-parser.sh<br>
+                                    $ ./nmap-parser.sh 192.168.1.0/24 salida.raw informe.html<br>
+                                    $ xdg-open informe.html<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ chmod +x nmap-parser.sh<br>
+                                    $ ./nmap-parser.sh 192.168.1.0/24 salida.raw informe.html<br>
+                                    $ xdg-open informe.html<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s18-final" data-title="tty // final" data-cwd="~/shell_scripts"></div>
+            </article>
+            <div class="callout" data-tone="blue"><strong>Para ir más allá:</strong> Revisa tus scripts con <strong>ShellCheck</strong>, que detecta errores comunes (comillas, <code>[ ]</code> mal formados…): <code>apt install shellcheck</code> · <code>pacman -S shellcheck</code> · <code>dnf install ShellCheck</code>. Y depura con <code>bash -x script.sh</code>, que muestra cada orden antes de ejecutarla.</div>
+        </section>
+
+        <section id="cheatsheet" class="card" data-toc>
+            <h2 class="card__title">8. Resumen Rápido — Cheatsheet Sección 18</h2>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper"><tr><th>Comando</th><th>Función</th><th>Categoría</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-blue">read -p "Msg: " var</td><td>Leer del teclado</td><td class="t-muted u-xs">Entrada</td></tr>
+                    <tr><td class="u-bold t-blue">read -s / -t N / -r</td><td>Oculto / con tiempo / literal</td><td class="t-muted u-xs">Entrada</td></tr>
+                    <tr><td class="u-bold t-green">$0 $1 … ${10} $#</td><td>Argumentos del script</td><td class="t-muted u-xs">Argumentos</td></tr>
+                    <tr><td class="u-bold t-green">"$@" · "$*"</td><td>Todos los argumentos</td><td class="t-muted u-xs">Argumentos</td></tr>
+                    <tr><td class="u-bold t-green">shift</td><td>Desplazar argumentos</td><td class="t-muted u-xs">Argumentos</td></tr>
+                    <tr><td class="u-bold t-violet">source f · . f</td><td>Importar otro script</td><td class="t-muted u-xs">Modular</td></tr>
+                    <tr><td class="u-bold t-amber">arr=(a b) · ${arr[i]}</td><td>Crear y leer un array</td><td class="t-muted u-xs">Arrays</td></tr>
+                    <tr><td class="u-bold t-amber">${arr[@]} · ${#arr[@]}</td><td>Todos / cantidad</td><td class="t-muted u-xs">Arrays</td></tr>
+                    <tr><td class="u-bold t-amber">declare -A mapa</td><td>Array asociativo</td><td class="t-muted u-xs">Arrays</td></tr>
+                    <tr><td class="u-bold t-cyan">a &amp;&amp; b · a || b</td><td>Encadenar según resultado</td><td class="t-muted u-xs">Lógica</td></tr>
+                    <tr><td class="u-bold t-red">bash -x s.sh · shellcheck s.sh</td><td>Depurar y revisar</td><td class="t-muted u-xs">Calidad</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para mostrar la navegación y las terminales interactivas.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/services/sound.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/data/simulations/seccion18.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/exercises.js"></script>
+    <script defer src="../assets/js/data/search-index.js"></script>
+    <script defer src="../assets/js/components/search.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>
