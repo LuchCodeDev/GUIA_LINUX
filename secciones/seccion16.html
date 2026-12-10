@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sección 16 · Introducción a Shell Script — Linux Core Engine</title>
+    <meta name="description" content="Qué es un shell script, shebang y comentarios, el proyecto nmap-parser, variables, constantes, here documents, funciones, parámetros y variables locales.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion16" data-root="../">
+
+    <main id="content" class="content">
+        <section id="que-es" class="card" data-toc>
+            <h2 class="card__title">1. ¿Qué es Shell Script?</h2>
+            <p>Un <strong>shell script</strong> es un fichero de texto con una lista de órdenes que la shell ejecuta una tras otra, como si las escribieras tú en la terminal. Todo lo que aprendiste en las secciones anteriores (redirecciones, tuberías, <code>grep</code>, <code>find</code>, permisos…) se puede <strong>automatizar</strong> en un script.</p>
+            <div class="facts">
+                <div class="fact"><span class="fact__label">// Interpretado:</span>No se compila: <code>bash</code> lee y ejecuta el fichero línea a línea.</div>
+                <div class="fact"><span class="fact__label">// Para qué sirve:</span>Automatizar tareas repetitivas: copias de seguridad, informes, instalación de programas, administración de servidores.</div>
+            </div>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper"><tr><th>Shell</th><th>Ruta habitual</th><th>Notas</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-violet">bash</td><td><code>/bin/bash</code></td><td>La más usada; la de esta guía. Shell por defecto en Ubuntu, Arch y Fedora.</td></tr>
+                    <tr><td class="u-bold t-violet">sh</td><td><code>/bin/sh</code></td><td>Estándar POSIX. En <strong>Ubuntu</strong> es un enlace a <code>dash</code>; en <strong>Arch</strong> y <strong>Fedora</strong> apunta a <code>bash</code>.</td></tr>
+                    <tr><td class="u-bold t-violet">zsh</td><td><code>/usr/bin/zsh</code></td><td>Compatible en gran parte con bash; muy usada como shell interactiva.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">man bash — El manual de bash</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>El manual de bash documenta toda la sintaxis de scripting: variables, condiciones, bucles y funciones. Es largo; busca dentro con <code>/palabra</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>man bash</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Consultar cualquier duda de sintaxis sin salir de la terminal.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ man bash<br>
+                                    $ bash --version<br>
+                                    $ ls -l /bin/sh<br>
+                                    <span class="t-green">En Ubuntu <code>/bin/sh -&gt; dash</code>; en Arch y Fedora <code>/bin/sh -&gt; bash</code>.</span>
+                                </td>
+                                <td>
+                                    $ man bash<br>
+                                    $ bash --version<br>
+                                    $ ls -l /bin/sh<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ man bash<br>
+                                    $ bash --version<br>
+                                    $ ls -l /bin/sh<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s16-man-bash" data-title="tty // man-bash" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="amber"><strong>Diferencia entre distros:</strong> Como en Ubuntu <code>sh</code> es <code>dash</code>, un script con sintaxis propia de bash (<code>[[ ]]</code>, arrays, <code>function</code>) falla si lo ejecutas con <code>sh script.sh</code>. Ejecútalo con <code>bash script.sh</code> o con <code>./script.sh</code> y un shebang de bash.</div>
+        </section>
+
+        <section id="primer-script" class="card" data-toc>
+            <h2 class="card__title">2. Nuestro primer Shell Script: shebang y comentarios</h2>
+            <p>La primera línea de un script es el <strong>shebang</strong> (<code>#!</code>): indica qué intérprete debe ejecutarlo. El resto de líneas que empiezan por <code>#</code> son <strong>comentarios</strong>: la shell las ignora y sirven para explicar el código.</p>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> hola_mundo.sh</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+<span class="sh-com"># shebang: la línea anterior indica que el script lo ejecuta bash</span>
+
+<span class="sh-com"># Este programa saca por pantalla "Hola mundo"</span>
+
+<span class="sh-com"># Esto saca por pantalla una cadena de texto</span>
+<span class="sh-fn">echo</span> <span class="sh-str">"Hola mundo"</span></code></pre>
+            </figure>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">chmod + ./ — Dar permiso y ejecutar</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Un fichero nuevo no es ejecutable. Dale permiso con <code>chmod 755</code> (o <code>chmod +x</code>) y ejecútalo con <code>./</code>: el directorio actual <strong>no</strong> está en el PATH, por eso escribir solo <code>hola_mundo.sh</code> da *command not found*.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>chmod 755 script.sh &amp;&amp; ./script.sh</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Convertir un fichero de texto en un programa que puedes lanzar.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ls -lah hola_mundo.sh<br>
+                                    $ chmod 755 hola_mundo.sh<br>
+                                    $ ./hola_mundo.sh<br>
+                                    $ bash hola_mundo.sh<br>
+                                    <span class="t-green"><code>bash script.sh</code> funciona incluso sin permiso de ejecución.</span>
+                                </td>
+                                <td>
+                                    $ ls -lah hola_mundo.sh<br>
+                                    $ chmod 755 hola_mundo.sh<br>
+                                    $ ./hola_mundo.sh<br>
+                                    $ bash hola_mundo.sh<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ls -lah hola_mundo.sh<br>
+                                    $ chmod 755 hola_mundo.sh<br>
+                                    $ ./hola_mundo.sh<br>
+                                    $ bash hola_mundo.sh<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s16-chmod-x" data-title="tty // chmod-x" data-cwd="~/shell_scripts"></div>
+            </article>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">Editor de código — Escribir el script</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Puedes escribir scripts con <code>nano</code> o <code>vim</code> en la terminal, o con un editor gráfico como Sublime Text (<code>subl</code>) o VS Code (<code>code</code>), que resaltan la sintaxis.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>subl hola_mundo.sh  |  nano hola_mundo.sh</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Escribir cómodamente scripts largos.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo snap install sublime-text --classic<br>
+                                    $ subl hola_mundo.sh<br>
+                                    $ nano hola_mundo.sh<br>
+                                    <span class="t-green">También hay repositorio .deb oficial de Sublime.</span>
+                                </td>
+                                <td>
+                                    $ yay -S sublime-text-4<br>
+                                    $ sudo pacman -S code<br>
+                                    $ code hola_mundo.sh<br>
+                                    <span class="t-green">Sublime está en el AUR; <code>code</code> (OSS) en los repos oficiales.</span>
+                                </td>
+                                <td>
+                                    $ sudo dnf install vim-enhanced<br>
+                                    $ flatpak install flathub com.sublimetext.three<br>
+                                    $ vim hola_mundo.sh<br>
+                                    <span class="t-green">Sublime y VS Code tienen repositorio RPM oficial o Flatpak.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper"><tr><th>Shebang</th><th>Cuándo usarlo</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-green"><code>#!/bin/bash</code></td><td>Scripts de bash en Linux. Ruta válida en Ubuntu, Arch y Fedora.</td></tr>
+                    <tr><td class="u-bold t-green"><code>#!/usr/bin/env bash</code></td><td>Más portable: busca <code>bash</code> en el PATH (útil en macOS o BSD).</td></tr>
+                    <tr><td class="u-bold t-green"><code>#!/bin/sh</code></td><td>Solo si el script es POSIX puro (sin funciones exclusivas de bash).</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="proyecto" class="card" data-toc>
+            <h2 class="card__title">3. Comenzando el proyecto</h2>
+            <p>A lo largo de las secciones 16, 17 y 18 construiremos <strong>nmap-parser.sh</strong>: un script que ejecuta <code>nmap</code> sobre una red, analiza los resultados y genera un <strong>informe HTML</strong> con los equipos, puertos y servicios encontrados. Cada tema añade una mejora.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">nmap — Requisito del proyecto</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Instala <code>nmap</code> con el gestor de tu distribución. Recuerda: escanea solo redes propias o con permiso.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>sudo apt install nmap</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Tener la herramienta que el script automatiza.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ sudo apt install nmap<br>
+                                </td>
+                                <td>
+                                    $ sudo pacman -S nmap<br>
+                                </td>
+                                <td>
+                                    $ sudo dnf install nmap<br>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> nmap-parser.sh (versión 1)</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+<span class="sh-com"># Este programa parsea los resultados de nmap y construye un documento HTML</span>
+
+<span class="sh-fn">echo</span> <span class="sh-str">"&lt;html&gt;</span>
+    &lt;head&gt;
+        &lt;title&gt;Resultado NMAP&lt;/title&gt;
+    &lt;/head&gt;
+    &lt;body&gt;
+        &lt;h1&gt;Resultado NMAP&lt;/h1&gt;
+        &lt;p&gt;Aquí van los resultados de nmap&lt;/p&gt;
+    &lt;/body&gt;
+&lt;/html&gt;<span class="sh-str">"</span></code></pre>
+            </figure>
+            <p class="codefile__note">La primera versión solo imprime un HTML fijo con <code>echo</code> y comillas dobles que abarcan varias líneas.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">Generar y abrir el informe</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>La salida del script se redirige a un fichero <code>.html</code> y se abre en el navegador. <code>xdg-open</code> abre el fichero con la aplicación predeterminada en cualquier escritorio.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>./nmap-parser.sh &gt; resultados_nmap.html</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Ver el resultado del script en el navegador.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ chmod 775 nmap-parser.sh<br>
+                                    $ ./nmap-parser.sh &gt; resultados_nmap.html<br>
+                                    $ firefox resultados_nmap.html<br>
+                                    $ xdg-open resultados_nmap.html<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ chmod 775 nmap-parser.sh<br>
+                                    $ ./nmap-parser.sh &gt; resultados_nmap.html<br>
+                                    $ firefox resultados_nmap.html<br>
+                                    $ xdg-open resultados_nmap.html<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ chmod 775 nmap-parser.sh<br>
+                                    $ ./nmap-parser.sh &gt; resultados_nmap.html<br>
+                                    $ firefox resultados_nmap.html<br>
+                                    $ xdg-open resultados_nmap.html<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s16-v1" data-title="tty // v1" data-cwd="~/shell_scripts"></div>
+            </article>
+            <div class="callout" data-tone="blue"><strong>Consejo:</strong> Organiza el proyecto en carpetas por tema (<code>01-comenzando_el_proyecto</code>, <code>02-variables</code>…) copiando el script anterior con <code>cp</code> antes de modificarlo: así conservas cada versión.</div>
+        </section>
+
+        <section id="variables" class="card" data-toc>
+            <h2 class="card__title">4. Variables</h2>
+            <p>Una <strong>variable</strong> guarda un valor con un nombre. Se asigna con <code>nombre=valor</code> y se lee con <code>$nombre</code>. Las variables de bash son texto por defecto.</p>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper"><tr><th>Regla</th><th>Correcto</th><th>Incorrecto</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-green">Sin espacios alrededor de <code>=</code></td><td><code>var="valor"</code></td><td><code>var = "valor"</code> · <code>var= "valor"</code></td></tr>
+                    <tr><td class="u-bold t-green">Letras, números y <code>_</code></td><td><code>_variable="x"</code> · <code>var2="x"</code></td><td><code>varai-ble="x"</code> (el guion no vale)</td></tr>
+                    <tr><td class="u-bold t-green">No empezar por número</td><td><code>dato1="x"</code></td><td><code>1dato="x"</code></td></tr>
+                    <tr><td class="u-bold t-green">Distingue mayúsculas</td><td><code>Var</code> y <code>var</code> son distintas</td><td>—</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">nombre=valor y $nombre</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Las comillas dobles permiten espacios y expanden otras variables dentro. Se pueden asignar varias variables en una línea. Usa <code>${var}</code> cuando el nombre va pegado a otro texto.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>var="valor"; echo "$var"</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Guardar datos para reutilizarlos en el script.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ variable1="valor de prueba"<br>
+                                    $ echo $variable1<br>
+                                    $ var="mi usuario es: $USER"<br>
+                                    $ a=78 b="hola que tal"<br>
+                                    $ echo "${a}kg"<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ variable1="valor de prueba"<br>
+                                    $ echo $variable1<br>
+                                    $ var="mi usuario es: $USER"<br>
+                                    $ a=78 b="hola que tal"<br>
+                                    $ echo "${a}kg"<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ variable1="valor de prueba"<br>
+                                    $ echo $variable1<br>
+                                    $ var="mi usuario es: $USER"<br>
+                                    $ a=78 b="hola que tal"<br>
+                                    $ echo "${a}kg"<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s16-var" data-title="tty // var" data-cwd="~"></div>
+            </article>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> nmap-parser.sh (versión 2)</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+
+titulo=<span class="sh-str">"Resultado NMAP"</span>
+
+<span class="sh-fn">echo</span> <span class="sh-str">"&lt;html&gt;</span>
+    &lt;head&gt;&lt;title&gt;<span class="sh-var">$titulo</span>&lt;/title&gt;&lt;/head&gt;
+    &lt;body&gt;
+        &lt;h1&gt;<span class="sh-var">$titulo</span>&lt;/h1&gt;
+        &lt;p&gt;Aquí van los resultados de nmap&lt;/p&gt;
+    &lt;/body&gt;
+&lt;/html&gt;<span class="sh-str">"</span></code></pre>
+            </figure>
+            <div class="callout" data-tone="red"><strong>Error típico:</strong> Una variable que no existe se expande a <strong>vacío</strong>, sin error: escribir <code>$tituloP</code> en lugar de <code>$titulo</code> deja el <code>&lt;h1&gt;</code> vacío. Para detectar estos fallos usa <code>set -u</code> al inicio del script: bash se detendrá al usar una variable no definida.</div>
+        </section>
+
+        <section id="constantes" class="card" data-toc>
+            <h2 class="card__title">5. Constantes</h2>
+            <p>Una <strong>constante</strong> es una variable cuyo valor no debe cambiar. Por convención se escriben en <strong>MAYÚSCULAS</strong>. Para que bash impida modificarla se declara con <code>declare -r</code> o <code>readonly</code>.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">declare -r / readonly</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Intentar reasignar una constante produce un error. La <strong>sustitución de comandos</strong> <code>$(comando)</code> guarda la salida de un comando, como la fecha actual.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>declare -r NOMBRE="valor"</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Proteger valores fijos del script (títulos, rutas, versiones).</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ declare -r CONSTANTE="valor de prueba"<br>
+                                    $ echo $CONSTANTE<br>
+                                    $ CONSTANTE="nuevo valor"<br>
+                                    $ FECHA_ACTUAL="$(date)"<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ declare -r CONSTANTE="valor de prueba"<br>
+                                    $ echo $CONSTANTE<br>
+                                    $ CONSTANTE="nuevo valor"<br>
+                                    $ FECHA_ACTUAL="$(date)"<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ declare -r CONSTANTE="valor de prueba"<br>
+                                    $ echo $CONSTANTE<br>
+                                    $ CONSTANTE="nuevo valor"<br>
+                                    $ FECHA_ACTUAL="$(date)"<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s16-declare-r" data-title="tty // declare-r" data-cwd="~"></div>
+            </article>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> nmap-parser.sh (versión 3)</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+<span class="sh-com"># Este programa parsea los resultados de nmap y construye un documento HTML</span>
+
+TITULO=<span class="sh-str">"Resultado NMAP"</span>
+FECHA_ACTUAL=<span class="sh-str">"<span class="sh-var">$(</span>date)"</span>
+TIMESTAMP=<span class="sh-str">"Informe generado el <span class="sh-var">$FECHA_ACTUAL</span> por el usuario <span class="sh-var">$USER</span>"</span>
+
+<span class="sh-fn">echo</span> <span class="sh-str">"&lt;html&gt;</span>
+    &lt;head&gt;
+        &lt;title&gt;<span class="sh-var">$TITULO</span>&lt;/title&gt;
+    &lt;/head&gt;
+    &lt;body&gt;
+        &lt;h1&gt;<span class="sh-var">$TITULO</span>&lt;/h1&gt;
+        &lt;p&gt;<span class="sh-var">$TIMESTAMP</span>&lt;/p&gt;
+    &lt;/body&gt;
+&lt;/html&gt;<span class="sh-str">"</span></code></pre>
+            </figure>
+            <div class="callout" data-tone="amber"><strong>Distros:</strong> El script original usa <code>$USERNAME</code>, que solo existe en algunos entornos de escritorio (en un servidor o por SSH suele estar vacía). <code>$USER</code> está definida siempre en Ubuntu, Arch y Fedora.</div>
+        </section>
+
+        <section id="here-docs" class="card" data-toc>
+            <h2 class="card__title">6. Here Documents</h2>
+            <p>Un <strong>here document</strong> (<code>&lt;&lt;EOF … EOF</code>) pasa un bloque de varias líneas como entrada estándar de un comando. Es ideal para generar ficheros (HTML, configuración) o para automatizar programas interactivos.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">cat &lt;&lt;EOF</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Todo hasta la línea <code>EOF</code> se envía a <code>cat</code>. Las variables y <code>$( )</code> se expanden; con <code>&lt;&lt;'EOF'</code> el texto queda literal. Con <code>&lt;&lt;-EOF</code> se eliminan los tabuladores iniciales (para indentar el bloque).</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>cat &lt;&lt;EOF ... EOF</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Escribir bloques de texto sin un <code>echo</code> por línea ni problemas de comillas.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ cat &lt;&lt; EOF<br>
+                                    &gt; Esto es la primera línea<br>
+                                    &gt; $USER<br>
+                                    &gt; EOF<br>
+                                    $ cat &lt;&lt; 'EOF'<br>
+                                    &gt; $USER (literal)<br>
+                                    &gt; EOF<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ cat &lt;&lt; EOF<br>
+                                    &gt; Esto es la primera línea<br>
+                                    &gt; $USER<br>
+                                    &gt; EOF<br>
+                                    $ cat &lt;&lt; 'EOF'<br>
+                                    &gt; $USER (literal)<br>
+                                    &gt; EOF<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ cat &lt;&lt; EOF<br>
+                                    &gt; Esto es la primera línea<br>
+                                    &gt; $USER<br>
+                                    &gt; EOF<br>
+                                    $ cat &lt;&lt; 'EOF'<br>
+                                    &gt; $USER (literal)<br>
+                                    &gt; EOF<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s16-heredoc" data-title="tty // heredoc" data-cwd="~"></div>
+            </article>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> nmap-parser.sh (versión 4)</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+<span class="sh-com"># Este programa parsea los resultados de nmap y construye un documento HTML</span>
+
+TITULO=<span class="sh-str">"Resultado NMAP"</span>
+FECHA_ACTUAL=<span class="sh-str">"<span class="sh-var">$(</span>date)"</span>
+TIMESTAMP=<span class="sh-str">"Informe generado el <span class="sh-var">$FECHA_ACTUAL</span> por el usuario <span class="sh-var">$USER</span>"</span>
+
+<span class="sh-fn">cat</span> &lt;&lt;EOF
+&lt;html&gt;
+    &lt;head&gt;
+        &lt;title&gt;<span class="sh-var">$TITULO</span>&lt;/title&gt;
+    &lt;/head&gt;
+    &lt;body&gt;
+        &lt;h1&gt;<span class="sh-var">$TITULO</span>&lt;/h1&gt;
+        &lt;p&gt;<span class="sh-var">$TIMESTAMP</span>&lt;/p&gt;
+    &lt;/body&gt;
+&lt;/html&gt;
+EOF</code></pre>
+            </figure>
+            <p class="codefile__note">Las comillas dentro del HTML ya no son un problema: el here document no necesita escaparlas.</p>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> script_ftp.sh</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+<span class="sh-com"># Automatiza una sesión FTP enviando las órdenes con un here document</span>
+ftp -n &lt;&lt;EOF
+open 192.168.1.103
+user usuario contraseña
+ls
+bye
+EOF</code></pre>
+            </figure>
+            <p class="codefile__note">Ejemplo de automatizar un programa interactivo (<code>ftp -n</code> desactiva el login automático). Evita guardar contraseñas reales en scripts.</p>
+        </section>
+
+        <section id="funciones" class="card" data-toc>
+            <h2 class="card__title">7. Funciones</h2>
+            <p>Una <strong>función</strong> agrupa órdenes bajo un nombre para reutilizarlas. Debe <strong>definirse antes</strong> de llamarla. Hay dos sintaxis equivalentes en bash.</p>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> funciones.sh</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+
+<span class="sh-kw">function</span> mifuncion {
+    <span class="sh-fn">echo</span> <span class="sh-str">"Esta es mi función de pruebas"</span>
+    <span class="sh-kw">return</span>
+}
+
+mifuncion2 () {
+    <span class="sh-fn">echo</span> <span class="sh-str">"Esta es mi función2 de pruebas"</span>
+    <span class="sh-kw">return</span>
+}
+
+mifuncion
+mifuncion2
+<span class="sh-fn">echo</span> <span class="sh-str">"Este es el resultado de mi función: <span class="sh-var">$(</span>mifuncion)"</span></code></pre>
+            </figure>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">nombre () { … } — Definir y llamar</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Se llama escribiendo su nombre. <code>return N</code> devuelve un <strong>código de salida</strong> (0-255), no un texto: para devolver datos, la función los imprime y se capturan con <code>$(funcion)</code>. <code>type nombre</code> muestra la definición.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>nombre () { órdenes; }</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Dividir el script en bloques con un propósito claro.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ comandonuevo () { echo "esto es un comando nuevo"; }<br>
+                                    $ comandonuevo<br>
+                                    $ type comandonuevo<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ comandonuevo () { echo "esto es un comando nuevo"; }<br>
+                                    $ comandonuevo<br>
+                                    $ type comandonuevo<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ comandonuevo () { echo "esto es un comando nuevo"; }<br>
+                                    $ comandonuevo<br>
+                                    $ type comandonuevo<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s16-func" data-title="tty // func" data-cwd="~"></div>
+            </article>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> nmap-parser.sh (versión 5)</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+<span class="sh-com"># Este programa parsea los resultados de nmap y construye un documento HTML</span>
+
+TITULO=<span class="sh-str">"Resultado NMAP"</span>
+FECHA_ACTUAL=<span class="sh-str">"<span class="sh-var">$(</span>date)"</span>
+TIMESTAMP=<span class="sh-str">"Informe generado el <span class="sh-var">$FECHA_ACTUAL</span> por el usuario <span class="sh-var">$USER</span>"</span>
+
+nmap_exec () {
+    <span class="sh-fn">echo</span> <span class="sh-str">"[INFO] Ejecutando nmap, por favor espere unos segundos..."</span>
+    <span class="sh-com"># nmap -sV 192.168.1.0/24 &gt; salida.raw</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"[OK] Fichero salida.raw generado correctamente!"</span>
+}
+
+generar_html () {
+<span class="sh-fn">cat</span> &lt;&lt;EOF
+&lt;html&gt;
+    &lt;head&gt;&lt;title&gt;<span class="sh-var">$TITULO</span>&lt;/title&gt;&lt;/head&gt;
+    &lt;body&gt;
+        &lt;h1&gt;<span class="sh-var">$TITULO</span>&lt;/h1&gt;
+        &lt;p&gt;<span class="sh-var">$TIMESTAMP</span>&lt;/p&gt;
+    &lt;/body&gt;
+&lt;/html&gt;
+EOF
+}
+
+<span class="sh-com"># Generamos el reporte raw con nmap</span>
+nmap_exec
+
+<span class="sh-com"># Generamos el reporte HTML</span>
+<span class="sh-fn">echo</span> <span class="sh-str">"[INFO] Generando reporte html..."</span>
+generar_html &gt; resultados_nmap.html
+<span class="sh-fn">echo</span> <span class="sh-str">"[OK] Reporte resultados_nmap.html generado correctamente!"</span></code></pre>
+            </figure>
+            <div class="callout" data-tone="amber"><strong>Sintaxis:</strong> En una función de una sola línea son obligatorios el espacio tras <code>{</code> y el <code>;</code> antes de <code>}</code>.</div>
+        </section>
+
+        <section id="parametros" class="card" data-toc>
+            <h2 class="card__title">8. Parámetros y argumentos</h2>
+            <p>Al llamar a una función se le pueden pasar <strong>argumentos</strong>. Dentro de ella se leen como <strong>parámetros posicionales</strong>: <code>$1</code> el primero, <code>$2</code> el segundo… <code>$#</code> es el número de argumentos.</p>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> nmap-parser.sh (versión 6, fragmento)</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code>nmap_exec () {
+    <span class="sh-fn">echo</span> <span class="sh-str">"[INFO] Ejecutando nmap en la subred <span class="sh-var">$1</span>, por favor espere..."</span>
+    sudo nmap -sV <span class="sh-str">"<span class="sh-var">$1</span>"</span> &gt; <span class="sh-str">"<span class="sh-var">$2</span>"</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"[OK] Fichero <span class="sh-var">$2</span> generado correctamente!"</span>
+}
+
+<span class="sh-com"># Llamada: $1 = red a escanear, $2 = fichero de salida</span>
+nmap_exec <span class="sh-str">"192.168.1.0/24"</span> <span class="sh-str">"salida_nmap.raw"</span></code></pre>
+            </figure>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">$1, $2, $# — Parámetros de una función</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Entrecomilla siempre <code>"$1"</code>: si el argumento tiene espacios, sin comillas se partiría en varias palabras.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>funcion "arg1" "arg2"</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Reutilizar la misma función con distintos datos (otra red, otro fichero).</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ saluda () { echo "Hola $1, tienes $2 años"; }<br>
+                                    $ saluda "Ana" 30<br>
+                                    $ cuenta () { echo "$# argumentos"; }<br>
+                                    $ cuenta a b c<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ saluda () { echo "Hola $1, tienes $2 años"; }<br>
+                                    $ saluda "Ana" 30<br>
+                                    $ cuenta () { echo "$# argumentos"; }<br>
+                                    $ cuenta a b c<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ saluda () { echo "Hola $1, tienes $2 años"; }<br>
+                                    $ saluda "Ana" 30<br>
+                                    $ cuenta () { echo "$# argumentos"; }<br>
+                                    $ cuenta a b c<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s16-args" data-title="tty // args" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="blue"><strong>Nota:</strong> <code>nmap -sV</code> (detección de versiones) necesita <code>sudo</code> para algunos tipos de escaneo. Por eso la función usa <code>sudo nmap</code> y te pedirá la contraseña.</div>
+        </section>
+
+        <section id="locales" class="card" data-toc>
+            <h2 class="card__title">9. Variables locales</h2>
+            <p>Por defecto, toda variable de un script es <strong>global</strong>: una función puede modificar variables de fuera sin querer. Con <code>local</code> la variable solo existe dentro de la función.</p>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> variables_locales.sh</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+
+variable1=<span class="sh-str">"Esta variable se encuentra fuera de la función"</span>
+
+test_func () {
+    <span class="sh-kw">local</span> variable1=<span class="sh-str">"Esta variable se encuentra dentro de la función"</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"<span class="sh-var">$variable1</span>"</span>
+}
+
+test_func          <span class="sh-com"># imprime el valor LOCAL</span>
+<span class="sh-fn">echo</span> <span class="sh-str">"<span class="sh-var">$variable1</span>"</span>  <span class="sh-com"># imprime el valor GLOBAL (no cambió)</span></code></pre>
+            </figure>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">local — Variable de ámbito de función</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>local</code> solo se puede usar dentro de funciones. Úsalo para todas las variables auxiliares de tus funciones.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>local nombre="valor"</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Evitar que una función cambie variables del resto del script.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ./variables_locales.sh<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ ./variables_locales.sh<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ./variables_locales.sh<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s16-local" data-title="tty // local" data-cwd="~/shell_scripts"></div>
+            </article>
+            <div class="callout" data-tone="amber"><strong>Pruébalo:</strong> Sin <code>local</code>, la función habría <strong>sobrescrito</strong> <code>variable1</code> y la segunda línea también mostraría «dentro de la función».</div>
+        </section>
+
+        <section id="cheatsheet" class="card" data-toc>
+            <h2 class="card__title">10. Resumen Rápido — Cheatsheet Sección 16</h2>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper"><tr><th>Comando</th><th>Función</th><th>Categoría</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-violet">#!/bin/bash</td><td>Shebang: intérprete del script</td><td class="t-muted u-xs">Script</td></tr>
+                    <tr><td class="u-bold t-violet"># texto</td><td>Comentario</td><td class="t-muted u-xs">Script</td></tr>
+                    <tr><td class="u-bold t-violet">chmod 755 s.sh &amp;&amp; ./s.sh</td><td>Dar permiso y ejecutar</td><td class="t-muted u-xs">Script</td></tr>
+                    <tr><td class="u-bold t-green">var="valor" · $var · ${var}</td><td>Crear y leer variables</td><td class="t-muted u-xs">Variables</td></tr>
+                    <tr><td class="u-bold t-green">declare -r CONST="x"</td><td>Constante (solo lectura)</td><td class="t-muted u-xs">Variables</td></tr>
+                    <tr><td class="u-bold t-green">$(comando)</td><td>Guardar la salida de un comando</td><td class="t-muted u-xs">Variables</td></tr>
+                    <tr><td class="u-bold t-cyan">cat &lt;&lt;EOF … EOF</td><td>Here document</td><td class="t-muted u-xs">Texto</td></tr>
+                    <tr><td class="u-bold t-amber">f () { …; }</td><td>Definir función</td><td class="t-muted u-xs">Funciones</td></tr>
+                    <tr><td class="u-bold t-amber">$1 $2 $#</td><td>Parámetros de la función</td><td class="t-muted u-xs">Funciones</td></tr>
+                    <tr><td class="u-bold t-amber">local var="x"</td><td>Variable local</td><td class="t-muted u-xs">Funciones</td></tr>
+                    <tr><td class="u-bold t-amber">return N</td><td>Código de salida de la función</td><td class="t-muted u-xs">Funciones</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para mostrar la navegación y las terminales interactivas.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/services/sound.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/data/simulations/seccion16.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/exercises.js"></script>
+    <script defer src="../assets/js/data/search-index.js"></script>
+    <script defer src="../assets/js/components/search.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

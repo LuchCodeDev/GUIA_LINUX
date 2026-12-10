@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicios · Sección 6 · Conceptos Avanzados del Sistema de Ficheros y Shell — Linux Core Engine</title>
+    <meta name="description" content="Ejercicios con solución de la sección 6: Conceptos Avanzados del Sistema de Ficheros y Shell.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion6" data-mode="ejercicios" data-root="../">
+
+    <!-- Ejercicios generados: un tema por tarjeta. Las soluciones van en <details>. -->
+    <main id="content" class="content">
+        <section id="ej-seccion6-inodos-dentries" class="card" data-toc>
+            <h2 class="card__title">1. Inodos y Dentries</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion6.html#seccion6-inodos-dentries"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-seccion6-inodos-dentries-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra el número de inodo de los ficheros de tu carpeta actual.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls -i</pre><p class="ex__exp">Cada fichero tiene un inodo con sus metadatos; el nombre (dentry) solo apunta a él.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-inodos-dentries-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra todos los metadatos del inodo de <code>/etc/hosts</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> stat /etc/hosts</pre><p class="ex__exp"><code>stat</code> muestra tamaño, permisos, propietario, fechas, número de inodo y enlaces.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-inodos-dentries-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Comprueba cuántos inodos libres y usados tiene cada sistema de ficheros.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> df -i</pre><p class="ex__exp">Un disco puede quedarse sin inodos aunque tenga espacio libre (muchos ficheros pequeños).</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-inodos-dentries-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Renombra un fichero y demuestra que su inodo no cambia.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> touch original.txt
+<span class="p">$</span> ls -i original.txt
+<span class="o">1311744 original.txt</span>
+<span class="p">$</span> mv original.txt nuevo.txt
+<span class="p">$</span> ls -i nuevo.txt
+<span class="o">1311744 nuevo.txt</span></pre><p class="ex__exp">Renombrar dentro del mismo sistema de ficheros solo cambia el dentry; los datos e inodo son los mismos.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-seccion6-enlaces-simbolicos-duros" class="card" data-toc>
+            <h2 class="card__title">2. Enlaces: Simbólicos y Duros</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion6.html#seccion6-enlaces-simbolicos-duros"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-seccion6-enlaces-simbolicos-duros-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un enlace simbólico <code>mis-logs</code> que apunte a <code>/var/log</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ln -s /var/log mis-logs
+<span class="p">$</span> ls -l mis-logs
+<span class="o">lrwxrwxrwx 1 ruben ruben 8 ... mis-logs -&gt; /var/log</span></pre><p class="ex__exp"><code>ln -s destino nombre</code> crea un enlace simbólico.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-enlaces-simbolicos-duros-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un fichero <code>datos.txt</code> y un enlace duro <code>datos2.txt</code>. Comprueba sus inodos.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo hola &gt; datos.txt
+<span class="p">$</span> ln datos.txt datos2.txt
+<span class="p">$</span> ls -li datos*</pre><p class="ex__exp">Ambos nombres comparten el mismo inodo y el contador de enlaces pasa a 2.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-enlaces-simbolicos-duros-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Borra <code>datos.txt</code>. ¿Sigue funcionando <code>datos2.txt</code>? ¿Y un enlace simbólico a <code>datos.txt</code>?</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ln -s datos.txt simbolico.txt
+<span class="p">$</span> rm datos.txt
+<span class="p">$</span> cat datos2.txt
+<span class="o">hola</span>
+<span class="p">$</span> cat simbolico.txt
+<span class="o">cat: simbolico.txt: No such file or directory</span></pre><p class="ex__exp">El enlace duro sigue teniendo los datos. El simbólico queda <strong>roto</strong>: apuntaba a un nombre que ya no existe.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-enlaces-simbolicos-duros-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Intenta crear un enlace duro a un directorio. ¿Qué ocurre?</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ln /etc enlace-etc
+<span class="o">ln: /etc: hard link not allowed for directory</span></pre><p class="ex__exp">No se permiten enlaces duros a directorios (crearían ciclos). Para directorios usa <code>ln -s</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-enlaces-simbolicos-duros-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Encuentra todos los enlaces simbólicos rotos dentro de tu home.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> find ~ -xtype l</pre><p class="ex__exp"><code>-xtype l</code> encuentra enlaces cuyo destino no existe.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-seccion6-wildcards-comodines" class="card" data-toc>
+            <h2 class="card__title">3. Wildcards (Comodines)</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion6.html#seccion6-wildcards-comodines"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-seccion6-wildcards-comodines-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lista todos los ficheros de <code>/etc</code> que terminen en <code>.conf</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls /etc/*.conf</pre><p class="ex__exp"><code>*</code> coincide con cualquier cadena, incluso vacía.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-wildcards-comodines-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea <code>f1.txt</code> a <code>f5.txt</code> y lista solo los que tengan un único carácter tras la <code>f</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> touch f{1..5}.txt f10.txt
+<span class="p">$</span> ls f?.txt
+<span class="o">f1.txt  f2.txt  f3.txt  f4.txt  f5.txt</span></pre><p class="ex__exp"><code>?</code> coincide con exactamente un carácter.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-wildcards-comodines-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lista los ficheros de <code>/etc</code> que empiecen por <code>a</code>, <code>b</code> o <code>c</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls -d /etc/[abc]*</pre><p class="ex__exp"><code>[abc]</code> coincide con un carácter de la lista; <code>-d</code> evita listar el contenido de los directorios.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-wildcards-comodines-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lista los ficheros <code>f*.txt</code> cuyo número <strong>no</strong> sea 1 ni 2.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls f[!12].txt
+<span class="o">f3.txt  f4.txt  f5.txt</span></pre><p class="ex__exp"><code>[!12]</code> (o <code>[^12]</code>) niega la lista.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-wildcards-comodines-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Borra todos los <code>.txt</code> de la carpeta actual <strong>excepto</strong> los que empiezan por <code>f</code>, revisando antes qué se borrará.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo [!f]*.txt
+<span class="p">$</span> rm -i [!f]*.txt</pre><p class="ex__exp">Prueba el patrón con <code>echo</code> o <code>ls</code> antes de usar <code>rm</code>: la shell te muestra exactamente qué ficheros coinciden.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-seccion6-expansiones-shell" class="card" data-toc>
+            <h2 class="card__title">4. Expansiones de la Shell (Shell Expansions)</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion6.html#seccion6-expansiones-shell"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-seccion6-expansiones-shell-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra el resultado de <code>2 elevado a 10</code> y de <code>17 módulo 5</code> con expansión aritmética.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo $((2 ** 10))
+<span class="o">1024</span>
+<span class="p">$</span> echo $((17 % 5))
+<span class="o">2</span></pre><p class="ex__exp"><code>$(( ))</code> evalúa expresiones aritméticas enteras.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-expansiones-shell-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea los ficheros <code>log_lunes</code>, <code>log_martes</code> y <code>log_miercoles</code> con un solo comando.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> touch log_{lunes,martes,miercoles}</pre><p class="ex__exp">La expansión de llaves genera las combinaciones antes de ejecutar el comando.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-expansiones-shell-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Imprime los números del 1 al 20 de 5 en 5 y las letras de la <code>a</code> a la <code>e</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo {1..20..5}
+<span class="o">1 6 11 16</span>
+<span class="p">$</span> echo {a..e}
+<span class="o">a b c d e</span></pre><p class="ex__exp"><code>{inicio..fin..paso}</code> genera secuencias.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-expansiones-shell-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra tu directorio personal usando la expansión de tilde, sin escribir la ruta.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo ~
+<span class="o">/home/ruben</span>
+<span class="p">$</span> echo ~root
+<span class="o">/root</span></pre><p class="ex__exp"><code>~usuario</code> se expande al home de ese usuario.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-expansiones-shell-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea una estructura de carpetas para 3 años y 12 meses: <code>2024/01</code> … <code>2026/12</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> mkdir -p {2024..2026}/{01..12}
+<span class="p">$</span> ls 2025
+<span class="o">01 02 03 04 05 06 07 08 09 10 11 12</span></pre><p class="ex__exp">Las llaves se combinan entre sí; <code>{01..12}</code> mantiene el cero a la izquierda.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-seccion6-sustitucion-comandos" class="card" data-toc>
+            <h2 class="card__title">5. Sustitución de Comandos (Command Substitution)</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion6.html#seccion6-sustitucion-comandos"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-seccion6-sustitucion-comandos-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra el mensaje <code>Hoy es &lt;fecha&gt;</code> usando la salida de <code>date</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo "Hoy es $(date)"</pre><p class="ex__exp"><code>$(comando)</code> se sustituye por su salida.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-sustitucion-comandos-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Guarda en una variable el número de ficheros de <code>/etc</code> y muéstralo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> total=$(ls /etc | wc -l)
+<span class="p">$</span> echo "En /etc hay $total entradas"</pre><p class="ex__exp">La salida del comando queda guardada en la variable.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-sustitucion-comandos-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un fichero de copia cuyo nombre incluya la fecha actual en formato <code>AAAA-MM-DD</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cp /etc/hosts hosts_$(date +%F).bak
+<span class="p">$</span> ls hosts_*
+<span class="o">hosts_2026-11-30.bak</span></pre><p class="ex__exp"><code>date +%F</code> imprime la fecha en formato ISO.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-sustitucion-comandos-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra los detalles (permisos, tamaño) del ejecutable de <code>ls</code> combinando <code>which</code> y <code>ls -l</code> en una sola orden.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls -l $(which ls)
+<span class="o">-rwxr-xr-x 1 root root 142312 ... /usr/bin/ls</span></pre><p class="ex__exp">La sustitución anidada permite usar la ruta que devuelve <code>which</code> como argumento.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-seccion6-comillas-shell" class="card" data-toc>
+            <h2 class="card__title">6. Comillas en la Shell de Linux</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion6.html#seccion6-comillas-shell"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-seccion6-comillas-shell-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Imprime el texto <code>Mi usuario es $USER</code> de forma <strong>literal</strong> y luego con la variable expandida.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo 'Mi usuario es $USER'
+<span class="o">Mi usuario es $USER</span>
+<span class="p">$</span> echo "Mi usuario es $USER"
+<span class="o">Mi usuario es ruben</span></pre><p class="ex__exp">Las comillas simples lo dejan todo literal; las dobles expanden variables y <code>$( )</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-comillas-shell-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un fichero llamado <code>mi informe final.txt</code> y bórralo después.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> touch "mi informe final.txt"
+<span class="p">$</span> rm "mi informe final.txt"</pre><p class="ex__exp">Sin comillas, la shell crearía tres ficheros distintos.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-comillas-shell-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Qué imprime <code>echo "Total: $((3*4))"</code> y qué imprime <code>echo 'Total: $((3*4))'</code>?</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo "Total: $((3*4))"
+<span class="o">Total: 12</span>
+<span class="p">$</span> echo 'Total: $((3*4))'
+<span class="o">Total: $((3*4))</span></pre><p class="ex__exp">La expansión aritmética funciona dentro de comillas dobles, no dentro de simples.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-comillas-shell-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Imprime exactamente: <code>Ella dijo "hola" y costó $5</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo "Ella dijo \"hola\" y costó \$5"
+<span class="p">$</span> echo 'Ella dijo "hola" y costó $5'</pre><p class="ex__exp">Dentro de comillas dobles hay que escapar <code>"</code> y <code>$</code>; dentro de simples no hace falta.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-seccion6-escapando-caracteres" class="card" data-toc>
+            <h2 class="card__title">7. Escapando Caracteres Especiales</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion6.html#seccion6-escapando-caracteres"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-seccion6-escapando-caracteres-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Imprime el texto <code>Precio: $100</code> sin que la shell interprete <code>$1</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo Precio: \$100</pre><p class="ex__exp">La barra invertida <code>\</code> quita el significado especial al carácter siguiente.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-escapando-caracteres-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un fichero con un espacio en el nombre usando <code>\</code> en lugar de comillas.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> touch mi\ fichero.txt
+<span class="p">$</span> ls
+<span class="o">'mi fichero.txt'</span></pre><p class="ex__exp"><code>\ </code> escapa el espacio.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-escapando-caracteres-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe una orden larga repartida en varias líneas.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo uno \
+<span class="o">&gt; dos \</span>
+<span class="o">&gt; tres</span>
+<span class="o">uno dos tres</span></pre><p class="ex__exp">Una <code>\</code> al final de la línea indica que la orden continúa en la siguiente.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-seccion6-escapando-caracteres-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un fichero llamado <code>*</code> (asterisco) y bórralo <strong>sin</strong> borrar nada más.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> touch '*'
+<span class="p">$</span> ls
+<span class="p">$</span> rm '*'</pre><p class="ex__exp">Entrecomillado o escapado (<code>\*</code>), el asterisco es un carácter literal y no un comodín. ¡Cuidado con <code>rm *</code>!</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-complementos" class="card" data-toc>
+            <h2 class="card__title">8. Complementos: Inodos y Nombres con Espacios</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion6.html#complementos"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-complementos-1" data-level="2">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ejecuta <code>touch nombre separado.txt</code> y explica cuántos ficheros se crean. Luego crea uno solo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> touch nombre separado.txt
+<span class="p">$</span> ls
+<span class="o">nombre  separado.txt</span>
+<span class="p">$</span> rm nombre separado.txt
+<span class="p">$</span> touch "nombre separado.txt"</pre><p class="ex__exp">El espacio separa argumentos: se crean dos ficheros. Con comillas, uno.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-complementos-2" data-level="3">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Encuentra el nombre de todos los ficheros que comparten inodo con <code>datos2.txt</code> (sus enlaces duros).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> find ~ -samefile datos2.txt
+<span class="c"># o por número de inodo:</span>
+<span class="p">$</span> find ~ -inum $(stat -c %i datos2.txt)</pre><p class="ex__exp"><code>-samefile</code> busca otros nombres del mismo inodo.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-retos" class="card" data-toc>
+            <h2 class="card__title">9. Retos de la sección</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion6.html#seccion6-cheatsheet"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-retos-1" data-level="2">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea 10 ficheros <code>img_01.png</code> … <code>img_10.png</code> y renómbralos todos a <code>.jpg</code> con un bucle.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> touch img_{01..10}.png
+<span class="p">$</span> for f in img_*.png; do mv "$f" "${f%.png}.jpg"; done
+<span class="p">$</span> ls</pre><p class="ex__exp"><code>${f%.png}</code> elimina el sufijo <code>.png</code> del nombre. Las comillas protegen nombres con espacios.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-2" data-level="3">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea una carpeta de copia de seguridad con la fecha y hora actuales y copia en ella tus ficheros <code>.txt</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> dir=backup_$(date +%Y%m%d_%H%M)
+<span class="p">$</span> mkdir "$dir" &amp;&amp; cp *.txt "$dir"/</pre><p class="ex__exp">Combina sustitución de comandos, variables, comillas y comodines.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un enlace simbólico con ruta <strong>relativa</strong> dentro de <code>~/lab</code> que apunte a <code>~/lab/docs/hosts</code> y siga funcionando si mueves toda la carpeta <code>lab</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cd ~/lab
+<span class="p">$</span> ln -s docs/hosts acceso-hosts
+<span class="p">$</span> mv ~/lab ~/lab2 &amp;&amp; cat ~/lab2/acceso-hosts</pre><p class="ex__exp">Un enlace simbólico relativo se resuelve desde su propia ubicación, así que sobrevive al mover la carpeta completa.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-cuestionario" class="card" data-toc>
+            <h2 class="card__title">10. Cuestionario de la sección</h2>
+            <p>Elige una respuesta en cada pregunta: verás al instante si es correcta y por qué. Tus respuestas se guardan en este navegador.</p>
+            <div class="ex-toolbar">
+                <div class="quiz-score" data-quiz-score></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-quiz-reset><i class="fas fa-rotate-left" aria-hidden="true"></i><span class="btn__label">Reintentar</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion6.html"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="quiz" data-quiz>
+                <li class="quiz__q" data-quiz-id="q1" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">01</span> ¿Qué guarda un inodo?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>La ruta completa</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>El nombre del fichero</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Los metadatos (permisos, propietario, tamaño, bloques) del fichero</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Solo el contenido</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>El nombre está en la entrada de directorio (dentry), no en el inodo.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q2" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">02</span> Si borras el fichero original, ¿qué enlace deja de funcionar?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>El enlace simbólico</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Ambos</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>El enlace duro</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Ninguno</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>El enlace duro comparte inodo y conserva los datos; el simbólico apunta a un nombre que ya no existe.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q3" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">03</span> ¿Con qué comando se crea un enlace simbólico?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>ln origen enlace</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>ln -s origen enlace</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>cp -s origen enlace</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>link -s origen enlace</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q4" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">04</span> ¿Qué ficheros coinciden con <code>f?.txt</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Solo los que tienen un carácter entre <code>f</code> y <code>.txt</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Ninguno: <code>?</code> no es comodín</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>f1.txt</code> y <code>f10.txt</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Todos los que empiezan por f</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>?</code> = exactamente un carácter; <code>*</code> = cualquier cantidad.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q5" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">05</span> ¿Qué imprime <code>echo {1..10..3}</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>1 4 7 10</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>1 2 3</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>{1..10..3}</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>1 3 10</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Secuencia de 1 a 10 con paso 3.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q6" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">06</span> ¿Qué diferencia hay entre <code>'$USER'</code> y <code>"$USER"</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Las dobles no expanden la variable</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Ninguna</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Las comillas simples no expanden la variable; las dobles sí</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Las simples dan error</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q7" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">07</span> ¿Qué hace <code>$(date)</code> dentro de un comando?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Crea una variable llamada date</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Se sustituye por la salida del comando <code>date</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Ejecuta date en segundo plano</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Muestra la palabra date</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Es la sustitución de comandos.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q8" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">08</span> ¿Cómo creas un fichero llamado <code>mi archivo.txt</code> (con espacio)?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>No se puede</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>touch "mi archivo.txt"</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>touch mi archivo.txt</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>touch mi-archivo.txt</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Sin comillas o <code>\</code> se crearían dos ficheros.</p>
+                </li>
+            </ol>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para la navegación y para guardar tu progreso.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/services/sound.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/exercises.js"></script>
+    <script defer src="../assets/js/data/search-index.js"></script>
+    <script defer src="../assets/js/components/search.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

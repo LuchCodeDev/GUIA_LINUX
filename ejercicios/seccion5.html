@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicios · Sección 5 · Manejo del Sistema de Ficheros — Linux Core Engine</title>
+    <meta name="description" content="Ejercicios con solución de la sección 5: Manejo del Sistema de Ficheros.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion5" data-mode="ejercicios" data-root="../">
+
+    <!-- Ejercicios generados: un tema por tarjeta. Las soluciones van en <details>. -->
+    <main id="content" class="content">
+        <section id="ej-navegacion" class="card" data-toc>
+            <h2 class="card__title">1. Navegación: Rutas Absolutas y Relativas</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion5.html#navegacion"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-navegacion-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra en qué directorio estás, ve a la raíz <code>/</code> y regresa a tu directorio personal.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> pwd
+<span class="p">$</span> cd /
+<span class="p">$</span> cd ~</pre><p class="ex__exp"><code>cd</code> sin argumentos también te lleva al directorio personal.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-navegacion-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Estando en <code>/usr/share</code>, sube un nivel usando una ruta relativa.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cd /usr/share
+<span class="p">$</span> cd ..
+<span class="p">$</span> pwd
+<span class="o">/usr</span></pre><p class="ex__exp"><code>..</code> es el directorio padre; <code>.</code> es el directorio actual.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-navegacion-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ve a <code>/var/log</code>, después a <code>/etc</code> y vuelve al directorio anterior con un solo comando.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cd /var/log
+<span class="p">$</span> cd /etc
+<span class="p">$</span> cd -
+<span class="o">/var/log</span></pre><p class="ex__exp"><code>cd -</code> alterna entre el directorio actual y el anterior.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-navegacion-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Estando en <code>/usr/share/doc</code>, llega a <code>/usr/lib</code> usando solo una ruta <strong>relativa</strong>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cd /usr/share/doc
+<span class="p">$</span> cd ../../lib
+<span class="p">$</span> pwd
+<span class="o">/usr/lib</span></pre><p class="ex__exp">Subes dos niveles (<code>../..</code> → <code>/usr</code>) y entras en <code>lib</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-navegacion-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Cuál es la diferencia entre <code>cd Documentos</code> y <code>cd /Documentos</code>? Comprueba qué ocurre con cada una desde tu home.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cd ~
+<span class="p">$</span> cd Documentos      # relativa: ~/Documentos
+<span class="p">$</span> cd ~ &amp;&amp; cd /Documentos
+<span class="o">bash: cd: /Documentos: No such file or directory</span></pre><p class="ex__exp">Una ruta que empieza por <code>/</code> es <strong>absoluta</strong> (desde la raíz). Sin <code>/</code> es <strong>relativa</strong> al directorio actual.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-ficheros-tipo" class="card" data-toc>
+            <h2 class="card__title">2. Ficheros en Linux</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion5.html#ficheros-tipo"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-ficheros-tipo-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lista el contenido de <code>/etc</code> en formato largo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls -l /etc</pre><p class="ex__exp">El primer carácter de cada línea indica el tipo: <code>-</code> fichero, <code>d</code> directorio, <code>l</code> enlace.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ficheros-tipo-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra también los ficheros ocultos de tu directorio personal.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls -a ~</pre><p class="ex__exp">Los ficheros ocultos empiezan por punto, por ejemplo <code>.bashrc</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ficheros-tipo-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Averigua el tipo de los ficheros <code>/bin/ls</code>, <code>/etc/passwd</code> y <code>/dev/sda</code> (o <code>/dev/null</code>).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> file /bin/ls /etc/passwd /dev/null
+<span class="o">/bin/ls:     ELF 64-bit LSB pie executable, x86-64 ...</span>
+<span class="o">/etc/passwd: ASCII text</span>
+<span class="o">/dev/null:   character special (1/3)</span></pre><p class="ex__exp"><code>file</code> identifica el contenido real, sin fiarse de la extensión.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ficheros-tipo-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra el árbol de directorios de <code>/etc/ssh</code> con un máximo de 2 niveles.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># instalar si falta: apt install tree | pacman -S tree | dnf install tree</span>
+<span class="p">$</span> tree -L 2 /etc/ssh</pre><p class="ex__exp"><code>tree -L N</code> limita la profundidad y <code>-d</code> muestra solo directorios.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-ficheros-tipo-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Identifica en <code>ls -l /dev</code> un fichero de bloque, uno de carácter y un enlace simbólico.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls -l /dev | grep '^b' | head -n 1
+<span class="p">$</span> ls -l /dev | grep '^c' | head -n 1
+<span class="p">$</span> ls -l /dev | grep '^l' | head -n 1</pre><p class="ex__exp"><code>b</code> = dispositivo de bloque (discos), <code>c</code> = dispositivo de carácter (terminales, /dev/null), <code>l</code> = enlace simbólico.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-creacion-editores" class="card" data-toc>
+            <h2 class="card__title">3. Creación de Ficheros y Editores de Texto</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion5.html#creacion-editores"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-creacion-editores-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea la estructura <code>proyecto/src/utils</code> con un solo comando.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> mkdir -p proyecto/src/utils</pre><p class="ex__exp"><code>-p</code> crea también los directorios padres que falten.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-creacion-editores-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea tres ficheros vacíos <code>a.txt</code>, <code>b.txt</code> y <code>c.txt</code> con un único comando.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> touch a.txt b.txt c.txt</pre><p class="ex__exp"><code>touch</code> crea el fichero si no existe; si existe, actualiza su fecha de modificación.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-creacion-editores-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Abre <code>notas.txt</code> con nano, escribe una línea, guarda y sal.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> nano notas.txt
+<span class="c"># escribe el texto</span>
+<span class="c"># Ctrl + O, Enter → guardar</span>
+<span class="c"># Ctrl + X → salir</span></pre><p class="ex__exp">Los atajos de nano aparecen en la parte inferior: <code>^</code> significa <code>Ctrl</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-creacion-editores-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Abre <code>notas.txt</code> con vim, añade una línea al final, guarda y sal.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> vim notas.txt
+<span class="c"># G   → ir al final</span>
+<span class="c"># o   → nueva línea en modo inserción</span>
+<span class="c"># Esc → volver a modo normal</span>
+<span class="c"># :wq → guardar y salir</span></pre><p class="ex__exp">Si te quedas atascado en vim: <code>Esc</code> y luego <code>:q!</code> sale sin guardar.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-creacion-editores-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea la estructura <code>web/{css,js,img}</code> en un solo comando usando expansión de llaves.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> mkdir -p web/{css,js,img}
+<span class="p">$</span> ls web
+<span class="o">css  img  js</span></pre><p class="ex__exp">La shell expande <code>{css,js,img}</code> en tres argumentos antes de ejecutar <code>mkdir</code>.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-visualizacion" class="card" data-toc>
+            <h2 class="card__title">4. Visualización de Contenido</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion5.html#visualizacion"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-visualizacion-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra el contenido de <code>/etc/hostname</code> y de <code>/etc/os-release</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cat /etc/hostname
+<span class="p">$</span> cat /etc/os-release</pre><p class="ex__exp"><code>/etc/os-release</code> indica la distribución y su versión.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-visualizacion-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra <code>/etc/passwd</code> numerando las líneas.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cat -n /etc/passwd</pre><p class="ex__exp"><code>-n</code> numera todas las líneas.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-visualizacion-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Recorre <code>/etc/services</code> página a página y busca la palabra <code>ssh</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> less /etc/services
+<span class="c"># /ssh → buscar, n → siguiente, q → salir</span></pre><p class="ex__exp"><code>less</code> permite avanzar y retroceder; <code>more</code> solo avanza.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-visualizacion-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra solo las primeras 5 líneas y las últimas 3 de <code>/etc/passwd</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> head -n 5 /etc/passwd
+<span class="p">$</span> tail -n 3 /etc/passwd</pre><p class="ex__exp"><code>head</code> y <code>tail</code> muestran 10 líneas por defecto.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-visualizacion-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Une <code>a.txt</code> y <code>b.txt</code> en un nuevo fichero <code>ab.txt</code> y muestra el resultado.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo uno &gt; a.txt; echo dos &gt; b.txt
+<span class="p">$</span> cat a.txt b.txt &gt; ab.txt
+<span class="p">$</span> cat ab.txt
+<span class="o">uno</span>
+<span class="o">dos</span></pre><p class="ex__exp"><code>cat</code> significa *concatenate*: une ficheros en orden.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-manipulacion-busqueda" class="card" data-toc>
+            <h2 class="card__title">5. Manipulación, Borrado y Búsqueda</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion5.html#manipulacion-busqueda"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-manipulacion-busqueda-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Copia <code>/etc/hosts</code> a tu carpeta actual con el nombre <code>hosts.bak</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cp /etc/hosts ./hosts.bak</pre><p class="ex__exp">Si el destino es un nombre de fichero, <code>cp</code> copia y renombra a la vez.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-manipulacion-busqueda-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Renombra <code>hosts.bak</code> a <code>hosts.copia</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> mv hosts.bak hosts.copia</pre><p class="ex__exp"><code>mv</code> sirve tanto para mover como para renombrar.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-manipulacion-busqueda-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Copia la carpeta <code>proyecto</code> completa a <code>proyecto2</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cp -r proyecto proyecto2</pre><p class="ex__exp">Sin <code>-r</code>, <code>cp</code> no copia directorios: «omitting directory».</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-manipulacion-busqueda-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Borra <code>proyecto2</code> y todo su contenido pidiendo confirmación por cada fichero.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> rm -ri proyecto2</pre><p class="ex__exp"><code>-r</code> recursivo, <code>-i</code> interactivo. Útil para no borrar de más.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-manipulacion-busqueda-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Explica por qué <strong>nunca</strong> debes ejecutar <code>rm -rf / carpeta</code> (con un espacio antes de <code>carpeta</code>).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com"># rm recibe dos argumentos: "/" y "carpeta"</span>
+<span class="sh-com"># intentaría borrar TODO el sistema desde la raíz</span></pre><p class="ex__exp">Un espacio de más convierte la ruta en dos argumentos. Las versiones modernas tienen <code>--preserve-root</code>, pero revisa siempre la orden antes de pulsar Enter.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-busqueda" class="card" data-toc>
+            <h2 class="card__title">6. Métodos de Búsqueda Exhaustiva</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion5.html#busqueda"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-busqueda-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Busca todos los ficheros llamados <code>hosts</code> dentro de <code>/etc</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> find /etc -name hosts</pre><p class="ex__exp"><code>-name</code> distingue mayúsculas; usa <code>-iname</code> para no distinguirlas.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-busqueda-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Busca en <code>/etc/passwd</code> la línea de tu usuario.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep $USER /etc/passwd</pre><p class="ex__exp"><code>grep</code> muestra las líneas que contienen el texto.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-busqueda-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Busca en <code>/etc</code> todos los ficheros que terminen en <code>.conf</code>, ocultando los errores de permisos.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> find /etc -name "*.conf" 2&gt; /dev/null</pre><p class="ex__exp">Entrecomilla el patrón para que la shell no lo expanda antes de tiempo.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-busqueda-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Busca en <code>/var/log</code> los ficheros de más de 1 MB.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo find /var/log -type f -size +1M</pre><p class="ex__exp"><code>-size +1M</code> = más de 1 MiB; <code>-1M</code> = menos.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-busqueda-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Encuentra los ficheros de tu home modificados en los últimos 2 días y muestra su detalle.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> find ~ -type f -mtime -2 -ls</pre><p class="ex__exp"><code>-mtime -2</code> = modificados hace menos de 2 días; <code>-ls</code> muestra el detalle como <code>ls -l</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-busqueda-6" data-level="3">
+            <header class="ex__head"><span class="ex__num">06</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Busca de forma recursiva qué ficheros de <code>/etc</code> contienen la palabra <code>PermitRootLogin</code>, mostrando solo sus nombres.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo grep -rl PermitRootLogin /etc</pre><p class="ex__exp"><code>-r</code> recursivo y <code>-l</code> muestra solo el nombre del fichero.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-fhs" class="card" data-toc>
+            <h2 class="card__title">7. Estándar de Jerarquía del Sistema (FHS)</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion5.html#fhs"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-fhs-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿En qué directorio están los ficheros de configuración del sistema? Lista su contenido.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls /etc</pre><p class="ex__exp"><code>/etc</code> contiene la configuración global del sistema.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-fhs-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Dónde se guardan los registros (logs) del sistema? Lista ese directorio.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls /var/log</pre><p class="ex__exp"><code>/var</code> guarda datos variables: logs, colas, cachés.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-fhs-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Comprueba si en tu distribución <code>/bin</code> es un directorio real o un enlace a <code>/usr/bin</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls -ld /bin
+<span class="o">lrwxrwxrwx 1 root root 7 ... /bin -&gt; usr/bin</span></pre><p class="ex__exp">Ubuntu, Arch y Fedora han unificado <code>/bin</code> en <code>/usr/bin</code> (*usrmerge*).</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-fhs-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra el kernel instalado en <code>/boot</code> y compáralo con el kernel en ejecución.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls /boot
+<span class="p">$</span> uname -r</pre><p class="ex__exp"><code>/boot</code> contiene el kernel y el initramfs; <code>uname -r</code> muestra la versión en uso.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-fhs-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lee información del procesador y de la memoria desde el sistema de ficheros virtual <code>/proc</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> head -n 5 /proc/cpuinfo
+<span class="p">$</span> head -n 3 /proc/meminfo</pre><p class="ex__exp"><code>/proc</code> no está en disco: el kernel genera su contenido al leerlo.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-complementos" class="card" data-toc>
+            <h2 class="card__title">8. Complementos y Casos Frecuentes</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion5.html#complementos"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-complementos-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lista tu home ordenando por fecha de modificación, con tamaños legibles.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls -lht ~</pre><p class="ex__exp"><code>-t</code> ordena por fecha (más reciente primero) y <code>-h</code> muestra K, M, G.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-complementos-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea <code>test</code> y <code>Test</code> y demuestra que son directorios distintos.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> mkdir test Test
+<span class="p">$</span> ls -d test Test
+<span class="o">Test  test</span></pre><p class="ex__exp">Linux distingue mayúsculas de minúsculas en los nombres.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-complementos-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Copia <code>a.txt</code> sobre <code>b.txt</code> pero pidiendo confirmación antes de sobrescribir.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cp -i a.txt b.txt
+<span class="o">cp: overwrite 'b.txt'? n</span></pre><p class="ex__exp"><code>-i</code> pregunta antes de sobrescribir.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-complementos-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Busca todos los directorios de tu home que pertenezcan a tu usuario y se llamen <code>test</code> (sin importar mayúsculas).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> find ~ -type d -user $USER -iname test</pre><p class="ex__exp">Se combinan varios criterios: tipo, propietario y nombre.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-retos" class="card" data-toc>
+            <h2 class="card__title">9. Retos de la sección</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion5.html#cheatsheet"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-retos-1" data-level="2">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea <code>~/lab/{docs,bin,tmp}</code>, copia <code>/etc/hosts</code> a <code>docs</code> y muéstralo todo en forma de árbol.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> mkdir -p ~/lab/{docs,bin,tmp}
+<span class="p">$</span> cp /etc/hosts ~/lab/docs/
+<span class="p">$</span> tree ~/lab</pre><p class="ex__exp">Combina expansión de llaves, <code>cp</code> y <code>tree</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-2" data-level="3">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Cuenta cuántos ficheros <code>.conf</code> hay en <code>/etc</code> (incluyendo subdirectorios).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> find /etc -name "*.conf" 2&gt; /dev/null | wc -l</pre><p class="ex__exp"><code>wc -l</code> cuenta las líneas que produce <code>find</code> (una por fichero).</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Encuentra los 5 ficheros más grandes de <code>/var/log</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo find /var/log -type f -exec ls -s {} + | sort -n | tail -n 5</pre><p class="ex__exp"><code>-exec ... {} +</code> pasa los ficheros a <code>ls -s</code> (tamaño en bloques); <code>sort -n</code> ordena numéricamente.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-cuestionario" class="card" data-toc>
+            <h2 class="card__title">10. Cuestionario de la sección</h2>
+            <p>Elige una respuesta en cada pregunta: verás al instante si es correcta y por qué. Tus respuestas se guardan en este navegador.</p>
+            <div class="ex-toolbar">
+                <div class="quiz-score" data-quiz-score></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-quiz-reset><i class="fas fa-rotate-left" aria-hidden="true"></i><span class="btn__label">Reintentar</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion5.html"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="quiz" data-quiz>
+                <li class="quiz__q" data-quiz-id="q1" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">01</span> ¿Cuál de estas rutas es absoluta?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>./script.sh</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>../etc</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>Documentos/notas.txt</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>/var/log/syslog</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Las rutas absolutas empiezan por <code>/</code>.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q2" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">02</span> ¿Qué opción de <code>ls</code> muestra los ficheros ocultos?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>-t</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>-h</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>-l</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>-a</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Los ocultos empiezan por punto, como <code>.bashrc</code>.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q3" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">03</span> ¿Qué hace <code>mkdir -p a/b/c</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Crea solo <code>c</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Crea tres carpetas al mismo nivel</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Crea toda la ruta, incluidos los padres que falten</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Da error si <code>a</code> no existe</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q4" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">04</span> ¿Qué comando copia una carpeta con todo su contenido?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>cp carpeta destino</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>cp -i carpeta destino</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>mv -r carpeta destino</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>cp -r carpeta destino</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Sin <code>-r</code>, <code>cp</code> omite los directorios.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q5" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">05</span> ¿En qué directorio se guardan los ficheros de configuración del sistema?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>/etc</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>/tmp</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>/bin</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>/home</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q6" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">06</span> ¿Qué busca <code>find /etc -name "*.conf" 2&gt; /dev/null</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Ficheros que contengan la palabra conf</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Ficheros modificados hoy</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Solo directorios llamados conf</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Ficheros cuyo nombre termina en <code>.conf</code>, ocultando errores</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>2&gt; /dev/null</code> descarta los mensajes de error (permisos).</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q7" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">07</span> ¿Qué comando permite avanzar y retroceder página a página en un fichero?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>less</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>head</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>cat</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>touch</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>more</code> solo avanza; <code>less</code> permite ambas direcciones y buscar.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q8" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">08</span> ¿<code>test</code> y <code>Test</code> son el mismo directorio en Linux?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Solo si están en /home</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Solo en Ubuntu</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Sí, siempre</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>No, Linux distingue mayúsculas de minúsculas</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+            </ol>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para la navegación y para guardar tu progreso.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/services/sound.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/exercises.js"></script>
+    <script defer src="../assets/js/data/search-index.js"></script>
+    <script defer src="../assets/js/components/search.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

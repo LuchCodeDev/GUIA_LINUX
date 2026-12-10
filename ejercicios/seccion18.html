@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicios · Sección 18 · Shell Script: Otros Componentes Importantes — Linux Core Engine</title>
+    <meta name="description" content="Ejercicios con solución de la sección 18: Shell Script: Otros Componentes Importantes.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion18" data-mode="ejercicios" data-root="../">
+
+    <!-- Ejercicios generados: un tema por tarjeta. Las soluciones van en <details>. -->
+    <main id="content" class="content">
+        <section id="ej-read" class="card" data-toc>
+            <h2 class="card__title">1. Lectura de teclado: read</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion18.html#read"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-read-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Pide al usuario su nombre con <code>read -p</code> y salúdalo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> read -p "¿Cómo te llamas? " nombre; echo "Hola, $nombre"</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-read-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Pide una contraseña sin mostrarla en pantalla y muestra cuántos caracteres tiene.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> read -s -p "Contraseña: " clave; echo
+<span class="p">$</span> echo "Tiene ${#clave} caracteres"</pre><p class="ex__exp"><code>${#var}</code> es la longitud de la variable.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-read-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Pide una respuesta con un límite de 5 segundos; si no responde, usa <code>n</code> por defecto.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> read -t 5 -p "¿Continuar? [y/n] " r || r="n"; echo "Respuesta: $r"</pre><p class="ex__exp">Si se agota el tiempo, <code>read</code> devuelve un código distinto de 0.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-read-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lee nombre, apellido y edad en una sola línea y muéstralos etiquetados.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> read -p "Nombre apellido edad: " nombre apellido edad
+<span class="p">$</span> echo "Nombre=$nombre Apellido=$apellido Edad=$edad"</pre></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-argumentos" class="card" data-toc>
+            <h2 class="card__title">2. Argumentos en un shell script</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion18.html#argumentos"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-argumentos-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea <code>argtest.sh</code> que muestre el nombre del script, el número de argumentos y los dos primeros.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="o">#!/bin/bash</span>
+<span class="o">echo "Script: $0"</span>
+<span class="o">echo "Argumentos: $#"</span>
+<span class="o">echo "Uno: $1"</span>
+<span class="o">echo "Dos: $2"</span>
+<span class="o"></span>
+<span class="p">$</span> ./argtest.sh hola mundo</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-argumentos-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Haz que un script muestre un mensaje de uso y termine con error si no recibe exactamente 2 argumentos.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com">#!/bin/bash</span>
+<span class="sh-kw">if</span> [ <span class="sh-var">$#</span> -ne 2 ]; <span class="sh-kw">then</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"Uso: <span class="sh-var">$0</span> ORIGEN DESTINO"</span> &gt;&amp;2
+    <span class="sh-kw">exit</span> 1
+<span class="sh-kw">fi</span>
+cp <span class="sh-str">"<span class="sh-var">$1</span>"</span> <span class="sh-str">"<span class="sh-var">$2</span>"</span> &amp;&amp; <span class="sh-fn">echo</span> <span class="sh-str">"Copiado <span class="sh-var">$1</span> -&gt; <span class="sh-var">$2</span>"</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-argumentos-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Accede al argumento número 11 de un script.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> set -- a b c d e f g h i j k
+<span class="p">$</span> echo "$11"     # se interpreta como $1 seguido de "1"
+<span class="o">a1</span>
+<span class="p">$</span> echo "${11}"
+<span class="o">k</span></pre><p class="ex__exp">A partir del 10 se necesitan llaves.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-argumentos-avanzados" class="card" data-toc>
+            <h2 class="card__title">3. Argumentos y parámetros: conceptos avanzados</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion18.html#argumentos-avanzados"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-argumentos-avanzados-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra todos los argumentos de un script con <code>$*</code> y con <code>$@</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com">#!/bin/bash</span>
+<span class="sh-fn">echo</span> <span class="sh-str">"Con \<span class="sh-var">$*</span>: <span class="sh-var">$*</span>"</span>
+<span class="sh-fn">echo</span> <span class="sh-str">"Con \<span class="sh-var">$@</span>: <span class="sh-var">$@</span>"</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-argumentos-avanzados-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Recorre todos los argumentos con <code>shift</code> mostrando cuántos quedan en cada paso.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com">#!/bin/bash</span>
+<span class="sh-kw">while</span> [ <span class="sh-var">$#</span> -gt 0 ]; <span class="sh-kw">do</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"Procesando <span class="sh-var">$1</span> (quedan <span class="sh-var">$#</span>)"</span>
+    <span class="sh-kw">shift</span>
+<span class="sh-kw">done</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-argumentos-avanzados-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Demuestra la diferencia entre <code>"$@"</code> y <code>"$*"</code> con un argumento que tiene espacios.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="o">#!/bin/bash</span>
+<span class="o">for a in "$@"; do echo "[@] $a"; done</span>
+<span class="o">for a in "$*"; do echo "[*] $a"; done</span>
+<span class="o"></span>
+<span class="p">$</span> ./prueba.sh "uno dos" tres
+<span class="o">[@] uno dos</span>
+<span class="o">[@] tres</span>
+<span class="o">[*] uno dos tres</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-argumentos-avanzados-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe un script que sume todos los números que reciba como argumentos.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="o">#!/bin/bash</span>
+<span class="o">total=0</span>
+<span class="o">for n in "$@"; do</span>
+<span class="o">    total=$((total + n))</span>
+<span class="o">done</span>
+<span class="o">echo "Suma: $total"</span>
+<span class="o"></span>
+<span class="p">$</span> ./sumar.sh 4 8 15 16 23 42
+<span class="o">Suma: 108</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-argumentos-avanzados-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Procesa opciones <code>-v</code> (verboso) y <code>-o fichero</code> con <code>getopts</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com">#!/bin/bash</span>
+verbose=0; salida=<span class="sh-str">"informe.html"</span>
+<span class="sh-kw">while</span> getopts <span class="sh-str">"vo:"</span> op; <span class="sh-kw">do</span>
+    <span class="sh-kw">case</span> <span class="sh-var">$op</span> <span class="sh-kw">in</span>
+        v) verbose=1 ;;
+        o) salida=<span class="sh-str">"<span class="sh-var">$OPTARG</span>"</span> ;;
+        *) <span class="sh-fn">echo</span> <span class="sh-str">"Uso: <span class="sh-var">$0</span> [-v] [-o fichero]"</span> &gt;&amp;2; <span class="sh-kw">exit</span> 1 ;;
+    <span class="sh-kw">esac</span>
+<span class="sh-kw">done</span>
+<span class="sh-fn">echo</span> <span class="sh-str">"verbose=<span class="sh-var">$verbose</span> salida=<span class="sh-var">$salida</span>"</span></pre><p class="ex__exp"><code>o:</code> indica que la opción <code>-o</code> lleva un valor, que queda en <code>$OPTARG</code>.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-source" class="card" data-toc>
+            <h2 class="card__title">4. Importando otros scripts: source</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion18.html#source"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-source-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea <code>colores.sh</code> con las variables <code>ROJO</code>, <code>VERDE</code> y <code>RESET</code> (códigos ANSI) e impórtalas en otro script.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com"># colores.sh</span>
+ROJO=<span class="sh-str">'\e[31m'</span>; VERDE=<span class="sh-str">'\e[32m'</span>; RESET=<span class="sh-str">'\e[0m'</span>
+
+<span class="sh-com"># main.sh</span>
+<span class="sh-com">#!/bin/bash</span>
+<span class="sh-kw">source</span> ./colores.sh
+<span class="sh-fn">echo</span> -e <span class="sh-str">"<span class="sh-var">${VERDE}</span>[OK]<span class="sh-var">${RESET}</span> Todo correcto"</span>
+<span class="sh-fn">echo</span> -e <span class="sh-str">"<span class="sh-var">${ROJO}</span>[ERROR]<span class="sh-var">${RESET}</span> Algo falló"</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-source-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Demuestra la diferencia entre ejecutar <code>./vars.sh</code> y <code>source vars.sh</code> cuando define <code>X=10</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo 'X=10' &gt; vars.sh; chmod +x vars.sh
+<span class="p">$</span> ./vars.sh; echo "X=$X"
+<span class="o">X=</span>
+<span class="p">$</span> source vars.sh; echo "X=$X"
+<span class="o">X=10</span></pre><p class="ex__exp"><code>./</code> crea una subshell que desaparece al terminar; <code>source</code> ejecuta en tu shell actual.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-source-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Carga los datos de tu distribución desde <code>/etc/os-release</code> con <code>source</code> y muestra el nombre y la versión.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> source /etc/os-release
+<span class="p">$</span> echo "$NAME $VERSION_ID"</pre></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-arrays" class="card" data-toc>
+            <h2 class="card__title">5. Arrays</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion18.html#arrays"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-arrays-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un array con tres frutas y muestra la segunda, todas y el total.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> frutas=("manzana" "pera" "uva")
+<span class="p">$</span> echo "${frutas[1]}"
+<span class="p">$</span> echo "${frutas[@]}"
+<span class="p">$</span> echo "${#frutas[@]}"</pre><p class="ex__exp">Los índices empiezan en 0.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-arrays-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Añade un elemento al array y recórrelo con un <code>for</code> mostrando índice y valor.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> frutas+=("kiwi")
+<span class="p">$</span> for i in "${!frutas[@]}"; do echo "$i: ${frutas[$i]}"; done</pre><p class="ex__exp"><code>${!array[@]}</code> devuelve los índices.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-arrays-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Guarda en un array los nombres de los ficheros <code>.sh</code> de la carpeta actual y muestra cuántos hay.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> scripts=(*.sh)
+<span class="p">$</span> echo "Hay ${#scripts[@]} scripts: ${scripts[*]}"</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-arrays-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un array asociativo con el gestor de paquetes de cada distro e imprime cada par.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> declare -A gestor=([Ubuntu]=apt [Arch]=pacman [Fedora]=dnf)
+<span class="p">$</span> for d in "${!gestor[@]}"; do echo "$d usa ${gestor[$d]}"; done</pre><p class="ex__exp">Los arrays asociativos requieren <code>declare -A</code> (bash 4+).</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-arrays-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Carga las líneas de <code>/etc/hostname</code> y <code>/etc/shells</code> en un array con <code>mapfile</code> y muestra la última shell.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> mapfile -t shells &lt; /etc/shells
+<span class="p">$</span> echo "${shells[-1]}"</pre><p class="ex__exp">El índice <code>-1</code> es el último elemento.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-operadores-logicos" class="card" data-toc>
+            <h2 class="card__title">6. Operadores lógicos: &amp;&amp; y ||</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion18.html#operadores-logicos"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-operadores-logicos-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea el directorio <code>logs</code> y entra en él solo si se pudo crear.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> mkdir -p logs &amp;&amp; cd logs</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-operadores-logicos-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Comprueba si <code>nmap</code> está instalado; si no, muestra un aviso con el comando de instalación de tu distro.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> command -v nmap &gt; /dev/null || echo "Instala nmap: apt install nmap | pacman -S nmap | dnf install nmap"</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-operadores-logicos-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe la comprobación de requisitos del proyecto: termina con error si falta <code>nmap</code> o <code>csplit</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-kw">for</span> cmd <span class="sh-kw">in</span> nmap csplit; <span class="sh-kw">do</span>
+    command -v <span class="sh-str">"<span class="sh-var">$cmd</span>"</span> &gt; /dev/null || { <span class="sh-fn">echo</span> <span class="sh-str">"[ERROR] Falta <span class="sh-var">$cmd</span>"</span> &gt;&amp;2; <span class="sh-kw">exit</span> 1; }
+<span class="sh-kw">done</span>
+<span class="sh-fn">echo</span> <span class="sh-str">"[OK] Requisitos cumplidos"</span></pre><p class="ex__exp">Las llaves <code>{ …; }</code> agrupan varias órdenes tras <code>||</code>.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-proyecto-final" class="card" data-toc>
+            <h2 class="card__title">7. Código del proyecto final</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion18.html#proyecto-final"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-proyecto-final-1" data-level="2">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ejecuta el proyecto final pasándole tu red, el fichero raw y el informe.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> chmod +x nmap-parser.sh
+<span class="p">$</span> ./nmap-parser.sh 192.168.1.0/24 salida.raw informe.html
+<span class="p">$</span> xdg-open informe.html</pre><p class="ex__exp"><code>html_report.sh</code> debe estar en la misma carpeta.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-proyecto-final-2" data-level="3">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Haz que el tercer argumento (informe) sea <strong>opcional</strong>, con <code>informe.html</code> por defecto.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com"># validación: entre 2 y 3 argumentos</span>
+<span class="sh-kw">if</span> [[ <span class="sh-var">$#</span> -lt 2 || <span class="sh-var">$#</span> -gt 3 ]]; <span class="sh-kw">then</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"Uso: <span class="sh-var">$0</span> RED RAW [INFORME]"</span> &gt;&amp;2; <span class="sh-kw">exit</span> 1
+<span class="sh-kw">fi</span>
+INFORME=<span class="sh-str">"<span class="sh-var">${3:-informe.html}</span>"</span>
+generar_html &gt; <span class="sh-str">"<span class="sh-var">$INFORME</span>"</span></pre><p class="ex__exp"><code>${3:-valor}</code> usa <code>valor</code> si <code>$3</code> está vacío o no existe.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-proyecto-final-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Revisa el proyecto con ShellCheck e instala la herramienta en tu distribución.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> sudo apt install shellcheck
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> sudo pacman -S shellcheck
+<span class="c"># Fedora</span>
+<span class="p">$</span> sudo dnf install ShellCheck
+<span class="p">$</span> shellcheck nmap-parser.sh html_report.sh</pre><p class="ex__exp">Fíjate en el aviso SC2024: <code>sudo</code> no afecta a la redirección <code>&gt;</code> (sección 13).</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-retos" class="card" data-toc>
+            <h2 class="card__title">8. Retos de la sección</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion18.html#cheatsheet"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-retos-1" data-level="2">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe <code>agenda.sh</code> que guarde contactos (<code>nombre:teléfono</code>) en <code>agenda.txt</code> y permita añadir, buscar y listar desde un menú.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com">#!/bin/bash</span>
+AGENDA=<span class="sh-str">"agenda.txt"</span>
+<span class="sh-kw">while</span> <span class="sh-fn">true</span>; <span class="sh-kw">do</span>
+    <span class="sh-fn">read</span> -p <span class="sh-str">"1) Añadir 2) Buscar 3) Listar 4) Salir: "</span> op
+    <span class="sh-kw">case</span> <span class="sh-str">"<span class="sh-var">$op</span>"</span> <span class="sh-kw">in</span>
+        1) <span class="sh-fn">read</span> -p <span class="sh-str">"Nombre: "</span> n; <span class="sh-fn">read</span> -p <span class="sh-str">"Teléfono: "</span> t; <span class="sh-fn">echo</span> <span class="sh-str">"<span class="sh-var">$n</span>:<span class="sh-var">$t</span>"</span> &gt;&gt; <span class="sh-str">"<span class="sh-var">$AGENDA</span>"</span> ;;
+        2) <span class="sh-fn">read</span> -p <span class="sh-str">"Buscar: "</span> b; grep -i <span class="sh-str">"<span class="sh-var">$b</span>"</span> <span class="sh-str">"<span class="sh-var">$AGENDA</span>"</span> ;;
+        3) column -t -s: <span class="sh-str">"<span class="sh-var">$AGENDA</span>"</span> ;;
+        4) <span class="sh-kw">break</span> ;;
+    <span class="sh-kw">esac</span>
+<span class="sh-kw">done</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-2" data-level="3">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe <code>backup.sh DIR1 DIR2 ...</code> que comprima cada directorio recibido en <code>backup_NOMBRE_FECHA.tar.gz</code> y muestre un resumen final usando un array con los ficheros creados.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com">#!/bin/bash</span>
+[ <span class="sh-var">$#</span> -eq 0 ] &amp;&amp; { <span class="sh-fn">echo</span> <span class="sh-str">"Uso: <span class="sh-var">$0</span> DIR..."</span> &gt;&amp;2; <span class="sh-kw">exit</span> 1; }
+creados=()
+<span class="sh-kw">for</span> d <span class="sh-kw">in</span> <span class="sh-str">"<span class="sh-var">$@</span>"</span>; <span class="sh-kw">do</span>
+    [ -d <span class="sh-str">"<span class="sh-var">$d</span>"</span> ] || { <span class="sh-fn">echo</span> <span class="sh-str">"[WARN] <span class="sh-var">$d</span> no es un directorio"</span>; <span class="sh-kw">continue</span>; }
+    f=<span class="sh-str">"backup_<span class="sh-var">$(</span>basename "</span><span class="sh-var">$d</span><span class="sh-str">")_<span class="sh-var">$(</span>date +%F).tar.gz"</span>
+    tar -czf <span class="sh-str">"<span class="sh-var">$f</span>"</span> <span class="sh-str">"<span class="sh-var">$d</span>"</span> &amp;&amp; creados+=(<span class="sh-str">"<span class="sh-var">$f</span>"</span>)
+<span class="sh-kw">done</span>
+<span class="sh-fn">echo</span> <span class="sh-str">"Copias creadas (<span class="sh-var">${#creados[@]}</span>):"</span>
+<span class="sh-fn">printf</span> <span class="sh-str">'  - %s\n'</span> <span class="sh-str">"<span class="sh-var">${creados[@]}</span>"</span></pre><p class="ex__exp">Combina argumentos, <code>continue</code>, <code>&amp;&amp;</code>, <code>||</code>, arrays y lo visto en la sección 14.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-cuestionario" class="card" data-toc>
+            <h2 class="card__title">9. Cuestionario de la sección</h2>
+            <p>Elige una respuesta en cada pregunta: verás al instante si es correcta y por qué. Tus respuestas se guardan en este navegador.</p>
+            <div class="ex-toolbar">
+                <div class="quiz-score" data-quiz-score></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-quiz-reset><i class="fas fa-rotate-left" aria-hidden="true"></i><span class="btn__label">Reintentar</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion18.html"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="quiz" data-quiz>
+                <li class="quiz__q" data-quiz-id="q1" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">01</span> Con <code>read a b</code>, si el usuario escribe <code>uno dos tres</code>, ¿qué vale <code>b</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>vacía</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>dos tres</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>dos</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>tres</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>La última variable recibe el resto de la línea.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q2" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">02</span> ¿Qué opción de <code>read</code> oculta lo que se escribe?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>-r</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>-s</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>-t</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>-p</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Útil para contraseñas.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q3" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">03</span> ¿Qué contiene <code>$#</code> en un script?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>El último error</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>El nombre del script</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>El PID</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>El número de argumentos</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>$0</code> es el nombre del script y <code>$$</code> el PID.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q4" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">04</span> ¿Cómo accedes al décimo argumento?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>$[10]</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>$10</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>$(10)</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>${10}</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>$10</code> se interpreta como <code>$1</code> seguido de <code>0</code>.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q5" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">05</span> ¿Qué forma respeta los argumentos con espacios al recorrerlos?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>"$@"</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>"$*"</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>$*</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>$@</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q6" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">06</span> ¿Qué diferencia hay entre <code>source script.sh</code> y <code>./script.sh</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>./</code> no necesita permisos</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>source</code> lo ejecuta en la shell actual; <code>./</code> en una subshell</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>source</code> solo funciona con .bashrc</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Ninguna</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q7" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">07</span> Con <code>arr=(a b c)</code>, ¿qué imprime <code>echo ${#arr[@]}</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>a</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>3</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>abc</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>c</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>${arr[0]}</code> sería <code>a</code>.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q8" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">08</span> ¿Qué hace <code>[ -d logs ] || mkdir logs</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Entra en logs</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Crea <code>logs</code> solo si no existe</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Crea <code>logs</code> siempre</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Borra logs</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>||</code> ejecuta la segunda orden solo si la primera falla.</p>
+                </li>
+            </ol>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para la navegación y para guardar tu progreso.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/services/sound.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/exercises.js"></script>
+    <script defer src="../assets/js/data/search-index.js"></script>
+    <script defer src="../assets/js/components/search.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

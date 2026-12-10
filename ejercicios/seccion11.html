@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicios · Sección 11 · Gestión de Paquetes y Librerías — Linux Core Engine</title>
+    <meta name="description" content="Ejercicios con solución de la sección 11: Gestión de Paquetes y Librerías.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion11" data-mode="ejercicios" data-root="../">
+
+    <!-- Ejercicios generados: un tema por tarjeta. Las soluciones van en <details>. -->
+    <main id="content" class="content">
+        <section id="ej-conceptos" class="card" data-toc>
+            <h2 class="card__title">1. Paquetes y gestores de paquetes</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion11.html#conceptos"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-conceptos-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Averigua qué distribución y versión estás usando para saber qué gestor de paquetes te corresponde.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cat /etc/os-release
+<span class="p">$</span> grep ^ID /etc/os-release</pre><p class="ex__exp"><code>ID_LIKE</code> indica la familia: debian, arch o fedora/rhel.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-conceptos-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Comprueba qué gestores de paquetes están disponibles en tu sistema.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> which apt dpkg pacman dnf rpm 2&gt; /dev/null</pre><p class="ex__exp">Solo deberían aparecer los de tu familia de distribución.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-conceptos-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra las librerías compartidas de las que depende <code>/bin/ls</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ldd /bin/ls
+<span class="o">	libselinux.so.1 =&gt; /lib/x86_64-linux-gnu/libselinux.so.1</span>
+<span class="o">	libc.so.6 =&gt; /lib/x86_64-linux-gnu/libc.so.6</span>
+<span class="o">	...</span></pre><p class="ex__exp">Por eso existen las dependencias: los programas comparten librerías del sistema.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-actualizar" class="card" data-toc>
+            <h2 class="card__title">2. Actualizar la lista e instalar</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion11.html#actualizar"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-actualizar-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Actualiza completamente tu sistema.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> sudo apt update &amp;&amp; sudo apt upgrade
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> sudo pacman -Syu
+<span class="c"># Fedora</span>
+<span class="p">$</span> sudo dnf upgrade --refresh</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-actualizar-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Instala <code>tree</code> y <code>htop</code> con una sola orden.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> sudo apt install tree htop
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> sudo pacman -S tree htop
+<span class="c"># Fedora</span>
+<span class="p">$</span> sudo dnf install tree htop</pre><p class="ex__exp">Se pueden instalar varios paquetes a la vez.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-actualizar-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Desinstala <code>tree</code> eliminando también su configuración y las dependencias que ya no se usan.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> sudo apt purge tree &amp;&amp; sudo apt autoremove
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> sudo pacman -Rns tree
+<span class="c"># Fedora</span>
+<span class="p">$</span> sudo dnf remove tree</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-actualizar-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra qué paquetes tienen actualizaciones pendientes sin instalarlas.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> apt list --upgradable
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> checkupdates   # paquete pacman-contrib
+<span class="c"># Fedora</span>
+<span class="p">$</span> dnf check-update</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-actualizar-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Libera espacio eliminando la caché de paquetes descargados.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> sudo apt clean
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> sudo pacman -Sc
+<span class="c"># Fedora</span>
+<span class="p">$</span> sudo dnf clean all</pre><p class="ex__exp">Los paquetes descargados se guardan en <code>/var/cache/apt/archives</code>, <code>/var/cache/pacman/pkg</code> o <code>/var/cache/dnf</code>.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-buscar" class="card" data-toc>
+            <h2 class="card__title">3. Buscar y consultar paquetes</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion11.html#buscar"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-buscar-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Busca paquetes relacionados con <code>neofetch</code> o <code>fastfetch</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> apt search fastfetch
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> pacman -Ss fastfetch
+<span class="c"># Fedora</span>
+<span class="p">$</span> dnf search fastfetch</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-buscar-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra la versión, tamaño y dependencias de <code>nmap</code> antes de instalarlo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> apt show nmap
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> pacman -Si nmap
+<span class="c"># Fedora</span>
+<span class="p">$</span> dnf info nmap</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-buscar-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Averigua qué paquete proporciona el comando <code>dig</code> aunque no esté instalado.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian (paquete apt-file)</span>
+<span class="p">$</span> sudo apt install apt-file &amp;&amp; sudo apt-file update
+<span class="p">$</span> apt-file search bin/dig
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> sudo pacman -Fy &amp;&amp; pacman -F dig
+<span class="c"># Fedora</span>
+<span class="p">$</span> dnf provides */bin/dig</pre><p class="ex__exp">Muy útil cuando un tutorial usa un comando que no tienes.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-instalados" class="card" data-toc>
+            <h2 class="card__title">4. Paquetes instalados: dpkg, pacman -Q y rpm</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion11.html#instalados"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-instalados-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Cuenta cuántos paquetes tienes instalados.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> dpkg -l | grep ^ii | wc -l
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> pacman -Q | wc -l
+<span class="c"># Fedora</span>
+<span class="p">$</span> rpm -qa | wc -l</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-instalados-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿A qué paquete pertenece el fichero <code>/usr/bin/ssh</code>?</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> dpkg -S /usr/bin/ssh
+<span class="o">openssh-client: /usr/bin/ssh</span>
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> pacman -Qo /usr/bin/ssh
+<span class="c"># Fedora</span>
+<span class="p">$</span> rpm -qf /usr/bin/ssh</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-instalados-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lista todos los ficheros que instaló el paquete <code>htop</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> dpkg -L htop
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> pacman -Ql htop
+<span class="c"># Fedora</span>
+<span class="p">$</span> rpm -ql htop</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-instalados-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lista los paquetes que instalaste tú explícitamente (no como dependencia).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> apt-mark showmanual
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> pacman -Qe
+<span class="c"># Fedora</span>
+<span class="p">$</span> dnf repoquery --userinstalled</pre><p class="ex__exp">Útil para replicar tu sistema en otra máquina.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-repos" class="card" data-toc>
+            <h2 class="card__title">5. Repositorios</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion11.html#repos"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-repos-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra los repositorios configurados en tu sistema.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> ls /etc/apt/sources.list.d/ &amp;&amp; cat /etc/apt/sources.list.d/*.sources
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> grep "^\[" /etc/pacman.conf
+<span class="c"># Fedora</span>
+<span class="p">$</span> dnf repolist</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-repos-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">En Arch, habilita el repositorio <code>multilib</code> (necesario para Steam, por ejemplo).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo nano /etc/pacman.conf
+<span class="c"># descomenta:</span>
+<span class="o">[multilib]</span>
+<span class="o">Include = /etc/pacman.d/mirrorlist</span>
+<span class="p">$</span> sudo pacman -Syu</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-repos-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">En Fedora, habilita el repositorio RPM Fusion Free.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo dnf install https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm</pre><p class="ex__exp"><code>rpm -E %fedora</code> devuelve el número de versión de tu Fedora.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-repos-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">En Ubuntu, añade un PPA, instala un paquete y luego elimina el PPA.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo add-apt-repository ppa:deadsnakes/ppa
+<span class="p">$</span> sudo apt update &amp;&amp; sudo apt install python3.13
+<span class="p">$</span> sudo add-apt-repository --remove ppa:deadsnakes/ppa</pre><p class="ex__exp">Los PPA son repositorios de terceros: añade solo los que sean de confianza.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-claves" class="card" data-toc>
+            <h2 class="card__title">6. Claves de repositorio</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion11.html#claves"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-claves-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra las claves de confianza de los repositorios de tu sistema.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> ls /etc/apt/keyrings/ /usr/share/keyrings/
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> pacman-key --list-keys | head
+<span class="c"># Fedora</span>
+<span class="p">$</span> rpm -q gpg-pubkey</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-claves-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Por qué está obsoleto <code>apt-key add</code>?</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com"># apt-key añadía la clave a un llavero GLOBAL:</span>
+<span class="sh-com"># esa clave podía firmar paquetes de CUALQUIER repositorio.</span>
+<span class="sh-com"># Hoy se guarda la clave aparte y se limita con signed-by=</span></pre><p class="ex__exp">Así una clave solo es válida para su propio repositorio.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-claves-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Añade el repositorio oficial de un proveedor en Ubuntu con su clave en <code>/etc/apt/keyrings</code> y <code>signed-by</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo install -d -m 0755 /etc/apt/keyrings
+<span class="p">$</span> curl -fsSL https://proveedor.com/clave.asc | sudo gpg --dearmor -o /etc/apt/keyrings/proveedor.gpg
+<span class="p">$</span> echo "deb [signed-by=/etc/apt/keyrings/proveedor.gpg] https://proveedor.com/apt stable main" | sudo tee /etc/apt/sources.list.d/proveedor.list
+<span class="p">$</span> sudo apt update</pre><p class="ex__exp">Es el método que usan, por ejemplo, Docker o VS Code.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-distro" class="card" data-toc>
+            <h2 class="card__title">7. Actualizar la distribución</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion11.html#distro"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-distro-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra la versión exacta de tu distribución y del kernel.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cat /etc/os-release | head -n 4
+<span class="p">$</span> uname -r</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-distro-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Qué diferencia hay entre una distribución *rolling release* y una de versiones fijas? Clasifica Ubuntu, Arch y Fedora.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com"># Rolling release: Arch → siempre lo último, sin versiones</span>
+<span class="sh-com"># Versiones fijas: Ubuntu (cada 6 meses, LTS cada 2 años)</span>
+<span class="sh-com">#                  Fedora (cada ~6 meses)</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-distro-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Describe los pasos seguros para subir a la siguiente versión de Ubuntu y de Fedora.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu</span>
+<span class="p">$</span> sudo apt update &amp;&amp; sudo apt full-upgrade
+<span class="p">$</span> sudo do-release-upgrade
+<span class="c"># Fedora</span>
+<span class="p">$</span> sudo dnf upgrade --refresh
+<span class="p">$</span> sudo dnf system-upgrade download --releasever=&lt;N+1&gt;
+<span class="p">$</span> sudo dnf system-upgrade reboot</pre><p class="ex__exp">Primero copia de seguridad, luego actualiza el sistema actual y después cambia de versión.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-equivalencias" class="card" data-toc>
+            <h2 class="card__title">8. Tabla de equivalencias</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion11.html#equivalencias"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-equivalencias-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe el comando de cada distribución para <strong>instalar</strong> el paquete <code>git</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo apt install git      # Ubuntu / Debian
+<span class="p">$</span> sudo pacman -S git        # Arch Linux
+<span class="p">$</span> sudo dnf install git      # Fedora</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-equivalencias-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe el comando de cada distribución para saber <strong>si un paquete está instalado</strong> (<code>curl</code>).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> dpkg -s curl        # Ubuntu / Debian
+<span class="p">$</span> pacman -Q curl       # Arch Linux
+<span class="p">$</span> rpm -q curl          # Fedora</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-equivalencias-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe una línea que detecte el gestor disponible e instale <code>tree</code> con el adecuado.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> if command -v apt &gt; /dev/null; then sudo apt install -y tree; elif command -v pacman &gt; /dev/null; then sudo pacman -S --noconfirm tree; elif command -v dnf &gt; /dev/null; then sudo dnf install -y tree; fi</pre><p class="ex__exp"><code>command -v</code> comprueba si un comando existe sin ejecutarlo.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-retos" class="card" data-toc>
+            <h2 class="card__title">9. Retos de la sección</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion11.html#cheatsheet"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-retos-1" data-level="2">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Guarda en un fichero la lista de paquetes instalados explícitamente para reinstalarlos en otro equipo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> apt-mark showmanual &gt; paquetes.txt
+<span class="p">$</span> xargs sudo apt install -y &lt; paquetes.txt
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> pacman -Qqe &gt; paquetes.txt
+<span class="p">$</span> sudo pacman -S --needed - &lt; paquetes.txt</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-2" data-level="3">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Encuentra los 10 paquetes instalados que más espacio ocupan.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> dpkg-query -W -f='${Installed-Size}\t${Package}\n' | sort -rn | head
+<span class="c"># Fedora</span>
+<span class="p">$</span> rpm -qa --queryformat '%{SIZE} %{NAME}\n' | sort -rn | head
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> expac -H M '%m\t%n' | sort -rh | head</pre><p class="ex__exp"><code>expac</code> (Arch) se instala aparte.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Instala un paquete en una versión concreta y evita que se actualice.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> apt list -a nginx
+<span class="p">$</span> sudo apt install nginx=1.24.0-2ubuntu7
+<span class="p">$</span> sudo apt-mark hold nginx
+<span class="c"># Fedora (plugin versionlock)</span>
+<span class="p">$</span> sudo dnf install python3-dnf-plugin-versionlock
+<span class="p">$</span> sudo dnf versionlock add nginx</pre><p class="ex__exp">En Arch: añade el paquete a <code>IgnorePkg</code> en <code>/etc/pacman.conf</code>.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-cuestionario" class="card" data-toc>
+            <h2 class="card__title">10. Cuestionario de la sección</h2>
+            <p>Elige una respuesta en cada pregunta: verás al instante si es correcta y por qué. Tus respuestas se guardan en este navegador.</p>
+            <div class="ex-toolbar">
+                <div class="quiz-score" data-quiz-score></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-quiz-reset><i class="fas fa-rotate-left" aria-hidden="true"></i><span class="btn__label">Reintentar</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion11.html"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="quiz" data-quiz>
+                <li class="quiz__q" data-quiz-id="q1" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">01</span> ¿Qué gestor de paquetes usa Fedora?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>dnf</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>apt</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>zypper</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>pacman</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q2" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">02</span> ¿Qué comando actualiza todo el sistema en Arch Linux?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>pacman -Q</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>pacman -S</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>pacman -R</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>pacman -Syu</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q3" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">03</span> ¿Qué hace <code>apt update</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Refresca la lista de paquetes disponibles</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Actualiza los paquetes instalados</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Actualiza la distribución</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Instala actualizaciones de seguridad</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Los paquetes se actualizan con <code>apt upgrade</code>.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q4" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">04</span> ¿Cómo averiguas a qué paquete pertenece <code>/usr/bin/ssh</code> en Fedora?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>dpkg -S /usr/bin/ssh</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>rpm -qf /usr/bin/ssh</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>dnf search ssh</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>pacman -Qo /usr/bin/ssh</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>dpkg -S</code> es para Debian/Ubuntu y <code>pacman -Qo</code> para Arch.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q5" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">05</span> ¿Dónde se configuran los repositorios en Fedora?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>/etc/repos</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>/etc/apt/sources.list</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>/etc/pacman.conf</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>/etc/yum.repos.d/</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q6" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">06</span> ¿Por qué no debes mezclar repositorios de otra distribución (por ejemplo de Kali en Ubuntu)?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Es ilegal</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Los paquetes son más lentos</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Puede romper las dependencias del sistema</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>No pasa nada</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q7" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">07</span> ¿Qué diferencia hay entre <code>dpkg -i</code> y <code>apt install ./paquete.deb</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Ninguna</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>apt</code> no instala ficheros locales</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>apt</code> resuelve dependencias; <code>dpkg -i</code> no</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>dpkg</code> descarga de internet</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q8" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">08</span> ¿Qué tipo de distribución es Arch Linux?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Basada en Debian</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Rolling release</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>De versiones fijas</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>LTS</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Se mantiene siempre actualizada sin cambiar de versión.</p>
+                </li>
+            </ol>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para la navegación y para guardar tu progreso.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/services/sound.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/exercises.js"></script>
+    <script defer src="../assets/js/data/search-index.js"></script>
+    <script defer src="../assets/js/components/search.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

@@ -10,7 +10,9 @@
     'use strict';
 
     const h = LG.h;
-    const TYPE_DELAY = 55; // ms por carácter
+    const TYPE_DELAY = 55; // ms por carácter (media)
+    const sound = () => LG.services.sound; // opcional: si no está cargado, se escribe en silencio
+    const keyDelay = (ch) => (ch === ' ' ? TYPE_DELAY + 35 : TYPE_DELAY) + Math.random() * 40 - 15; // ritmo humano
     const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -68,8 +70,14 @@
             if (reduceMotion()) this.typing.textContent = cmd;
             else {
                 await wait(200);
-                for (const ch of cmd) { this.typing.textContent += ch; await wait(TYPE_DELAY); }
-                await wait(300);
+                for (const ch of cmd) {
+                    this.typing.textContent += ch;
+                    if (sound()) sound().type(ch);
+                    await wait(keyDelay(ch));
+                }
+                await wait(220);
+                if (sound()) sound().type('\n'); // Enter
+                await wait(120);
             }
 
             const out = h('div', { class: 'term__out' });

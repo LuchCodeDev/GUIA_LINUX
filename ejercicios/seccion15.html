@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicios · Sección 15 · Expresiones Regulares y Búsquedas Avanzadas — Linux Core Engine</title>
+    <meta name="description" content="Ejercicios con solución de la sección 15: Expresiones Regulares y Búsquedas Avanzadas.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion15" data-mode="ejercicios" data-root="../">
+
+    <!-- Ejercicios generados: un tema por tarjeta. Las soluciones van en <details>. -->
+    <main id="content" class="content">
+        <section id="ej-intro" class="card" data-toc>
+            <h2 class="card__title">1. ¿Qué es una expresión regular?</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion15.html#intro"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-intro-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea el fichero de práctica <code>datos.txt</code> con varias líneas para los ejercicios.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cat &gt; datos.txt &lt;&lt; 'EOF'
+<span class="o">linux</span>
+<span class="o">Linux es libre</span>
+<span class="o">ubuntu 24</span>
+<span class="o">arch</span>
+<span class="o">fedora 41</span>
+<span class="o"></span>
+<span class="o">ana@correo.com</span>
+<span class="o">192.168.1.10</span>
+<span class="o">tel: 555-1234</span>
+<span class="o">color colour</span>
+<span class="o">EOF</span></pre><p class="ex__exp">Usaremos este fichero en los ejercicios de la sección.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-intro-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Busca <code>linux</code> en <code>datos.txt</code> sin distinguir mayúsculas y numerando las líneas.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep -in linux datos.txt
+<span class="o">1:linux</span>
+<span class="o">2:Linux es libre</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-intro-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Cuenta cuántas líneas contienen un número.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep -c '[0-9]' datos.txt</pre><p class="ex__exp"><code>-c</code> cuenta líneas que coinciden, no apariciones.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-intro-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Busca la palabra <code>es</code> como palabra completa (sin encontrar <code>libres</code> o <code>res</code>).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep -w es datos.txt
+<span class="c"># equivalente:</span>
+<span class="p">$</span> grep '\&lt;es\&gt;' datos.txt</pre><p class="ex__exp"><code>-w</code> exige que la coincidencia sea una palabra entera.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-intro-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Por qué hay que entrecomillar los patrones? Prueba <code>grep [0-9]* datos.txt</code> sin comillas en una carpeta con ficheros que empiecen por número.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> touch 1.txt
+<span class="p">$</span> grep [0-9]* datos.txt
+<span class="c"># la shell expande [0-9]* a '1.txt' antes de ejecutar grep</span>
+<span class="p">$</span> grep '[0-9]*' datos.txt</pre><p class="ex__exp">Las comillas simples impiden que la shell trate el patrón como comodín.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-literales" class="card" data-toc>
+            <h2 class="card__title">2. Literales, punto y anclas</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion15.html#literales"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-literales-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra las líneas que <strong>empiezan</strong> por <code>l</code> o <code>L</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep '^[lL]' datos.txt</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-literales-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra las líneas que <strong>terminan</strong> en un número.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep '[0-9]$' datos.txt</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-literales-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Cuenta las líneas vacías de <code>datos.txt</code> y luego muestra el fichero sin ellas.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep -c '^$' datos.txt
+<span class="o">1</span>
+<span class="p">$</span> grep -v '^$' datos.txt</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-literales-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Busca una línea que contenga exactamente 4 caracteres cualesquiera.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep '^....$' datos.txt
+<span class="o">arch</span></pre><p class="ex__exp">Cada <code>.</code> es un carácter; las anclas obligan a que no haya más.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-literales-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Busca la IP <code>192.168.1.10</code> de forma que el punto sea literal (y no coincida con <code>192x168y1z10</code>).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep '192\.168\.1\.10' datos.txt
+<span class="c"># o sin regex:</span>
+<span class="p">$</span> grep -F '192.168.1.10' datos.txt</pre><p class="ex__exp"><code>\.</code> es un punto literal. <code>-F</code> desactiva las expresiones regulares.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-conjuntos" class="card" data-toc>
+            <h2 class="card__title">3. Conjuntos y rangos: [ ]</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion15.html#conjuntos"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-conjuntos-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra las líneas que contienen alguna vocal mayúscula.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep '[AEIOU]' datos.txt</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-conjuntos-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra las líneas que contienen dos dígitos seguidos.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep '[0-9][0-9]' datos.txt</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-conjuntos-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra las líneas que empiezan por algo que <strong>no</strong> sea una letra.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep '^[^a-zA-Z]' datos.txt
+<span class="o">192.168.1.10</span></pre><p class="ex__exp">El <code>^</code> dentro de los corchetes niega; fuera de ellos es el ancla de inicio.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-conjuntos-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Usa clases POSIX para buscar líneas que contengan algún espacio en blanco.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep '[[:space:]]' datos.txt</pre><p class="ex__exp">Otras clases: <code>[[:digit:]]</code>, <code>[[:alpha:]]</code>, <code>[[:upper:]]</code>, <code>[[:punct:]]</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-conjuntos-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Busca un guion literal o una arroba en las líneas.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep '[@-]' datos.txt
+<span class="o">ana@correo.com</span>
+<span class="o">tel: 555-1234</span></pre><p class="ex__exp">El guion se pone al principio o al final de los corchetes para que no forme un rango.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-alternancia" class="card" data-toc>
+            <h2 class="card__title">4. Alternancia y grupos</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion15.html#alternancia"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-alternancia-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra las líneas que contienen <code>arch</code> o <code>fedora</code> (BRE y ERE).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep 'arch\|fedora' datos.txt
+<span class="p">$</span> grep -E 'arch|fedora' datos.txt</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-alternancia-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Busca <code>color</code> o <code>colour</code> con un solo patrón.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep -oE 'colou?r' datos.txt
+<span class="o">color</span>
+<span class="o">colour</span></pre><p class="ex__exp"><code>?</code> hace opcional la <code>u</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-alternancia-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra las líneas que empiezan por <code>ubuntu</code> o por <code>fedora</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep -E '^(ubuntu|fedora)' datos.txt</pre><p class="ex__exp">Sin paréntesis, <code>^ubuntu|fedora</code> buscaría «empieza por ubuntu» <strong>o</strong> «contiene fedora».</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-alternancia-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Encuentra palabras repetidas consecutivas como <code>el el</code> en un texto.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo 'esto es es un error' | grep -E '\b([a-z]+) \1\b'</pre><p class="ex__exp"><code>\1</code> es una *referencia hacia atrás*: repite lo que capturó el primer grupo.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-cuantificadores" class="card" data-toc>
+            <h2 class="card__title">5. Cuantificadores</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion15.html#cuantificadores"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-cuantificadores-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Extrae todos los números de <code>datos.txt</code>, uno por línea.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep -oE '[0-9]+' datos.txt</pre><p class="ex__exp"><code>-o</code> muestra solo la parte que coincide.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-cuantificadores-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Extrae los números de teléfono con formato <code>555-1234</code> (3 dígitos, guion, 4 dígitos).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep -oE '[0-9]{3}-[0-9]{4}' datos.txt
+<span class="o">555-1234</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-cuantificadores-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Extrae las direcciones de correo electrónico de <code>datos.txt</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep -oE '[[:alnum:]._%+-]+@[[:alnum:].-]+\.[a-z]{2,}' datos.txt
+<span class="o">ana@correo.com</span></pre><p class="ex__exp">Un patrón práctico, no una validación perfecta del estándar.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-cuantificadores-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Extrae todas las direcciones IPv4 de los logs del sistema y cuenta cuántas veces aparece cada una.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo grep -rhoE '([0-9]{1,3}\.){3}[0-9]{1,3}' /var/log 2&gt; /dev/null | sort | uniq -c | sort -rn | head</pre><p class="ex__exp"><code>-r</code> recursivo, <code>-h</code> sin nombre de fichero, <code>-o</code> solo la coincidencia.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-cuantificadores-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra las líneas de <code>/etc/passwd</code> cuyo UID tenga exactamente 4 dígitos.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep -E '^[^:]+:[^:]*:[0-9]{4}:' /etc/passwd</pre><p class="ex__exp"><code>[^:]+</code> = «cualquier cosa que no sea dos puntos», para saltar campos.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-retos" class="card" data-toc>
+            <h2 class="card__title">6. Retos de la sección</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion15.html#cheatsheet"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-retos-1" data-level="2">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra la configuración activa de <code>/etc/ssh/sshd_config</code> (sin comentarios ni líneas vacías).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep -Ev '^[[:space:]]*(#|$)' /etc/ssh/sshd_config</pre><p class="ex__exp">También ignora comentarios con espacios delante.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-2" data-level="3">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lista los 5 comandos que más usas según tu historial de bash.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> history | awk '{print $2}' | sort | uniq -c | sort -rn | head -n 5</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Encuentra en tu home los ficheros que contienen algo parecido a una contraseña escrita en claro (<code>password=</code>, <code>passwd:</code>, <code>pass =</code>…).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep -rniE 'pass(word|wd)?[[:space:]]*[=:]' ~ 2&gt; /dev/null | grep -v '.cache'</pre><p class="ex__exp">Una auditoría rápida útil antes de compartir una carpeta o subirla a Git.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Valida qué líneas de un fichero son fechas con formato <code>AAAA-MM-DD</code> de un mes válido (01-12).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> printf '2026-11-30\n2026-13-01\n26-1-1\n' &gt; fechas.txt
+<span class="p">$</span> grep -E '^[0-9]{4}-(0[1-9]|1[0-2])-[0-9]{2}$' fechas.txt
+<span class="o">2026-11-30</span></pre><p class="ex__exp">La alternancia dentro del grupo limita el mes a 01–12.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-cuestionario" class="card" data-toc>
+            <h2 class="card__title">7. Cuestionario de la sección</h2>
+            <p>Elige una respuesta en cada pregunta: verás al instante si es correcta y por qué. Tus respuestas se guardan en este navegador.</p>
+            <div class="ex-toolbar">
+                <div class="quiz-score" data-quiz-score></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-quiz-reset><i class="fas fa-rotate-left" aria-hidden="true"></i><span class="btn__label">Reintentar</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion15.html"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="quiz" data-quiz>
+                <li class="quiz__q" data-quiz-id="q1" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">01</span> ¿Qué significa <code>^</code> fuera de los corchetes?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Cualquier carácter</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Fin de línea</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Negación</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Inicio de línea</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Dentro de <code>[ ]</code> al principio significa negación.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q2" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">02</span> ¿Qué coincide con <code>.</code> en una expresión regular?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>El final de la línea</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Cualquier carácter (uno)</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Nada</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Un punto literal</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Para un punto literal se escribe <code>\.</code>.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q3" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">03</span> ¿Qué muestra <code>grep -c '^$' f.txt</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>El número de líneas</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Las líneas vacías</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>El número de líneas vacías</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Las líneas con $</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q4" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">04</span> ¿Qué opción de grep activa las expresiones regulares extendidas?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>-r</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>-E</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>-x</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>-e</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Con <code>-E</code> se usan <code>+ ? | ( ) { }</code> sin barra invertida.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q5" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">05</span> ¿Qué significa <code>[0-9]{3}</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Exactamente tres dígitos seguidos</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Hasta tres dígitos</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Cualquier número</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>El número 3</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q6" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">06</span> ¿Qué hace la opción <code>-o</code> de grep?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Invierte la búsqueda</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Muestra solo la parte que coincide</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Cuenta coincidencias</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Busca en orden</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q7" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">07</span> ¿Qué patrón coincide con <code>color</code> y <code>colour</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>colou*r</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>colo[ur]</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>colo.r</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>colou?r</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>?</code> hace opcional la <code>u</code> (con <code>-E</code>). <code>colou*r</code> también acertaría, pero además coincidiría con <code>colouuur</code>.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q8" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">08</span> ¿Por qué <code>[a-Z]</code> es un rango incorrecto?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Porque <code>a</code> va después de <code>Z</code> en la tabla de caracteres; se usa <code>[a-zA-Z]</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Porque grep no admite letras</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Porque falta el guion</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Es correcto</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+            </ol>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para la navegación y para guardar tu progreso.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/services/sound.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/exercises.js"></script>
+    <script defer src="../assets/js/data/search-index.js"></script>
+    <script defer src="../assets/js/components/search.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

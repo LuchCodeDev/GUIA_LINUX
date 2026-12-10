@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicios · Sección 13 · Dispositivos de Almacenamiento Externos — Linux Core Engine</title>
+    <meta name="description" content="Ejercicios con solución de la sección 13: Dispositivos de Almacenamiento Externos.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion13" data-mode="ejercicios" data-root="../">
+
+    <!-- Ejercicios generados: un tema por tarjeta. Las soluciones van en <details>. -->
+    <main id="content" class="content">
+        <section id="ej-conceptos" class="card" data-toc>
+            <h2 class="card__title">1. Dispositivos y montaje</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion13.html#conceptos"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-conceptos-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lista los dispositivos de disco que aparecen en <code>/dev</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls /dev/sd* /dev/nvme* /dev/vd* 2&gt; /dev/null</pre><p class="ex__exp"><code>sd*</code> discos SATA/USB, <code>nvme*</code> SSD NVMe, <code>vd*</code> discos virtuales.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-conceptos-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra todo lo que está montado y en qué directorio, de forma legible.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> findmnt
+<span class="p">$</span> df -h</pre><p class="ex__exp"><code>findmnt</code> muestra el árbol de montajes; <code>df -h</code> el espacio usado de cada uno.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-conceptos-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Dónde se monta automáticamente un USB en tu distribución? Compruébalo conectando uno.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu</span>
+<span class="p">$</span> ls /media/$USER
+<span class="c"># Fedora / Arch (con udisks2)</span>
+<span class="p">$</span> ls /run/media/$USER</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-conceptos-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Explica la diferencia entre <code>/dev/sdb</code> y <code>/dev/sdb1</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com"># /dev/sdb  → el disco completo (segundo disco)</span>
+<span class="sh-com"># /dev/sdb1 → la primera partición de ese disco</span>
+<span class="sh-com"># Se monta la PARTICIÓN, no el disco entero</span></pre></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-identificar" class="card" data-toc>
+            <h2 class="card__title">2. Identificar el dispositivo</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion13.html#identificar"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-identificar-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra los discos y particiones en forma de árbol con su tamaño y punto de montaje.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> lsblk</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-identificar-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra el sistema de ficheros, etiqueta y UUID de cada partición.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> lsblk -f
+<span class="p">$</span> sudo blkid</pre><p class="ex__exp">El UUID identifica la partición aunque cambie su nombre (<code>sdb</code>, <code>sdc</code>…).</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-identificar-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Conecta un USB y averigua qué nombre le asignó el sistema comparando antes y después.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> lsblk -d -o NAME,SIZE,MODEL &gt; antes.txt
+<span class="c"># conecta el USB</span>
+<span class="p">$</span> lsblk -d -o NAME,SIZE,MODEL &gt; despues.txt
+<span class="p">$</span> diff antes.txt despues.txt
+<span class="o">&gt; sdb     7.5G  USB Flash Disk</span></pre><p class="ex__exp"><code>-d</code> muestra solo discos, sin particiones.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-identificar-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra la tabla de particiones del USB (sin modificarla).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo fdisk -l /dev/sdb
+<span class="c"># o</span>
+<span class="p">$</span> sudo parted /dev/sdb print</pre><p class="ex__exp">Asegúrate del nombre del dispositivo antes de usar herramientas de particionado.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-mount" class="card" data-toc>
+            <h2 class="card__title">3. mount y umount</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion13.html#mount"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-mount-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea el punto de montaje <code>/mnt/usb</code> y monta en él la partición <code>/dev/sdb1</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo mkdir -p /mnt/usb
+<span class="p">$</span> sudo mount /dev/sdb1 /mnt/usb
+<span class="p">$</span> ls /mnt/usb</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-mount-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Desmonta el USB de forma segura.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cd ~
+<span class="p">$</span> sudo umount /mnt/usb</pre><p class="ex__exp">El comando es <code>umount</code> (sin la n). Sal antes del directorio montado.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-mount-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Al desmontar aparece <code>target is busy</code>. Averigua qué proceso lo está usando.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo umount /mnt/usb
+<span class="o">umount: /mnt/usb: target is busy.</span>
+<span class="p">$</span> sudo lsof +D /mnt/usb
+<span class="p">$</span> sudo fuser -vm /mnt/usb</pre><p class="ex__exp">Cierra ese programa o sal de la carpeta y vuelve a intentarlo.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-mount-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Monta el USB en solo lectura.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo mount -o ro /dev/sdb1 /mnt/usb
+<span class="p">$</span> touch /mnt/usb/prueba
+<span class="o">touch: cannot touch '/mnt/usb/prueba': Read-only file system</span></pre><p class="ex__exp">Útil para examinar un disco sin riesgo de modificarlo.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-mount-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Monta un USB formateado en FAT32 de forma que tu usuario (no root) sea el propietario de los ficheros.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo mount -o uid=$(id -u),gid=$(id -g) /dev/sdb1 /mnt/usb
+<span class="p">$</span> ls -l /mnt/usb</pre><p class="ex__exp">FAT32 y exFAT no guardan permisos de Linux; se fijan al montar.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-mount-6" data-level="3">
+            <header class="ex__head"><span class="ex__num">06</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Haz que una partición se monte automáticamente en el arranque usando su UUID.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo blkid /dev/sdb1
+<span class="o">/dev/sdb1: UUID="1A2B-3C4D" TYPE="vfat"</span>
+<span class="c"># añade a /etc/fstab:</span>
+<span class="o">UUID=1A2B-3C4D  /mnt/usb  vfat  defaults,nofail  0  0</span>
+<span class="p">$</span> sudo mount -a</pre><p class="ex__exp"><code>nofail</code> evita que el arranque falle si el disco no está conectado. <code>mount -a</code> prueba el fstab sin reiniciar.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-pitfall" class="card" data-toc>
+            <h2 class="card__title">4. El error de sudo con redirecciones</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion13.html#pitfall"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-pitfall-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Intenta escribir <code>hola</code> en <code>/root/prueba.txt</code> con <code>sudo echo hola &gt; /root/prueba.txt</code>. ¿Por qué falla?</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo echo hola &gt; /root/prueba.txt
+<span class="o">bash: /root/prueba.txt: Permission denied</span></pre><p class="ex__exp">La redirección <code>&gt;</code> la ejecuta <strong>tu</strong> shell sin privilegios; <code>sudo</code> solo afecta a <code>echo</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-pitfall-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe ese texto correctamente usando <code>tee</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo hola | sudo tee /root/prueba.txt
+<span class="p">$</span> sudo cat /root/prueba.txt</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-pitfall-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Añade una línea a <code>/etc/hosts</code> sin que se muestre nada en pantalla.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo "10.0.0.5 servidor" | sudo tee -a /etc/hosts &gt; /dev/null</pre><p class="ex__exp"><code>-a</code> añade; <code>&gt; /dev/null</code> oculta la copia que tee imprime en pantalla.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-pitfall-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Haz lo mismo sin <code>tee</code>, ejecutando toda la orden (redirección incluida) como root.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo sh -c 'echo "10.0.0.6 backup" &gt;&gt; /etc/hosts'</pre><p class="ex__exp"><code>sh -c</code> lanza una shell como root que hace también la redirección.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-detectar" class="card" data-toc>
+            <h2 class="card__title">5. Detectar conexiones: logs</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion13.html#detectar"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-detectar-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra los últimos mensajes del kernel.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo dmesg | tail -n 20</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-detectar-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Sigue los mensajes del kernel en tiempo real y conecta un USB.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo dmesg -w
+<span class="c"># o</span>
+<span class="p">$</span> journalctl -kf</pre><p class="ex__exp">Verás el modelo, el tamaño y el nombre asignado (<code>sdb</code>).</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-detectar-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra solo los mensajes del kernel relacionados con USB del arranque actual.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> journalctl -k -b | grep -i usb</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-detectar-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Vigila en vivo los eventos de dispositivos que genera udev al conectar y desconectar un USB.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> udevadm monitor --udev</pre><p class="ex__exp"><code>udev</code> es el sistema que crea los ficheros de <code>/dev</code> y lanza el automontaje.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-retos" class="card" data-toc>
+            <h2 class="card__title">6. Retos de la sección</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion13.html#cheatsheet"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-retos-1" data-level="2">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Monta un USB, copia en él todos tus <code>.pdf</code> del home y desmóntalo de forma segura.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo mount /dev/sdb1 /mnt/usb
+<span class="p">$</span> sudo cp ~/*.pdf /mnt/usb/
+<span class="p">$</span> sync
+<span class="p">$</span> sudo umount /mnt/usb</pre><p class="ex__exp"><code>sync</code> fuerza la escritura de los datos pendientes.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-2" data-level="3">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un fichero de imagen de 100 MB, dale formato ext4 y móntalo como si fuera un disco.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> dd if=/dev/zero of=disco.img bs=1M count=100
+<span class="p">$</span> mkfs.ext4 disco.img
+<span class="p">$</span> sudo mkdir -p /mnt/img
+<span class="p">$</span> sudo mount -o loop disco.img /mnt/img
+<span class="p">$</span> df -h /mnt/img
+<span class="p">$</span> sudo umount /mnt/img</pre><p class="ex__exp">Un dispositivo *loop* permite usar un fichero como disco: perfecto para practicar sin riesgo.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Formatea el USB <code>/dev/sdb1</code> en exFAT con la etiqueta <code>DATOS</code> (borra todo su contenido).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># instala las herramientas: exfatprogs (Ubuntu, Arch y Fedora)</span>
+<span class="p">$</span> sudo umount /dev/sdb1
+<span class="p">$</span> sudo mkfs.exfat -n DATOS /dev/sdb1
+<span class="p">$</span> lsblk -f /dev/sdb</pre><p class="ex__exp">exFAT funciona en Linux, Windows y macOS y admite ficheros de más de 4 GB. Comprueba dos veces el dispositivo.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-cuestionario" class="card" data-toc>
+            <h2 class="card__title">7. Cuestionario de la sección</h2>
+            <p>Elige una respuesta en cada pregunta: verás al instante si es correcta y por qué. Tus respuestas se guardan en este navegador.</p>
+            <div class="ex-toolbar">
+                <div class="quiz-score" data-quiz-score></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-quiz-reset><i class="fas fa-rotate-left" aria-hidden="true"></i><span class="btn__label">Reintentar</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion13.html"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="quiz" data-quiz>
+                <li class="quiz__q" data-quiz-id="q1" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">01</span> ¿Qué representa <code>/dev/sdb1</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Un USB cualquiera</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>El segundo disco completo</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>La primera partición del segundo disco</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>El primer disco</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q2" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">02</span> ¿Qué comando muestra discos y particiones en forma de árbol?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>lsblk</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>df</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>mount -a</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>fdisk -c</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>lsblk -f</code> añade el sistema de ficheros y la etiqueta.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q3" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">03</span> ¿Dónde se montan automáticamente los USB en Fedora?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>/run/media/$USER</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>/mnt</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>/media/$USER</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>/dev/usb</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>En Ubuntu es <code>/media/$USER</code>.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q4" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">04</span> ¿Cuál es el comando para desmontar?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>unmount</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>eject -m</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>umount</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>mount -d</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Se escribe sin la «n».</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q5" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">05</span> ¿Por qué falla <code>sudo echo hola &gt; /root/f.txt</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Porque la redirección la hace tu shell sin privilegios</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Porque echo no admite sudo</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Porque falta -r</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Porque /root no existe</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Solución: <code>echo hola | sudo tee /root/f.txt</code>.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q6" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">06</span> Al desmontar aparece *target is busy*. ¿Qué haces?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Salir del directorio o cerrar el programa que lo usa</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Usar <code>rm -rf</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Formatear el disco</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Reiniciar</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>lsof +D /mnt/usb</code> o <code>fuser -vm</code> muestran quién lo usa.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q7" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">07</span> ¿Qué opción de montaje evita que el arranque falle si el disco de <code>/etc/fstab</code> no está?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>nofail</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>noexec</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>ro</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>auto</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q8" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">08</span> ¿Qué comando sigue en vivo los mensajes del kernel al conectar un USB?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>tail /etc/fstab</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>cat /dev/sdb</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>dmesg -w</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>lsusb -f</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>También <code>journalctl -kf</code>.</p>
+                </li>
+            </ol>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para la navegación y para guardar tu progreso.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/services/sound.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/exercises.js"></script>
+    <script defer src="../assets/js/data/search-index.js"></script>
+    <script defer src="../assets/js/components/search.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

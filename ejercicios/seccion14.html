@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicios · Sección 14 · Archivando y Comprimiendo Ficheros — Linux Core Engine</title>
+    <meta name="description" content="Ejercicios con solución de la sección 14: Archivando y Comprimiendo Ficheros.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion14" data-mode="ejercicios" data-root="../">
+
+    <!-- Ejercicios generados: un tema por tarjeta. Las soluciones van en <details>. -->
+    <main id="content" class="content">
+        <section id="ej-conceptos" class="card" data-toc>
+            <h2 class="card__title">1. Archivar vs. comprimir</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion14.html#conceptos"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-conceptos-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Indica qué es cada fichero: <code>fotos.tar</code>, <code>log.gz</code>, <code>web.tar.gz</code>, <code>docs.zip</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com"># fotos.tar   → archivo tar, SIN comprimir</span>
+<span class="sh-com"># log.gz      → un único fichero comprimido con gzip</span>
+<span class="sh-com"># web.tar.gz  → archivo tar comprimido con gzip</span>
+<span class="sh-com"># docs.zip    → archivo zip (archiva y comprime)</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-conceptos-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un fichero de texto grande para practicar y comprueba su tamaño.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> mkdir -p ~/comp &amp;&amp; cd ~/comp
+<span class="p">$</span> seq 1 200000 &gt; numeros.txt
+<span class="p">$</span> ls -lh numeros.txt</pre><p class="ex__exp">Los textos repetitivos se comprimen muy bien.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-conceptos-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Comprime <code>numeros.txt</code> con gzip, bzip2 y xz conservando el original, y compara tamaños.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> gzip -k numeros.txt
+<span class="p">$</span> bzip2 -k numeros.txt
+<span class="p">$</span> xz -k numeros.txt
+<span class="p">$</span> ls -lhS numeros.txt*</pre><p class="ex__exp">Normalmente: xz comprime más, gzip es el más rápido y bzip2 queda en medio.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-gzip" class="card" data-toc>
+            <h2 class="card__title">2. gzip y gunzip</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion14.html#gzip"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-gzip-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Comprime <code>numeros.txt</code> con gzip y descomprímelo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> gzip numeros.txt
+<span class="p">$</span> ls
+<span class="o">numeros.txt.gz</span>
+<span class="p">$</span> gunzip numeros.txt.gz</pre><p class="ex__exp">gzip <strong>reemplaza</strong> el original por el <code>.gz</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-gzip-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra el contenido de un <code>.gz</code> sin descomprimirlo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> gzip -k numeros.txt
+<span class="p">$</span> zcat numeros.txt.gz | head
+<span class="p">$</span> zless numeros.txt.gz</pre><p class="ex__exp">También existen <code>zgrep</code> y <code>zdiff</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-gzip-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra la ratio de compresión de <code>numeros.txt.gz</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> gzip -l numeros.txt.gz</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-gzip-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Busca la palabra <code>error</code> dentro de los logs comprimidos de <code>/var/log</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo zgrep -i error /var/log/*.gz</pre><p class="ex__exp">Los logs antiguos se rotan y se comprimen con gzip.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-gzip-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Comprime con el máximo nivel de compresión y compara con el nivel más rápido.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> gzip -1 -c numeros.txt &gt; rapido.gz
+<span class="p">$</span> gzip -9 -c numeros.txt &gt; maximo.gz
+<span class="p">$</span> ls -l rapido.gz maximo.gz</pre><p class="ex__exp"><code>-c</code> escribe en la salida estándar y deja el original intacto.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-bzip2" class="card" data-toc>
+            <h2 class="card__title">3. bzip2 y bunzip2</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion14.html#bzip2"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-bzip2-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Comprime <code>numeros.txt</code> con bzip2 conservando el original.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> bzip2 -k numeros.txt
+<span class="p">$</span> ls numeros.txt*</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-bzip2-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Descomprime <code>numeros.txt.bz2</code> en un fichero con otro nombre, sin tocar el <code>.bz2</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> bzcat numeros.txt.bz2 &gt; copia.txt
+<span class="c"># o</span>
+<span class="p">$</span> bunzip2 -c numeros.txt.bz2 &gt; copia.txt</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-bzip2-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Comprueba que un <code>.bz2</code> no está dañado.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> bzip2 -tv numeros.txt.bz2
+<span class="o">  numeros.txt.bz2: ok</span></pre><p class="ex__exp"><code>-t</code> prueba la integridad. gzip tiene la misma opción: <code>gzip -t</code>.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-tar" class="card" data-toc>
+            <h2 class="card__title">4. tar — Archivar</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion14.html#tar"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-tar-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea <code>proyecto.tar</code> a partir de la carpeta <code>proyecto/</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> tar -cf proyecto.tar proyecto/</pre><p class="ex__exp"><code>c</code> crear, <code>f</code> nombre del archivo (siempre seguido del nombre).</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-tar-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea <code>proyecto.tar.gz</code> comprimido con gzip mostrando los ficheros que añade.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> tar -czvf proyecto.tar.gz proyecto/</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-tar-3" data-level="1">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lista el contenido de <code>proyecto.tar.gz</code> sin extraerlo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> tar -tf proyecto.tar.gz</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-tar-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Extrae <code>proyecto.tar.gz</code> dentro de la carpeta <code>/tmp/restaurar</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> mkdir -p /tmp/restaurar
+<span class="p">$</span> tar -xzf proyecto.tar.gz -C /tmp/restaurar</pre><p class="ex__exp"><code>-C</code> cambia al directorio de destino antes de extraer.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-tar-5" data-level="2">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Extrae un solo fichero (<code>proyecto/src/main.c</code>) del archivo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> tar -xzf proyecto.tar.gz proyecto/src/main.c</pre><p class="ex__exp">Usa la ruta exacta tal como aparece en <code>tar -tf</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-tar-6" data-level="3">
+            <header class="ex__head"><span class="ex__num">06</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Haz una copia de seguridad de tu home en <code>.tar.xz</code> con la fecha en el nombre, excluyendo la caché y las descargas.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> tar -cJf backup_$(date +%F).tar.xz --exclude=.cache --exclude=Descargas -C ~ .</pre><p class="ex__exp"><code>J</code> = compresión xz. <code>-C ~ .</code> guarda rutas relativas al home.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-tar-7" data-level="3">
+            <header class="ex__head"><span class="ex__num">07</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Comprime una carpeta y envíala a otro equipo por SSH sin crear un fichero intermedio.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> tar -czf - proyecto/ | ssh usuario@192.168.1.103 "tar -xzf - -C ~/"</pre><p class="ex__exp">El <code>-</code> indica salida/entrada estándar: el archivo viaja por la tubería.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-zip" class="card" data-toc>
+            <h2 class="card__title">5. zip y unzip</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion14.html#zip"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-zip-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Instala zip y unzip en tu distribución.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> sudo apt install zip unzip
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> sudo pacman -S zip unzip
+<span class="c"># Fedora</span>
+<span class="p">$</span> sudo dnf install zip unzip</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-zip-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea <code>proyecto.zip</code> con toda la carpeta <code>proyecto/</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> zip -r proyecto.zip proyecto/</pre><p class="ex__exp">Sin <code>-r</code> solo se añadiría la carpeta vacía.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-zip-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lista el contenido de <code>proyecto.zip</code> y extráelo en <code>/tmp/zip</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> unzip -l proyecto.zip
+<span class="p">$</span> unzip proyecto.zip -d /tmp/zip</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-zip-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un zip protegido con contraseña.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> zip -r -e secreto.zip proyecto/
+<span class="o">Enter password:</span></pre><p class="ex__exp">El cifrado clásico de zip es débil. Para algo serio usa <code>7z</code> con AES-256 o <code>gpg</code>.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-retos" class="card" data-toc>
+            <h2 class="card__title">6. Retos de la sección</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion14.html#cheatsheet"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-retos-1" data-level="2">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Comprime por separado cada fichero <code>.log</code> de una carpeta y deja los originales.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> for f in *.log; do gzip -k "$f"; done
+<span class="c"># o simplemente:</span>
+<span class="p">$</span> gzip -k *.log</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-2" data-level="3">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un archivo tar con solo los ficheros <code>.conf</code> de <code>/etc</code> (con sus rutas).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo find /etc -name "*.conf" -print0 | sudo tar -czf confs.tar.gz --null -T -</pre><p class="ex__exp"><code>-T -</code> lee la lista de ficheros de la entrada estándar; <code>-print0</code>/<code>--null</code> soportan nombres con espacios.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Compara el contenido de un <code>.tar.gz</code> con la carpeta original para ver si cambió algo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> tar -dzf proyecto.tar.gz
+<span class="o">proyecto/src/main.c: Mod time differs</span>
+<span class="o">proyecto/src/main.c: Size differs</span></pre><p class="ex__exp"><code>-d</code> (*diff*) compara el archivo con el sistema de ficheros.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-cuestionario" class="card" data-toc>
+            <h2 class="card__title">7. Cuestionario de la sección</h2>
+            <p>Elige una respuesta en cada pregunta: verás al instante si es correcta y por qué. Tus respuestas se guardan en este navegador.</p>
+            <div class="ex-toolbar">
+                <div class="quiz-score" data-quiz-score></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-quiz-reset><i class="fas fa-rotate-left" aria-hidden="true"></i><span class="btn__label">Reintentar</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion14.html"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="quiz" data-quiz>
+                <li class="quiz__q" data-quiz-id="q1" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">01</span> ¿Qué hace <code>gzip fichero.txt</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Crea <code>fichero.txt.gz</code> y conserva el original</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Sustituye el original por <code>fichero.txt.gz</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Comprime una carpeta</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Crea un .zip</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Usa <code>-k</code> para conservar el original.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q2" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">02</span> ¿Qué opción de <code>tar</code> crea un archivo?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>-t</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>-v</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>-c</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>-x</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>c</code> crear, <code>x</code> extraer, <code>t</code> listar.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q3" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">03</span> ¿Qué comando lista el contenido de <code>copia.tar.gz</code> sin extraerlo?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>tar -xf copia.tar.gz</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>tar -cf copia.tar.gz</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>gunzip -l copia.tar.gz</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>tar -tf copia.tar.gz</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q4" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">04</span> ¿Qué letra de <code>tar</code> comprime con bzip2?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>b</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>J</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>j</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>z</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>z</code> = gzip, <code>J</code> = xz.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q5" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">05</span> ¿Qué formato es más compatible con usuarios de Windows?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>.zip</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>.xz</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>.bz2</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>.tar.gz</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q6" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">06</span> ¿Qué hace <code>tar -xzf copia.tar.gz -C /tmp</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Copia el archivo a /tmp</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Lista /tmp</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Comprime /tmp</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Extrae el archivo dentro de /tmp</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q7" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">07</span> ¿Qué comando muestra el contenido de un <code>.gz</code> sin descomprimirlo?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>cat</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>zcat</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>unzip -l</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>gzip -c -d -k</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q8" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">08</span> ¿Qué ocurre con <code>gzip carpeta/</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Da error: gzip no comprime directorios</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Comprime la carpeta</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Crea carpeta.tar.gz</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Borra la carpeta</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Para carpetas se usa <code>tar</code> (o <code>gzip -r</code> fichero a fichero).</p>
+                </li>
+            </ol>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para la navegación y para guardar tu progreso.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/services/sound.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/exercises.js"></script>
+    <script defer src="../assets/js/data/search-index.js"></script>
+    <script defer src="../assets/js/components/search.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

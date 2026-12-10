@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicios · Sección 4 · La Shell de Linux — Linux Core Engine</title>
+    <meta name="description" content="Ejercicios con solución de la sección 4: La Shell de Linux.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion4" data-mode="ejercicios" data-root="../">
+
+    <!-- Ejercicios generados: un tema por tarjeta. Las soluciones van en <details>. -->
+    <main id="content" class="content">
+        <section id="ej-intro" class="card" data-toc>
+            <h2 class="card__title">1. La Shell de Linux</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion4.html#intro"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-intro-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra qué shell estás usando ahora mismo y cuál es tu shell por defecto.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo $0
+<span class="o">bash</span>
+<span class="p">$</span> echo $SHELL
+<span class="o">/bin/bash</span></pre><p class="ex__exp"><code>$0</code> es el nombre del proceso actual (la shell en ejecución). <code>$SHELL</code> es la shell de inicio configurada para tu usuario.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-intro-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lista todas las shells válidas instaladas en el sistema.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cat /etc/shells</pre><p class="ex__exp">El fichero <code>/etc/shells</code> enumera las shells que se pueden asignar a un usuario con <code>chsh</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-intro-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Abre una subshell de bash, comprueba que el nivel de anidamiento aumentó y vuelve a la shell original.</p>
+            <details class="ex__hint"><summary>Pista</summary><p>Busca una variable cuyo nombre empiece por SHL.</p></details>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo $SHLVL
+<span class="o">1</span>
+<span class="p">$</span> bash
+<span class="p">$</span> echo $SHLVL
+<span class="o">2</span>
+<span class="p">$</span> exit
+<span class="p">$</span> echo $SHLVL
+<span class="o">1</span></pre><p class="ex__exp"><code>SHLVL</code> cuenta cuántas shells hay anidadas. <code>exit</code> cierra la subshell y regresas a la anterior.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-intro-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Averigua si <code>cd</code> es un programa del disco o un comando interno de la shell. Haz lo mismo con <code>ls</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> type cd
+<span class="o">cd is a shell builtin</span>
+<span class="p">$</span> type ls
+<span class="o">ls is aliased to `ls --color=auto'</span></pre><p class="ex__exp"><code>cd</code> debe ser interno: un programa externo no podría cambiar el directorio de la shell que lo lanzó. <code>ls</code> es un ejecutable (<code>/usr/bin/ls</code>), a menudo con un alias encima.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-basicos" class="card" data-toc>
+            <h2 class="card__title">2. Comandos Básicos de la Shell</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion4.html#basicos"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-basicos-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra tu nombre de usuario, el nombre del equipo y la fecha y hora actuales.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> whoami
+<span class="o">ruben</span>
+<span class="p">$</span> hostname
+<span class="o">equipo</span>
+<span class="p">$</span> date</pre><p class="ex__exp">Tres comandos básicos para orientarte en cualquier sistema.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-basicos-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Imprime en pantalla el texto <code>Hola Linux</code> y después limpia la terminal.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo "Hola Linux"
+<span class="o">Hola Linux</span>
+<span class="p">$</span> clear</pre><p class="ex__exp">También puedes limpiar con <code>Ctrl + L</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-basicos-3" data-level="1">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra el calendario del mes actual y el del año completo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cal
+<span class="p">$</span> cal -y</pre><p class="ex__exp">En Arch/Fedora <code>cal</code> viene en <code>util-linux</code>; en Ubuntu puede requerir <code>sudo apt install ncal</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-basicos-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra cuánto tiempo lleva encendido el sistema y cuántos usuarios hay conectados.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> uptime
+<span class="o"> 10:15:02 up  2:31,  1 user,  load average: 0.12, 0.08, 0.05</span></pre><p class="ex__exp"><code>uptime</code> muestra la hora, el tiempo encendido, los usuarios y la carga media de 1, 5 y 15 minutos.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-basicos-5" data-level="2">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra las últimas 10 órdenes de tu historial y vuelve a ejecutar la orden número 5 de la lista.</p>
+            <details class="ex__hint"><summary>Pista</summary><p>El historial se puede invocar con el signo de exclamación.</p></details>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> history 10
+<span class="p">$</span> !5</pre><p class="ex__exp"><code>!N</code> repite la orden N del historial; <code>!!</code> repite la última.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-documentacion" class="card" data-toc>
+            <h2 class="card__title">3. Obteniendo información de los Comandos</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion4.html#documentacion"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-documentacion-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Abre el manual de <code>ls</code> y busca dentro la palabra <code>size</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> man ls
+<span class="c"># dentro del manual:</span>
+<span class="o">/size</span>
+<span class="c"># n = siguiente coincidencia, q = salir</span></pre><p class="ex__exp">El visor de <code>man</code> es <code>less</code>: <code>/texto</code> busca, <code>n</code> va a la siguiente coincidencia y <code>q</code> sale.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-documentacion-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra la ayuda rápida de <code>cp</code> sin abrir el manual completo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cp --help</pre><p class="ex__exp">La mayoría de comandos GNU aceptan <code>--help</code> con un resumen de sus opciones.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-documentacion-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Busca en todos los manuales los comandos relacionados con la palabra <code>copy</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> man -k copy
+<span class="p">$</span> apropos copy</pre><p class="ex__exp"><code>man -k</code> y <code>apropos</code> buscan en las descripciones de las páginas de manual.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-documentacion-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Obtén una descripción de una línea de <code>grep</code>, <code>tar</code> y <code>ssh</code> con un solo comando.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> whatis grep tar ssh</pre><p class="ex__exp"><code>whatis</code> muestra la línea de descripción de cada página de manual.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-documentacion-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Abre la página del manual de <code>passwd</code> que describe el <strong>fichero</strong> <code>/etc/passwd</code>, no el comando.</p>
+            <details class="ex__hint"><summary>Pista</summary><p>Mira las secciones del manual con <code>man man</code>.</p></details>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> man 5 passwd</pre><p class="ex__exp">El manual está dividido en secciones: 1 = comandos, 5 = formatos de ficheros, 8 = administración. <code>man -f passwd</code> muestra las secciones disponibles.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-logica" class="card" data-toc>
+            <h2 class="card__title">4. Manejo de Comandos y Expresiones Lógicas</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion4.html#logica"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-logica-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">En una sola línea, crea la carpeta <code>practica</code>, entra en ella y muestra la ruta actual.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> mkdir practica; cd practica; pwd</pre><p class="ex__exp"><code>;</code> ejecuta los comandos uno tras otro, sin importar si el anterior falló.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-logica-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea la carpeta <code>datos</code> y, <strong>solo si</strong> se creó correctamente, entra en ella.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> mkdir datos &amp;&amp; cd datos</pre><p class="ex__exp"><code>&amp;&amp;</code> ejecuta el segundo comando solo si el primero termina con éxito (código de salida 0).</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-logica-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Intenta entrar en <code>/noexiste</code> y, si falla, muestra el mensaje <code>No se pudo entrar</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cd /noexiste || echo "No se pudo entrar"
+<span class="o">bash: cd: /noexiste: No such file or directory</span>
+<span class="o">No se pudo entrar</span></pre><p class="ex__exp"><code>||</code> ejecuta el segundo comando solo si el primero falla.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-logica-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ejecuta <code>ls /etc</code> y después muestra el código de salida. Repite con <code>ls /noexiste</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls /etc &gt; /dev/null; echo $?
+<span class="o">0</span>
+<span class="p">$</span> ls /noexiste; echo $?
+<span class="o">ls: cannot access '/noexiste': No such file or directory</span>
+<span class="o">2</span></pre><p class="ex__exp"><code>$?</code> guarda el código de salida del último comando: 0 = éxito, distinto de 0 = error.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-logica-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe una línea que muestre <code>existe</code> si el fichero <code>/etc/hosts</code> existe y <code>no existe</code> en caso contrario.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> [ -f /etc/hosts ] &amp;&amp; echo "existe" || echo "no existe"
+<span class="o">existe</span></pre><p class="ex__exp"><code>[ -f fichero ]</code> comprueba si existe un fichero regular. Combinando <code>&amp;&amp;</code> y <code>||</code> se obtiene un «si / si no» en una línea.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-alias" class="card" data-toc>
+            <h2 class="card__title">5. Creando Comandos Propios con alias</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion4.html#alias"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-alias-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un alias <code>ll</code> que ejecute <code>ls -lh</code> y pruébalo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> alias ll='ls -lh'
+<span class="p">$</span> ll</pre><p class="ex__exp">El alias dura solo mientras esté abierta la terminal.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-alias-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra todos los alias definidos en tu sesión.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> alias</pre><p class="ex__exp">Sin argumentos, <code>alias</code> lista los alias activos.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-alias-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Elimina el alias <code>ll</code> y comprueba que ya no existe.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> unalias ll
+<span class="p">$</span> ll
+<span class="o">ll: command not found</span></pre><p class="ex__exp"><code>unalias nombre</code> borra un alias; <code>unalias -a</code> borra todos.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-alias-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Haz que el alias <code>actualizar</code> sea permanente y que actualice el sistema en tu distribución.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> echo "alias actualizar='sudo apt update &amp;&amp; sudo apt upgrade'" &gt;&gt; ~/.bashrc
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> echo "alias actualizar='sudo pacman -Syu'" &gt;&gt; ~/.bashrc
+<span class="c"># Fedora</span>
+<span class="p">$</span> echo "alias actualizar='sudo dnf upgrade'" &gt;&gt; ~/.bashrc
+<span class="p">$</span> source ~/.bashrc</pre><p class="ex__exp">Los alias permanentes se guardan en <code>~/.bashrc</code>. <code>source</code> recarga el fichero sin abrir otra terminal.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-alias-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ejecuta el comando <code>ls</code> original saltándote cualquier alias que tenga.</p>
+            <details class="ex__hint"><summary>Pista</summary><p>Hay un carácter de escape que desactiva alias.</p></details>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> \ls
+<span class="p">$</span> command ls</pre><p class="ex__exp">Anteponer <code>\</code> o usar <code>command</code> evita la expansión del alias.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-atajos" class="card" data-toc>
+            <h2 class="card__title">6. Atajos útiles para la Shell de Linux</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion4.html#atajos"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-atajos-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe <code>ls /usr/sh</code> y completa la ruta automáticamente hasta <code>/usr/share/</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls /usr/sh&lt;Tab&gt;
+<span class="p">$</span> ls /usr/share/</pre><p class="ex__exp"><code>Tab</code> autocompleta comandos y rutas; si hay varias opciones, pulsa <code>Tab</code> dos veces para verlas.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-atajos-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Busca en el historial la última orden que contenía la palabra <code>mkdir</code> sin usar las flechas.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com"># pulsa Ctrl + R y escribe:</span>
+(reverse-i-search)`mkdir<span class="sh-str">': mkdir practica</span></pre><p class="ex__exp"><code>Ctrl + R</code> busca hacia atrás en el historial. Pulsa otra vez <code>Ctrl + R</code> para ver coincidencias más antiguas y <code>Enter</code> para ejecutarla.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-atajos-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe una orden larga, ve al principio de la línea, luego al final, y borra la línea entera sin usar Retroceso.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com"># Ctrl + A  → inicio de la línea</span>
+<span class="sh-com"># Ctrl + E  → final de la línea</span>
+<span class="sh-com"># Ctrl + U  → borra desde el cursor hasta el inicio</span></pre><p class="ex__exp">Son atajos de Readline, iguales en todas las distribuciones.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-atajos-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lanza <code>sleep 100</code> y cancélalo sin cerrar la terminal.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sleep 100
+<span class="o">^C</span>
+<span class="o">$</span></pre><p class="ex__exp"><code>Ctrl + C</code> envía la señal SIGINT al proceso en primer plano.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-atajos-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ejecuta <code>ls /etc/ssh</code> y después reutiliza su último argumento en un <code>cd</code> sin volver a escribirlo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls /etc/ssh
+<span class="p">$</span> cd !$
+<span class="c"># o pulsa Alt + . para pegar el último argumento</span></pre><p class="ex__exp"><code>!$</code> se expande al último argumento de la orden anterior; <code>Alt + .</code> lo inserta en la línea.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-retos" class="card" data-toc>
+            <h2 class="card__title">7. Retos de la sección</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion4.html#cheatsheet"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-retos-1" data-level="2">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">En una sola línea: crea <code>~/retos</code>, entra, guarda la fecha en <code>fecha.txt</code> y muestra su contenido, deteniéndote si algo falla.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> mkdir -p ~/retos &amp;&amp; cd ~/retos &amp;&amp; date &gt; fecha.txt &amp;&amp; cat fecha.txt</pre><p class="ex__exp"><code>-p</code> evita el error si la carpeta ya existe y <code>&amp;&amp;</code> detiene la cadena en el primer fallo.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-2" data-level="3">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un alias <code>buscar</code> que busque un texto dentro de los ficheros de la carpeta actual de forma recursiva y sin distinguir mayúsculas.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> alias buscar='grep -rin'
+<span class="p">$</span> buscar hola .</pre><p class="ex__exp"><code>-r</code> recursivo, <code>-i</code> sin distinguir mayúsculas, <code>-n</code> número de línea. El texto y la ruta se añaden tras el alias.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Averigua qué ejecutable se usa al escribir <code>python3</code> y cuántas versiones hay en el PATH.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> which python3
+<span class="o">/usr/bin/python3</span>
+<span class="p">$</span> type -a python3</pre><p class="ex__exp"><code>type -a</code> muestra todas las coincidencias en el PATH, en orden de prioridad.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-cuestionario" class="card" data-toc>
+            <h2 class="card__title">8. Cuestionario de la sección</h2>
+            <p>Elige una respuesta en cada pregunta: verás al instante si es correcta y por qué. Tus respuestas se guardan en este navegador.</p>
+            <div class="ex-toolbar">
+                <div class="quiz-score" data-quiz-score></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-quiz-reset><i class="fas fa-rotate-left" aria-hidden="true"></i><span class="btn__label">Reintentar</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion4.html"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="quiz" data-quiz>
+                <li class="quiz__q" data-quiz-id="q1" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">01</span> ¿Qué comando muestra la ruta del directorio en el que te encuentras?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>whoami</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>cd</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>ls</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>pwd</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>pwd</code> = *print working directory*.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q2" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">02</span> ¿Qué hace <code>orden1 &amp;&amp; orden2</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Ejecuta las dos a la vez en segundo plano</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Ejecuta las dos siempre</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Ejecuta <code>orden2</code> solo si <code>orden1</code> termina con éxito</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Ejecuta <code>orden2</code> solo si <code>orden1</code> falla</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>&amp;&amp;</code> depende del éxito (código 0) de la orden anterior.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q3" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">03</span> ¿Qué valor de <code>$?</code> indica que la última orden terminó correctamente?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>255</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>1</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>0</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>-1</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>En Linux, 0 = éxito y cualquier otro valor = error.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q4" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">04</span> ¿Cómo haces permanente un alias?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Escribiéndolo en <code>~/.bashrc</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Con <code>unalias</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Ejecutando <code>alias -p</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Escribiéndolo en <code>/etc/hosts</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>~/.bashrc</code> se lee en cada terminal nueva; recárgalo con <code>source ~/.bashrc</code>.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q5" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">05</span> ¿Qué sección del manual describe los formatos de ficheros como <code>/etc/passwd</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>5</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>8</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>3</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>1</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>man 5 passwd</code>. La 1 son comandos y la 8 administración.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q6" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">06</span> ¿Qué atajo busca hacia atrás en el historial de órdenes?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>Ctrl + D</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>Ctrl + Z</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>Ctrl + R</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>Ctrl + L</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>Ctrl + L</code> limpia, <code>Ctrl + Z</code> suspende y <code>Ctrl + D</code> envía fin de entrada.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q7" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">07</span> ¿Qué hace <code>!!</code> en bash?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Borra el historial</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Niega la última orden</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Repite la última orden</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Muestra el último error</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Muy útil como <code>sudo !!</code>.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q8" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">08</span> ¿Por qué <code>cd</code> es un comando interno de la shell y no un programa externo?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Por compatibilidad con Windows</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Porque no tiene opciones</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Porque es más rápido</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Porque un programa externo no puede cambiar el directorio de la shell que lo lanzó</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Cada proceso tiene su propio directorio de trabajo; solo la shell puede cambiar el suyo.</p>
+                </li>
+            </ol>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para la navegación y para guardar tu progreso.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/services/sound.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/exercises.js"></script>
+    <script defer src="../assets/js/data/search-index.js"></script>
+    <script defer src="../assets/js/components/search.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

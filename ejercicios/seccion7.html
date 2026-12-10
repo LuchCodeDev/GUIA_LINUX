@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicios · Sección 7 · Redirecciones y Pipelines — Linux Core Engine</title>
+    <meta name="description" content="Ejercicios con solución de la sección 7: Redirecciones y Pipelines.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion7" data-mode="ejercicios" data-root="../">
+
+    <!-- Ejercicios generados: un tema por tarjeta. Las soluciones van en <details>. -->
+    <main id="content" class="content">
+        <section id="ej-io" class="card" data-toc>
+            <h2 class="card__title">1. Redirección de entrada y salida (I/O)</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion7.html#io"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-io-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Qué número de descriptor tienen stdin, stdout y stderr? Compruébalo listando <code>/proc/self/fd</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls -l /proc/self/fd
+<span class="o">lrwx------ 1 ruben ruben 64 ... 0 -&gt; /dev/pts/0</span>
+<span class="o">lrwx------ 1 ruben ruben 64 ... 1 -&gt; /dev/pts/0</span>
+<span class="o">lrwx------ 1 ruben ruben 64 ... 2 -&gt; /dev/pts/0</span></pre><p class="ex__exp">0 = stdin, 1 = stdout, 2 = stderr. Por defecto los tres apuntan a tu terminal.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-io-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Averigua a qué terminal (dispositivo) está conectada tu sesión.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> tty
+<span class="o">/dev/pts/0</span></pre><p class="ex__exp">Las terminales gráficas y SSH usan pseudo-terminales <code>/dev/pts/N</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-io-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Abre dos terminales. Desde la primera, escribe un mensaje que aparezca en la segunda.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># en la terminal 2:</span>
+<span class="p">$</span> tty
+<span class="o">/dev/pts/1</span>
+<span class="c"># en la terminal 1:</span>
+<span class="p">$</span> echo "hola desde la otra terminal" &gt; /dev/pts/1</pre><p class="ex__exp">Como todo es un fichero, puedes redirigir la salida a la terminal de otra sesión tuya.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-stdout" class="card" data-toc>
+            <h2 class="card__title">2. Redirección de la salida estándar (stdout)</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion7.html#stdout"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-stdout-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Guarda el listado de <code>/etc</code> en el fichero <code>listado.txt</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls /etc &gt; listado.txt</pre><p class="ex__exp"><code>&gt;</code> crea el fichero o lo sobrescribe si ya existe.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-stdout-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Añade la fecha actual al final de <code>listado.txt</code> sin borrar lo que ya tiene.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> date &gt;&gt; listado.txt
+<span class="p">$</span> tail -n 1 listado.txt</pre><p class="ex__exp"><code>&gt;&gt;</code> añade al final.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-stdout-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un fichero <code>vacio.txt</code> de tamaño 0 usando solo una redirección.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> &gt; vacio.txt
+<span class="p">$</span> ls -l vacio.txt</pre><p class="ex__exp">Una redirección sin comando crea o vacía el fichero (útil para vaciar logs).</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-stdout-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Activa la protección contra sobrescritura, comprueba que <code>&gt;</code> falla y fuerza la escritura con <code>&gt;|</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> set -o noclobber
+<span class="p">$</span> echo hola &gt; listado.txt
+<span class="o">bash: listado.txt: cannot overwrite existing file</span>
+<span class="p">$</span> echo hola &gt;| listado.txt
+<span class="p">$</span> set +o noclobber</pre><p class="ex__exp"><code>noclobber</code> evita sobrescribir ficheros por accidente.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-stderr" class="card" data-toc>
+            <h2 class="card__title">3. Redirección del error estándar (stderr)</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion7.html#stderr"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-stderr-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ejecuta <code>ls /noexiste</code> y guarda el mensaje de error en <code>errores.txt</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls /noexiste 2&gt; errores.txt
+<span class="p">$</span> cat errores.txt</pre><p class="ex__exp"><code>2&gt;</code> redirige el descriptor 2 (stderr).</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-stderr-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ejecuta <code>ls /etc /noexiste</code> guardando la salida normal en <code>ok.txt</code> y los errores en <code>err.txt</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls /etc /noexiste &gt; ok.txt 2&gt; err.txt</pre><p class="ex__exp">Cada canal se redirige por separado.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-stderr-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Guarda salida y errores de <code>ls /etc /noexiste</code> en el mismo fichero <code>todo.txt</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls /etc /noexiste &gt; todo.txt 2&gt;&amp;1
+<span class="c"># o, en bash:</span>
+<span class="p">$</span> ls /etc /noexiste &amp;&gt; todo.txt</pre><p class="ex__exp"><code>2&gt;&amp;1</code> envía stderr al mismo sitio que stdout. El orden importa: primero <code>&gt; todo.txt</code>, luego <code>2&gt;&amp;1</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-stderr-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Por qué <code>ls /noexiste 2&gt;&amp;1 &gt; todo.txt</code> sigue mostrando el error en pantalla?</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com"># las redirecciones se procesan de izquierda a derecha:</span>
+<span class="sh-com"># 2&gt;&amp;1  → stderr apunta a donde apunta stdout AHORA (la terminal)</span>
+<span class="sh-com"># &gt; todo.txt → después se cambia solo stdout</span></pre><p class="ex__exp">Por eso la forma correcta es <code>&gt; fichero 2&gt;&amp;1</code>.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-dev-null" class="card" data-toc>
+            <h2 class="card__title">4. /dev/null — El agujero negro</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion7.html#dev-null"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-dev-null-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Busca <code>passwd</code> en todo el sistema mostrando solo los resultados, sin los errores de permisos.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> find / -name passwd 2&gt; /dev/null</pre><p class="ex__exp">Lo que se envía a <code>/dev/null</code> se descarta.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-dev-null-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ejecuta un comando sin ver ninguna salida y muestra solo si funcionó o no.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ping -c 1 8.8.8.8 &gt; /dev/null 2&gt;&amp;1 &amp;&amp; echo "Hay internet" || echo "Sin conexión"</pre><p class="ex__exp">Se silencian ambos canales y se usa solo el código de salida.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-dev-null-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Vacía el contenido de <code>listado.txt</code> copiando <code>/dev/null</code> encima.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cat /dev/null &gt; listado.txt
+<span class="p">$</span> wc -c listado.txt
+<span class="o">0 listado.txt</span></pre><p class="ex__exp">Leer <code>/dev/null</code> devuelve fin de fichero inmediatamente.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-stdin" class="card" data-toc>
+            <h2 class="card__title">5. Redirección de la entrada estándar (stdin)</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion7.html#stdin"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-stdin-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Cuenta las líneas de <code>/etc/passwd</code> usando redirección de entrada.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> wc -l &lt; /etc/passwd
+<span class="o">42</span></pre><p class="ex__exp">Con <code>&lt;</code> el comando lee del fichero como si fuera el teclado (por eso no muestra el nombre del fichero).</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-stdin-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ordena alfabéticamente el contenido de <code>nombres.txt</code> leyendo desde stdin y guarda el resultado en <code>ordenados.txt</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> printf "Luis\nAna\nPedro\n" &gt; nombres.txt
+<span class="p">$</span> sort &lt; nombres.txt &gt; ordenados.txt
+<span class="p">$</span> cat ordenados.txt
+<span class="o">Ana</span>
+<span class="o">Luis</span>
+<span class="o">Pedro</span></pre><p class="ex__exp">Se pueden combinar <code>&lt;</code> y <code>&gt;</code> en la misma orden.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-stdin-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un fichero de 3 líneas usando un *here document*.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cat &gt; nota.txt &lt;&lt; EOF
+<span class="o">&gt; linea 1</span>
+<span class="o">&gt; linea 2</span>
+<span class="o">&gt; linea 3</span>
+<span class="o">&gt; EOF</span>
+<span class="p">$</span> cat nota.txt</pre><p class="ex__exp"><code>&lt;&lt; EOF</code> lee líneas hasta encontrar la palabra de cierre <code>EOF</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-stdin-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Pasa una cadena como entrada a <code>tr</code> para convertirla a mayúsculas sin usar <code>echo</code> ni ficheros.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> tr 'a-z' 'A-Z' &lt;&lt;&lt; "hola mundo"
+<span class="o">HOLA MUNDO</span></pre><p class="ex__exp"><code>&lt;&lt;&lt;</code> (*here string*) pasa una cadena como stdin.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-pipes" class="card" data-toc>
+            <h2 class="card__title">6. Pipelines — Conectando comandos con |</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion7.html#pipes"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-pipes-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lista <code>/etc</code> página a página con <code>less</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls -l /etc | less</pre><p class="ex__exp">La tubería envía la salida de <code>ls</code> como entrada de <code>less</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-pipes-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Cuenta cuántos ficheros y carpetas hay en <code>/etc</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls /etc | wc -l</pre><p class="ex__exp">Cada entrada ocupa una línea.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-pipes-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra los 5 procesos que más memoria consumen.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ps aux --sort=-%mem | head -n 6</pre><p class="ex__exp">Se pide 6 líneas porque la primera es la cabecera.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-pipes-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra los nombres de usuario de <code>/etc/passwd</code> ordenados alfabéticamente.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cut -d: -f1 /etc/passwd | sort</pre><p class="ex__exp"><code>cut -d: -f1</code> toma el primer campo usando <code>:</code> como separador.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-pipes-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra también los errores dentro de una tubería: cuenta las líneas (salida + errores) de <code>ls /etc /noexiste</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls /etc /noexiste 2&gt;&amp;1 | wc -l
+<span class="c"># o en bash:</span>
+<span class="p">$</span> ls /etc /noexiste |&amp; wc -l</pre><p class="ex__exp">La tubería solo conecta stdout; <code>2&gt;&amp;1</code> o <code>|&amp;</code> añade stderr.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-filtros-1" class="card" data-toc>
+            <h2 class="card__title">7. Filtros y búsquedas: sort, uniq y wc</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion7.html#filtros-1"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-filtros-1-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ordena <code>numeros.txt</code> (con valores 10, 2, 33, 4) de forma numérica.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> printf "10\n2\n33\n4\n" &gt; numeros.txt
+<span class="p">$</span> sort -n numeros.txt
+<span class="o">2</span>
+<span class="o">4</span>
+<span class="o">10</span>
+<span class="o">33</span></pre><p class="ex__exp">Sin <code>-n</code>, <code>sort</code> ordena como texto y <code>10</code> quedaría antes que <code>2</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-filtros-1-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Cuenta líneas, palabras y caracteres de <code>/etc/hosts</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> wc /etc/hosts
+<span class="p">$</span> wc -l /etc/hosts</pre><p class="ex__exp"><code>-l</code> líneas, <code>-w</code> palabras, <code>-c</code> bytes, <code>-m</code> caracteres.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-filtros-1-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra qué shells usan los usuarios del sistema y cuántos usan cada una.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cut -d: -f7 /etc/passwd | sort | uniq -c | sort -rn</pre><p class="ex__exp"><code>uniq</code> solo elimina repetidos <strong>consecutivos</strong>, por eso siempre se ordena antes. <code>-c</code> cuenta las repeticiones.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-filtros-1-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra solo las líneas que aparecen repetidas en <code>colores.txt</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> printf "rojo\nazul\nrojo\nverde\nazul\n" &gt; colores.txt
+<span class="p">$</span> sort colores.txt | uniq -d
+<span class="o">azul</span>
+<span class="o">rojo</span></pre><p class="ex__exp"><code>uniq -d</code> muestra solo las líneas duplicadas; <code>uniq -u</code>, las únicas.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-filtros-1-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ordena <code>/etc/passwd</code> por el UID (tercer campo) de mayor a menor.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sort -t: -k3 -nr /etc/passwd | head</pre><p class="ex__exp"><code>-t:</code> separador, <code>-k3</code> columna 3, <code>-n</code> numérico, <code>-r</code> inverso.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-filtros-2" class="card" data-toc>
+            <h2 class="card__title">8. Filtros y búsquedas (II): grep, head, tail y tee</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion7.html#filtros-2"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-filtros-2-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra las líneas de <code>/etc/passwd</code> que contienen <code>bash</code>, numeradas.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep -n bash /etc/passwd</pre><p class="ex__exp"><code>-n</code> muestra el número de línea.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-filtros-2-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra las líneas de <code>/etc/services</code> que <strong>no</strong> contienen <code>tcp</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep -v tcp /etc/services | head</pre><p class="ex__exp"><code>-v</code> invierte la búsqueda.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-filtros-2-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Sigue en tiempo real el log del sistema (Ctrl + C para salir).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> tail -f /var/log/syslog
+<span class="c"># Arch / Fedora (journal de systemd)</span>
+<span class="p">$</span> journalctl -f</pre><p class="ex__exp"><code>tail -f</code> sigue mostrando las líneas nuevas que se escriben.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-filtros-2-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Guarda el listado de <code>/etc</code> en <code>etc.txt</code> y a la vez cuenta sus líneas en pantalla.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls /etc | tee etc.txt | wc -l</pre><p class="ex__exp"><code>tee</code> copia la entrada al fichero y la deja pasar por la tubería.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-filtros-2-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra las líneas 10 a 15 de <code>/etc/passwd</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> head -n 15 /etc/passwd | tail -n 6
+<span class="c"># alternativa:</span>
+<span class="p">$</span> sed -n '10,15p' /etc/passwd</pre><p class="ex__exp"><code>head</code> corta hasta la 15 y <code>tail</code> se queda con las 6 últimas (10 a 15).</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-filtros-2-6" data-level="3">
+            <header class="ex__head"><span class="ex__num">06</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Escribe una línea en un fichero protegido usando <code>tee</code> con sudo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo "127.0.0.1 miweb.local" | sudo tee -a /etc/hosts</pre><p class="ex__exp"><code>sudo echo ... &gt;&gt; /etc/hosts</code> falla porque la redirección la hace tu shell sin privilegios.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-sed" class="card" data-toc>
+            <h2 class="card__title">9. Extra: el comando sed</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion7.html#sed"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-sed-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Sustituye <code>hola</code> por <code>adiós</code> en el texto <code>hola hola mundo</code> (todas las apariciones).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo "hola hola mundo" | sed 's/hola/adiós/g'
+<span class="o">adiós adiós mundo</span></pre><p class="ex__exp">Sin <code>g</code> solo se cambia la primera aparición de cada línea.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-sed-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra <code>/etc/passwd</code> borrando las líneas que contienen <code>nologin</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sed '/nologin/d' /etc/passwd</pre><p class="ex__exp"><code>/patrón/d</code> elimina las líneas que coinciden.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-sed-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Copia <code>/etc/hosts</code> a <code>hosts.txt</code> y cambia en el propio fichero <code>localhost</code> por <code>mi-equipo</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cp /etc/hosts hosts.txt
+<span class="p">$</span> sed -i 's/localhost/mi-equipo/g' hosts.txt</pre><p class="ex__exp"><code>-i</code> edita el fichero en su lugar. Prueba siempre sin <code>-i</code> antes.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-sed-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Elimina las líneas vacías y los comentarios (que empiezan por <code>#</code>) de <code>/etc/ssh/sshd_config</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sed -e '/^#/d' -e '/^$/d' /etc/ssh/sshd_config
+<span class="c"># o con grep:</span>
+<span class="p">$</span> grep -Ev '^(#|$)' /etc/ssh/sshd_config</pre><p class="ex__exp">Muy útil para ver solo la configuración activa de un fichero.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-retos" class="card" data-toc>
+            <h2 class="card__title">10. Retos de la sección</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion7.html#cheatsheet"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-retos-1" data-level="2">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra las 5 palabras más repetidas del fichero <code>/usr/share/common-licenses/GPL-3</code> (o cualquier texto largo).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> tr -cs 'A-Za-z' '\n' &lt; /usr/share/common-licenses/GPL-3 | tr 'A-Z' 'a-z' | sort | uniq -c | sort -rn | head -n 5</pre><p class="ex__exp">Se separan palabras con <code>tr</code>, se pasan a minúsculas, se cuentan con <code>uniq -c</code> y se ordenan.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-2" data-level="3">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lista los usuarios con shell de inicio real (no <code>nologin</code> ni <code>false</code>) y guárdalos en <code>usuarios.txt</code> mientras los ves en pantalla.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep -Ev 'nologin|false' /etc/passwd | cut -d: -f1 | tee usuarios.txt</pre><p class="ex__exp">Filtrar, recortar y guardar en una sola tubería.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ejecuta un <code>find</code> en todo el disco guardando los resultados en <code>res.txt</code>, los errores en <code>err.txt</code>, y muestra al final cuántos de cada uno hubo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> find / -name "*.log" &gt; res.txt 2&gt; err.txt; wc -l res.txt err.txt</pre><p class="ex__exp">Cada canal va a su fichero y <code>wc -l</code> resume ambos.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-cuestionario" class="card" data-toc>
+            <h2 class="card__title">11. Cuestionario de la sección</h2>
+            <p>Elige una respuesta en cada pregunta: verás al instante si es correcta y por qué. Tus respuestas se guardan en este navegador.</p>
+            <div class="ex-toolbar">
+                <div class="quiz-score" data-quiz-score></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-quiz-reset><i class="fas fa-rotate-left" aria-hidden="true"></i><span class="btn__label">Reintentar</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion7.html"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="quiz" data-quiz>
+                <li class="quiz__q" data-quiz-id="q1" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">01</span> ¿Qué descriptor de fichero corresponde a stderr?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>2</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>0</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>3</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>1</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>0 = stdin, 1 = stdout, 2 = stderr.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q2" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">02</span> ¿Qué diferencia hay entre <code>&gt;</code> y <code>&gt;&gt;</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>&gt;&gt;</code> sobrescribe; <code>&gt;</code> añade</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Ninguna</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>&gt;</code> sobrescribe el fichero; <code>&gt;&gt;</code> añade al final</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>&gt;&gt;</code> redirige errores</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q3" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">03</span> ¿Cómo envías salida y errores al mismo fichero?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>cmd | f</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>cmd 2&gt; f &gt; f</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>cmd 2&gt;&amp;1 &gt; f</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>cmd &gt; f 2&gt;&amp;1</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>El orden importa: primero se redirige stdout y después stderr a donde apunte stdout.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q4" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">04</span> ¿Qué ocurre con lo que se escribe en <code>/dev/null</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Se envía a root</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Se muestra en pantalla</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Se descarta</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Se guarda en un log</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q5" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">05</span> ¿Por qué se usa <code>sort</code> antes de <code>uniq</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>No hace falta</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>uniq</code> solo elimina líneas repetidas consecutivas</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Porque <code>uniq</code> no lee ficheros</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Para ordenar el resultado final</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q6" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">06</span> ¿Qué hace <code>tee</code> en una tubería?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Filtra líneas</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Cuenta palabras</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Ordena alfabéticamente</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Guarda la entrada en un fichero y la deja pasar a la salida</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q7" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">07</span> ¿Qué hace <code>sed 's/a/b/g'</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Sustituye todas las <code>a</code> por <code>b</code> en cada línea</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Busca la palabra a/b</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Sustituye solo la primera <code>a</code> del fichero</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Borra las líneas con a</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Sin <code>g</code> solo se sustituye la primera aparición de cada línea.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q8" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">08</span> ¿Qué conecta una tubería <code>|</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>stderr de una orden con stdin de la siguiente</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Dos ficheros</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>stdout de una orden con stdin de la siguiente</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>stdin con stderr</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Para incluir stderr usa <code>2&gt;&amp;1 |</code> o <code>|&amp;</code>.</p>
+                </li>
+            </ol>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para la navegación y para guardar tu progreso.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/services/sound.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/exercises.js"></script>
+    <script defer src="../assets/js/data/search-index.js"></script>
+    <script defer src="../assets/js/components/search.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

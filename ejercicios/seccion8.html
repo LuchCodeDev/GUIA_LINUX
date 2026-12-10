@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicios · Sección 8 · Permisos y Usuarios — Linux Core Engine</title>
+    <meta name="description" content="Ejercicios con solución de la sección 8: Permisos y Usuarios.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion8" data-mode="ejercicios" data-root="../">
+
+    <!-- Ejercicios generados: un tema por tarjeta. Las soluciones van en <details>. -->
+    <main id="content" class="content">
+        <section id="ej-passwd-shadow-group" class="card" data-toc>
+            <h2 class="card__title">1. Usuarios y grupos: passwd, shadow y group</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion8.html#passwd-shadow-group"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-passwd-shadow-group-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra tu UID, GID y los grupos a los que perteneces.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> id
+<span class="o">uid=1000(ruben) gid=1000(ruben) groups=1000(ruben),27(sudo)</span></pre><p class="ex__exp">En Arch y Fedora el grupo de administradores es <code>wheel</code> en lugar de <code>sudo</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-passwd-shadow-group-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra tu línea en <code>/etc/passwd</code> e identifica cada campo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep "^$USER:" /etc/passwd
+<span class="o">ruben:x:1000:1000:Ruben:/home/ruben:/bin/bash</span></pre><p class="ex__exp">usuario : x (contraseña en shadow) : UID : GID : comentario : home : shell.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-passwd-shadow-group-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Intenta leer <code>/etc/shadow</code> sin y con sudo. ¿Por qué falla la primera vez?</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cat /etc/shadow
+<span class="o">cat: /etc/shadow: Permission denied</span>
+<span class="p">$</span> sudo head -n 3 /etc/shadow</pre><p class="ex__exp"><code>/etc/shadow</code> guarda los hashes de las contraseñas y solo root puede leerlo (en Fedora sus permisos son incluso <code>000</code>).</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-passwd-shadow-group-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lista los miembros del grupo de administradores de tu distribución.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> getent group sudo
+<span class="c"># Arch / Fedora</span>
+<span class="p">$</span> getent group wheel</pre><p class="ex__exp"><code>getent</code> consulta las bases de datos del sistema (<code>/etc/group</code> y otras fuentes).</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-passwd-shadow-group-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Cuenta cuántos usuarios del sistema tienen UID menor que 1000 (cuentas de sistema).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> awk -F: '$3 &lt; 1000' /etc/passwd | wc -l</pre><p class="ex__exp">Por convención, UID &lt; 1000 son cuentas de servicios; desde 1000 son usuarios reales.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-rwx" class="card" data-toc>
+            <h2 class="card__title">2. Permisos de lectura (r), escritura (w) y ejecución (x)</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion8.html#rwx"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-rwx-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra los permisos de <code>/etc/passwd</code> y explica qué puede hacer cada clase.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls -l /etc/passwd
+<span class="o">-rw-r--r-- 1 root root 2847 ... /etc/passwd</span></pre><p class="ex__exp">Propietario (root): lectura y escritura. Grupo y otros: solo lectura.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-rwx-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea <code>script.sh</code> con <code>echo Hola</code> e intenta ejecutarlo. ¿Qué ocurre?</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo 'echo Hola' &gt; script.sh
+<span class="p">$</span> ./script.sh
+<span class="o">bash: ./script.sh: Permission denied</span></pre><p class="ex__exp">Los ficheros nuevos no tienen permiso de ejecución.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-rwx-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Da permiso de ejecución al propietario de <code>script.sh</code> y ejecútalo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> chmod u+x script.sh
+<span class="p">$</span> ./script.sh
+<span class="o">Hola</span></pre><p class="ex__exp"><code>u+x</code> añade ejecución solo al propietario.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-rwx-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Quita a tu usuario el permiso de lectura de <code>secreto.txt</code> e intenta leerlo. Luego restáuralo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo top &gt; secreto.txt
+<span class="p">$</span> chmod u-r secreto.txt
+<span class="p">$</span> cat secreto.txt
+<span class="o">cat: secreto.txt: Permission denied</span>
+<span class="p">$</span> chmod u+r secreto.txt</pre><p class="ex__exp">Aunque seas el propietario, los permisos se aplican. (root sí podría leerlo.)</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-dir-perm" class="card" data-toc>
+            <h2 class="card__title">3. Permisos en directorios</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion8.html#dir-perm"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-dir-perm-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra los permisos del propio directorio <code>/tmp</code>, no de su contenido.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls -ld /tmp
+<span class="o">drwxrwxrwt 18 root root 4096 ... /tmp</span></pre><p class="ex__exp"><code>-d</code> muestra el directorio en sí. La <code>t</code> final es el *sticky bit*.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-dir-perm-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea <code>caja/</code> con un fichero dentro, quítale el permiso <code>x</code> y prueba <code>ls caja</code> y <code>cd caja</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> mkdir caja &amp;&amp; touch caja/a.txt
+<span class="p">$</span> chmod u-x caja
+<span class="p">$</span> ls caja
+<span class="o">ls: cannot access 'caja/a.txt': Permission denied</span>
+<span class="o">a.txt</span>
+<span class="p">$</span> cd caja
+<span class="o">bash: cd: caja: Permission denied</span>
+<span class="p">$</span> chmod u+x caja</pre><p class="ex__exp">En directorios, <code>r</code> = listar nombres, <code>x</code> = entrar y acceder a su contenido.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-dir-perm-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea <code>buzon/</code> donde puedas dejar ficheros pero no ver qué hay dentro.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> mkdir buzon
+<span class="p">$</span> chmod 300 buzon   # -wx
+<span class="p">$</span> touch buzon/carta.txt
+<span class="p">$</span> ls buzon
+<span class="o">ls: cannot open directory 'buzon': Permission denied</span></pre><p class="ex__exp"><code>w</code> + <code>x</code> permite crear ficheros; sin <code>r</code> no se puede listar el contenido.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-root" class="card" data-toc>
+            <h2 class="card__title">4. El usuario root</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion8.html#root"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-root-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra la línea de root en <code>/etc/passwd</code> y su UID.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> grep "^root:" /etc/passwd
+<span class="o">root:x:0:0:root:/root:/bin/bash</span></pre><p class="ex__exp">root siempre tiene UID 0, sin importar su nombre.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-root-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Comprueba si la cuenta root tiene contraseña bloqueada en tu sistema.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo passwd -S root
+<span class="o">root L 11/30/2026 0 99999 7 -1</span></pre><p class="ex__exp"><code>L</code> = bloqueada (habitual en Ubuntu), <code>P</code> = tiene contraseña. En Ubuntu se administra con <code>sudo</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-root-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lista el contenido del directorio personal de root.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls /root
+<span class="o">ls: cannot open directory '/root': Permission denied</span>
+<span class="p">$</span> sudo ls -la /root</pre><p class="ex__exp">El home de root es <code>/root</code>, no <code>/home/root</code>.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-chmod-octal" class="card" data-toc>
+            <h2 class="card__title">5. Modificación de permisos en octal (chmod)</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion8.html#chmod-octal"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-chmod-octal-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Qué permisos representa <code>754</code>? Aplícalo a <code>script.sh</code> y compruébalo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> chmod 754 script.sh
+<span class="p">$</span> ls -l script.sh
+<span class="o">-rwxr-xr-- 1 ruben ruben ... script.sh</span></pre><p class="ex__exp">7 = rwx (4+2+1), 5 = r-x (4+1), 4 = r--.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-chmod-octal-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Haz que <code>notas.txt</code> solo lo pueda leer y escribir su propietario.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> chmod 600 notas.txt
+<span class="p">$</span> ls -l notas.txt
+<span class="o">-rw------- ...</span></pre><p class="ex__exp"><code>600</code> es típico de ficheros privados, como las claves SSH (<code>~/.ssh/id_ed25519</code>).</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-chmod-octal-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Convierte a octal los permisos <code>rw-r-----</code> y <code>rwxr-x--x</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="sh-com"># rw-r----- → 640</span>
+<span class="sh-com"># rwxr-x--x → 751</span></pre><p class="ex__exp">Suma r=4, w=2, x=1 en cada grupo de tres.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-chmod-octal-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra los permisos de <code>/etc/passwd</code> en formato octal.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> stat -c '%a %n' /etc/passwd
+<span class="o">644 /etc/passwd</span></pre><p class="ex__exp"><code>stat -c %a</code> imprime los permisos en octal.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-chmod-octal-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Aplica <code>755</code> a todos los directorios y <code>644</code> a todos los ficheros dentro de <code>web/</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> find web -type d -exec chmod 755 {} +
+<span class="p">$</span> find web -type f -exec chmod 644 {} +</pre><p class="ex__exp"><code>chmod -R 755</code> daría ejecución también a los ficheros; con <code>find</code> se separan.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-chmod-simbolico" class="card" data-toc>
+            <h2 class="card__title">6. Modificación de permisos en notación simbólica</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion8.html#chmod-simbolico"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-chmod-simbolico-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Quita el permiso de escritura al grupo y a otros en <code>notas.txt</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> chmod go-w notas.txt</pre><p class="ex__exp"><code>u</code> propietario, <code>g</code> grupo, <code>o</code> otros, <code>a</code> todos.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-chmod-simbolico-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Da ejecución a todos en <code>script.sh</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> chmod a+x script.sh
+<span class="c"># equivalente: chmod +x script.sh</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-chmod-simbolico-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Fija exactamente los permisos <code>rw-r-----</code> usando notación simbólica.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> chmod u=rw,g=r,o= notas.txt</pre><p class="ex__exp"><code>=</code> asigna exactamente esos permisos y elimina el resto.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-chmod-simbolico-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Da permiso de ejecución a los directorios de <code>web/</code> (recursivamente) pero no a los ficheros, en una sola orden.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> chmod -R a+X web</pre><p class="ex__exp"><code>X</code> mayúscula añade ejecución solo a directorios (o a ficheros que ya fueran ejecutables para alguien).</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-umask" class="card" data-toc>
+            <h2 class="card__title">7. Permisos por defecto: umask</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion8.html#umask"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-umask-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra tu umask en octal y en formato simbólico.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> umask
+<span class="o">0002</span>
+<span class="p">$</span> umask -S
+<span class="o">u=rwx,g=rwx,o=rx</span></pre><p class="ex__exp">Ubuntu y Fedora usan <code>0002</code> para usuarios normales; Arch usa <code>0022</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-umask-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Con umask <code>022</code>, ¿qué permisos tendrán un fichero y un directorio nuevos? Compruébalo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> umask 022
+<span class="p">$</span> touch f &amp;&amp; mkdir d
+<span class="p">$</span> ls -ld f d
+<span class="o">-rw-r--r-- ... f</span>
+<span class="o">drwxr-xr-x ... d</span></pre><p class="ex__exp">Ficheros: 666 − 022 = 644. Directorios: 777 − 022 = 755.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-umask-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Configura una umask que haga que tus ficheros nuevos sean privados (<code>600</code>) y tus directorios <code>700</code>, de forma permanente.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo 'umask 077' &gt;&gt; ~/.bashrc
+<span class="p">$</span> source ~/.bashrc
+<span class="p">$</span> touch privado &amp;&amp; ls -l privado
+<span class="o">-rw------- ...</span></pre><p class="ex__exp">666 − 077 = 600 y 777 − 077 = 700.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-especiales" class="card" data-toc>
+            <h2 class="card__title">8. Permisos especiales: setuid, setgid y sticky bit</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion8.html#especiales"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-especiales-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Observa los permisos de <code>/usr/bin/passwd</code>. ¿Qué significa la <code>s</code>?</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> ls -l /usr/bin/passwd
+<span class="o">-rwsr-xr-x 1 root root ... /usr/bin/passwd</span></pre><p class="ex__exp">Es el bit <strong>setuid</strong>: el programa se ejecuta con los privilegios del propietario (root), por eso puede escribir en <code>/etc/shadow</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-especiales-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea <code>compartida/</code> con el sticky bit para que cada usuario solo pueda borrar sus propios ficheros.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> mkdir compartida
+<span class="p">$</span> chmod 1777 compartida
+<span class="p">$</span> ls -ld compartida
+<span class="o">drwxrwxrwt ... compartida</span></pre><p class="ex__exp">Es el mismo mecanismo que protege <code>/tmp</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-especiales-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Activa setgid en el directorio <code>equipo/</code> para que los ficheros nuevos hereden su grupo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> mkdir equipo
+<span class="p">$</span> chmod g+s equipo
+<span class="p">$</span> ls -ld equipo
+<span class="o">drwxrwsr-x ... equipo</span></pre><p class="ex__exp">Muy usado en carpetas compartidas de un grupo de trabajo.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-especiales-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Busca todos los ejecutables con setuid del sistema.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo find / -perm -4000 -type f 2&gt; /dev/null</pre><p class="ex__exp"><code>-perm -4000</code> = tiene el bit setuid. Revisarlos periódicamente es una práctica de seguridad.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-su" class="card" data-toc>
+            <h2 class="card__title">9. Cambio de identidad: su</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion8.html#su"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-su-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Cambia al usuario root con su entorno completo y vuelve a tu usuario.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> su -
+<span class="o">Password:</span>
+<span class="c"># whoami</span>
+<span class="o">root</span>
+<span class="c"># exit</span></pre><p class="ex__exp">En Ubuntu root no tiene contraseña por defecto: usa <code>sudo -i</code> en su lugar.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-su-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Qué diferencia hay entre <code>su</code> y <code>su -</code>? Compruébalo con <code>pwd</code> y <code>echo $PATH</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> su
+<span class="c"># pwd</span>
+<span class="o">/home/ruben</span>
+<span class="c"># exit</span>
+<span class="p">$</span> su -
+<span class="c"># pwd</span>
+<span class="o">/root</span></pre><p class="ex__exp"><code>su -</code> inicia una shell de login: carga el entorno, PATH y directorio del usuario destino.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-su-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ejecuta un único comando como otro usuario sin abrir una shell interactiva.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> su - otrousuario -c "whoami; pwd"</pre><p class="ex__exp"><code>-c</code> ejecuta el comando y termina.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-sudo" class="card" data-toc>
+            <h2 class="card__title">10. sudo — Ejecutar con privilegios</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion8.html#sudo"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-sudo-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Actualiza la lista de paquetes de tu distribución con sudo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> sudo apt update
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> sudo pacman -Sy
+<span class="c"># Fedora</span>
+<span class="p">$</span> sudo dnf check-update</pre><p class="ex__exp">sudo pide <strong>tu</strong> contraseña, no la de root.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-sudo-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra qué comandos tienes permitido ejecutar con sudo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo -l</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-sudo-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Repite el último comando anteponiendo sudo, sin volver a escribirlo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cat /etc/shadow
+<span class="o">cat: /etc/shadow: Permission denied</span>
+<span class="p">$</span> sudo !!</pre><p class="ex__exp"><code>!!</code> se expande al último comando del historial.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-sudo-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Abre una shell de root con sudo y sal de ella.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo -i
+<span class="c"># whoami</span>
+<span class="o">root</span>
+<span class="c"># exit</span></pre><p class="ex__exp"><code>sudo -i</code> = shell de login de root. Úsalo con moderación.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-sudo-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Dónde se registra el uso de sudo en tu distribución? Muestra las últimas entradas.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> sudo grep sudo /var/log/auth.log | tail
+<span class="c"># Fedora</span>
+<span class="p">$</span> sudo grep sudo /var/log/secure | tail
+<span class="c"># Arch (y cualquiera con systemd)</span>
+<span class="p">$</span> journalctl _COMM=sudo -n 10</pre><p class="ex__exp">Cada uso de sudo queda auditado.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-sudoers" class="card" data-toc>
+            <h2 class="card__title">11. sudoers — Quién puede usar sudo</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion8.html#sudoers"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-sudoers-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Abre el fichero de configuración de sudo de forma segura.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo visudo</pre><p class="ex__exp"><code>visudo</code> comprueba la sintaxis antes de guardar: un error en <code>/etc/sudoers</code> puede dejarte sin sudo.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-sudoers-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Permite al usuario <code>ana</code> reiniciar el sistema sin contraseña, mediante un fichero en <code>sudoers.d</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo visudo -f /etc/sudoers.d/ana
+<span class="c"># contenido:</span>
+<span class="o">ana ALL=(root) NOPASSWD: /usr/bin/systemctl reboot</span></pre><p class="ex__exp">Los ficheros de <code>/etc/sudoers.d/</code> se incluyen automáticamente; usar uno por regla es más ordenado.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-sudoers-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">En Arch Linux, habilita sudo para el grupo <code>wheel</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> su -
+<span class="c"># pacman -S sudo</span>
+<span class="c"># EDITOR=nano visudo</span>
+<span class="c"># descomenta la línea:</span>
+<span class="o">%wheel ALL=(ALL:ALL) ALL</span>
+<span class="c"># usermod -aG wheel ruben</span></pre><p class="ex__exp">En Arch sudo no viene configurado; en Ubuntu el grupo <code>sudo</code> y en Fedora <code>wheel</code> ya están activados.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-gestion" class="card" data-toc>
+            <h2 class="card__title">12. Gestión de usuarios y grupos</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion8.html#gestion"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-gestion-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea el usuario <code>prueba</code> con su directorio personal y asígnale contraseña.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian (interactivo)</span>
+<span class="p">$</span> sudo adduser prueba
+<span class="c"># Arch / Fedora</span>
+<span class="p">$</span> sudo useradd -m -s /bin/bash prueba
+<span class="p">$</span> sudo passwd prueba</pre><p class="ex__exp"><code>useradd</code> sin <code>-m</code> no crea el home en Arch.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-gestion-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea el grupo <code>desarrollo</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo groupadd desarrollo
+<span class="c"># Ubuntu también: sudo addgroup desarrollo</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-gestion-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Añade <code>prueba</code> al grupo <code>desarrollo</code> sin quitarle sus otros grupos y compruébalo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo usermod -aG desarrollo prueba
+<span class="p">$</span> id prueba</pre><p class="ex__exp">Sin <code>-a</code>, <code>-G</code> reemplaza <strong>todos</strong> los grupos secundarios. Error muy común.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-gestion-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Bloquea la cuenta <code>prueba</code> temporalmente y desbloquéala después.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo usermod -L prueba
+<span class="p">$</span> sudo passwd -S prueba
+<span class="p">$</span> sudo usermod -U prueba</pre><p class="ex__exp"><code>-L</code> bloquea la contraseña; <code>-U</code> la desbloquea.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-gestion-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Elimina el usuario <code>prueba</code> junto con su directorio personal y el grupo <code>desarrollo</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> sudo deluser --remove-home prueba
+<span class="c"># Arch / Fedora</span>
+<span class="p">$</span> sudo userdel -r prueba
+<span class="p">$</span> sudo groupdel desarrollo</pre></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-chown" class="card" data-toc>
+            <h2 class="card__title">13. Cambio de propietario: chown y chgrp</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion8.html#chown"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-chown-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea <code>/tmp/informe.txt</code> como root y cámbiale el propietario a tu usuario.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo touch /tmp/informe.txt
+<span class="p">$</span> sudo chown $USER /tmp/informe.txt
+<span class="p">$</span> ls -l /tmp/informe.txt</pre><p class="ex__exp">Solo root puede cambiar el propietario de un fichero.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-chown-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Cambia a la vez propietario y grupo de <code>informe.txt</code> a <code>ruben:desarrollo</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo chown ruben:desarrollo /tmp/informe.txt</pre><p class="ex__exp">Formato <code>usuario:grupo</code>. Con <code>:grupo</code> solo se cambia el grupo.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-chown-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Cambia solo el grupo de la carpeta <code>equipo/</code> y de todo su contenido.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo chgrp -R desarrollo equipo</pre><p class="ex__exp"><code>chgrp grupo</code> equivale a <code>chown :grupo</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-chown-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Prepara una carpeta compartida <code>/srv/proyecto</code> para el grupo <code>desarrollo</code>: grupo propietario, escritura para el grupo, herencia del grupo y nadie más dentro.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo mkdir -p /srv/proyecto
+<span class="p">$</span> sudo chown root:desarrollo /srv/proyecto
+<span class="p">$</span> sudo chmod 2770 /srv/proyecto
+<span class="p">$</span> ls -ld /srv/proyecto
+<span class="o">drwxrws--- ... /srv/proyecto</span></pre><p class="ex__exp"><code>2</code> = setgid (herencia del grupo), <code>770</code> = todo para propietario y grupo, nada para otros.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-retos" class="card" data-toc>
+            <h2 class="card__title">14. Retos de la sección</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion8.html#cheatsheet"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-retos-1" data-level="2">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea los usuarios <code>u1</code> y <code>u2</code> en el grupo <code>lab</code>, y una carpeta <code>/srv/lab</code> donde ambos escriban pero cada uno solo pueda borrar lo suyo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo groupadd lab
+<span class="p">$</span> sudo useradd -m -G lab u1 &amp;&amp; sudo useradd -m -G lab u2
+<span class="p">$</span> sudo mkdir /srv/lab &amp;&amp; sudo chown root:lab /srv/lab
+<span class="p">$</span> sudo chmod 3770 /srv/lab</pre><p class="ex__exp"><code>3</code> = setgid (2) + sticky (1).</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-2" data-level="3">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Encuentra en tu home los ficheros que pueden escribir <strong>otros</strong> usuarios (permiso <code>w</code> para otros) y corrígelos.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> find ~ -perm -o=w -type f
+<span class="p">$</span> find ~ -perm -o=w -type f -exec chmod o-w {} +</pre><p class="ex__exp">Ficheros escribibles por cualquiera son un riesgo de seguridad.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Encuentra los ficheros del sistema que no pertenecen a ningún usuario existente (huérfanos tras borrar cuentas).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> sudo find / -nouser -o -nogroup 2&gt; /dev/null</pre><p class="ex__exp">Ocurre al borrar usuarios con <code>userdel</code> sin <code>-r</code>.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-cuestionario" class="card" data-toc>
+            <h2 class="card__title">15. Cuestionario de la sección</h2>
+            <p>Elige una respuesta en cada pregunta: verás al instante si es correcta y por qué. Tus respuestas se guardan en este navegador.</p>
+            <div class="ex-toolbar">
+                <div class="quiz-score" data-quiz-score></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-quiz-reset><i class="fas fa-rotate-left" aria-hidden="true"></i><span class="btn__label">Reintentar</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion8.html"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="quiz" data-quiz>
+                <li class="quiz__q" data-quiz-id="q1" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">01</span> ¿Qué permisos representa el octal <code>750</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>rwxr--r--</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>rwxr-x---</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>rwxrwx---</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>rw-r-x---</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>7 = rwx, 5 = r-x, 0 = ---.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q2" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">02</span> ¿Dónde se guardan los hashes de las contraseñas?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>/etc/sudoers</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>/etc/passwd</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>/etc/shadow</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>/etc/group</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q3" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">03</span> ¿Cuál es el grupo de administradores que puede usar sudo por defecto en Fedora y Arch?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>wheel</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>admin</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>root</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>sudo</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>En Ubuntu/Debian es el grupo <code>sudo</code>.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q4" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">04</span> ¿Qué hace <code>usermod -aG docker ana</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Añade a ana al grupo docker conservando sus grupos</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Sustituye todos los grupos de ana por docker</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Crea el grupo docker</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Borra a ana del grupo docker</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Sin <code>-a</code>, <code>-G</code> reemplaza los grupos secundarios.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q5" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">05</span> Con <code>umask 022</code>, ¿qué permisos tiene un fichero nuevo?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>666</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>644</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>755</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>600</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>666 − 022 = 644.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q6" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">06</span> ¿Qué hace el sticky bit en un directorio como <code>/tmp</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Solo el propietario de un fichero puede borrarlo</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Impide crear ficheros</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Hace que todos los ficheros sean de root</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Ejecuta los ficheros como root</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q7" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">07</span> ¿Qué permiso necesitas en un directorio para entrar en él con <code>cd</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>x</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>w</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>s</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>r</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>r</code> permite listar nombres; <code>x</code> permite acceder.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q8" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">08</span> ¿Con qué comando se edita <code>/etc/sudoers</code> de forma segura?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>chmod sudoers</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>sudoedit -r</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>nano /etc/sudoers</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>sudo visudo</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden><code>visudo</code> valida la sintaxis antes de guardar.</p>
+                </li>
+            </ol>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para la navegación y para guardar tu progreso.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/services/sound.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/exercises.js"></script>
+    <script defer src="../assets/js/data/search-index.js"></script>
+    <script defer src="../assets/js/components/search.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

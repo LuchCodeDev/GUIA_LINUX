@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicios · Sección 12 · El Entorno en Linux — Linux Core Engine</title>
+    <meta name="description" content="Ejercicios con solución de la sección 12: El Entorno en Linux.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion12" data-mode="ejercicios" data-root="../">
+
+    <!-- Ejercicios generados: un tema por tarjeta. Las soluciones van en <details>. -->
+    <main id="content" class="content">
+        <section id="ej-variables" class="card" data-toc>
+            <h2 class="card__title">1. Variables de entorno</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion12.html#variables"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-variables-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra todas las variables de entorno y luego solo <code>HOME</code>, <code>USER</code> y <code>SHELL</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> printenv
+<span class="p">$</span> printenv HOME USER SHELL</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-variables-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra el idioma configurado de tu sesión.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo $LANG
+<span class="o">es_ES.UTF-8</span></pre><p class="ex__exp"><code>LANG</code> y las variables <code>LC_*</code> controlan idioma, formato de fecha y moneda.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-variables-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Por qué <code>set</code> muestra muchas más líneas que <code>printenv</code>?</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> printenv | wc -l
+<span class="p">$</span> set | wc -l</pre><p class="ex__exp"><code>set</code> incluye las variables <strong>locales</strong> de la shell y sus funciones; <code>printenv</code> solo las exportadas.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-variables-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Ejecuta <code>date</code> en inglés solo para esa orden, sin cambiar tu sesión.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> LANG=C date
+<span class="p">$</span> echo $LANG
+<span class="o">es_ES.UTF-8</span></pre><p class="ex__exp"><code>VAR=valor comando</code> define la variable solo para ese comando.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-path" class="card" data-toc>
+            <h2 class="card__title">2. La variable PATH</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion12.html#path"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-path-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Muestra tu PATH, un directorio por línea.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo $PATH | tr ':' '\n'</pre><p class="ex__exp"><code>tr</code> cambia los <code>:</code> por saltos de línea.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-path-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea el script <code>hola</code> en <code>~/bin</code>, añade esa carpeta al PATH y ejecútalo desde cualquier lugar.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> mkdir -p ~/bin
+<span class="p">$</span> printf '#!/bin/bash\necho Hola\n' &gt; ~/bin/hola
+<span class="p">$</span> chmod +x ~/bin/hola
+<span class="p">$</span> export PATH="$HOME/bin:$PATH"
+<span class="p">$</span> cd / &amp;&amp; hola
+<span class="o">Hola</span></pre><p class="ex__exp">En Ubuntu <code>~/.profile</code> añade <code>~/bin</code> al PATH automáticamente si existe.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-path-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Vacía el PATH temporalmente y prueba <code>ls</code>. ¿Qué ocurre? ¿Cómo lo ejecutarías igualmente?</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> bash
+<span class="p">$</span> PATH=
+<span class="p">$</span> ls
+<span class="o">bash: ls: No such file or directory</span>
+<span class="p">$</span> /usr/bin/ls
+<span class="p">$</span> exit</pre><p class="ex__exp">Sin PATH solo funcionan los comandos internos y las rutas completas. Hazlo en una subshell para no perder la sesión.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-path-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Haz que tu PATH incluya <code>~/.local/bin</code> de forma permanente, sin duplicarlo si ya existe.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cat &gt;&gt; ~/.bashrc &lt;&lt; 'EOF'
+<span class="o">case ":$PATH:" in</span>
+<span class="o">  *":$HOME/.local/bin:"*) ;;</span>
+<span class="o">  *) export PATH="$HOME/.local/bin:$PATH" ;;</span>
+<span class="o">esac</span>
+<span class="o">EOF</span>
+<span class="p">$</span> source ~/.bashrc</pre><p class="ex__exp"><code>~/.local/bin</code> es donde instalan ejecutables herramientas como <code>pip --user</code> o <code>pipx</code>.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-export" class="card" data-toc>
+            <h2 class="card__title">3. Crear variables: export</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion12.html#export"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-export-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea la variable <code>CURSO</code> con el valor <code>linux</code> y muéstrala.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> CURSO=linux
+<span class="p">$</span> echo $CURSO
+<span class="o">linux</span></pre><p class="ex__exp">Sin espacios alrededor de <code>=</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-export-2" data-level="1">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Qué pasa si escribes <code>CURSO = linux</code> (con espacios)?</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> CURSO = linux
+<span class="o">CURSO: command not found</span></pre><p class="ex__exp">La shell interpreta <code>CURSO</code> como un comando con los argumentos <code>=</code> y <code>linux</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-export-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Demuestra que una variable sin <code>export</code> no llega a un proceso hijo, y con <code>export</code> sí.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> VAR1=hola
+<span class="p">$</span> bash -c 'echo "VAR1=$VAR1"'
+<span class="o">VAR1=</span>
+<span class="p">$</span> export VAR1
+<span class="p">$</span> bash -c 'echo "VAR1=$VAR1"'
+<span class="o">VAR1=hola</span></pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-export-4" data-level="2">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Define <code>EDITOR=nano</code> para que lo usen otros programas y pruébalo con <code>crontab -e</code> o <code>sudoedit</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> export EDITOR=nano
+<span class="p">$</span> crontab -e</pre><p class="ex__exp">Muchos programas consultan <code>EDITOR</code> o <code>VISUAL</code> para abrir un editor.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-export-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Elimina la variable <code>CURSO</code> y comprueba que ya no existe (ni vacía ni definida).</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> unset CURSO
+<span class="p">$</span> [ -z "${CURSO+x}" ] &amp;&amp; echo "no definida"
+<span class="o">no definida</span></pre><p class="ex__exp"><code>${VAR+x}</code> vale <code>x</code> solo si la variable está definida, aunque esté vacía.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-persistir" class="card" data-toc>
+            <h2 class="card__title">4. Hacerlo permanente: ficheros de configuración</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion12.html#persistir"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-persistir-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Añade un alias y una variable permanentes a tu <code>~/.bashrc</code> y recárgalo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo "alias cls='clear'" &gt;&gt; ~/.bashrc
+<span class="p">$</span> echo 'export CURSO=linux' &gt;&gt; ~/.bashrc
+<span class="p">$</span> source ~/.bashrc</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-persistir-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">¿Estás en una shell de login o no? Compruébalo.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> shopt -q login_shell &amp;&amp; echo login || echo "no login"
+<span class="p">$</span> echo $0
+<span class="o">-bash   # el guion indica shell de login</span></pre><p class="ex__exp">Las terminales gráficas normalmente no son de login; SSH y las tty sí.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-persistir-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Define una variable global para <strong>todos</strong> los usuarios.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo 'EMPRESA="Mi Empresa"' | sudo tee -a /etc/environment
+<span class="c"># cierra sesión y vuelve a entrar</span>
+<span class="p">$</span> echo $EMPRESA</pre><p class="ex__exp"><code>/etc/environment</code> no es un script: solo admite líneas <code>VAR=valor</code>, sin <code>export</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-persistir-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea un script en <code>/etc/profile.d/</code> que muestre un saludo a cada usuario al iniciar sesión.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo 'echo "Bienvenido, $USER"' | sudo tee /etc/profile.d/saludo.sh
+<span class="p">$</span> su - $USER</pre><p class="ex__exp">Los scripts de <code>/etc/profile.d/</code> se ejecutan en las shells de login (desde <code>/etc/profile</code>).</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-persistir-5" data-level="3">
+            <header class="ex__head"><span class="ex__num">05</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Personaliza tu prompt para que muestre <code>usuario@equipo:ruta$</code> en verde, de forma permanente.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo 'PS1="\[\e[32m\]\u@\h:\w\$\[\e[0m\] "' &gt;&gt; ~/.bashrc
+<span class="p">$</span> source ~/.bashrc</pre><p class="ex__exp"><code>\u</code> usuario, <code>\h</code> equipo, <code>\w</code> ruta. Los <code>\[ \]</code> envuelven los códigos de color.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-zsh" class="card" data-toc>
+            <h2 class="card__title">5. Cambiar de shell: zsh</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion12.html#zsh"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-zsh-1" data-level="1">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--green">Básico</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Instala zsh en tu distribución.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="c"># Ubuntu / Debian</span>
+<span class="p">$</span> sudo apt install zsh
+<span class="c"># Arch Linux</span>
+<span class="p">$</span> sudo pacman -S zsh
+<span class="c"># Fedora</span>
+<span class="p">$</span> sudo dnf install zsh</pre></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-zsh-2" data-level="2">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Prueba zsh sin cambiar tu shell por defecto y vuelve a bash.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> zsh
+<span class="o">% echo $0</span>
+<span class="o">zsh</span>
+<span class="o">% exit</span></pre><p class="ex__exp">La primera vez se abre un asistente para crear <code>~/.zshrc</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-zsh-3" data-level="2">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Establece zsh como shell por defecto y comprueba el cambio en <code>/etc/passwd</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> chsh -s $(which zsh)
+<span class="p">$</span> grep "^$USER:" /etc/passwd
+<span class="o">ruben:x:1000:1000::/home/ruben:/usr/bin/zsh</span></pre><p class="ex__exp">El cambio se aplica en el siguiente inicio de sesión. En Fedora <code>chsh</code> viene en <code>util-linux-user</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-zsh-4" data-level="3">
+            <header class="ex__head"><span class="ex__num">04</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Vuelve a bash como shell por defecto.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> chsh -s /bin/bash</pre></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-retos" class="card" data-toc>
+            <h2 class="card__title">6. Retos de la sección</h2>
+            <div class="ex-toolbar">
+                <div class="ex-progress" data-ex-progress></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-ex-toggle-all><i class="fas fa-eye" aria-hidden="true"></i><span class="btn__label">Ver todas las soluciones</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion12.html#cheatsheet"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="ex-list">
+        <li class="ex" data-ex-id="ej-retos-1" data-level="2">
+            <header class="ex__head"><span class="ex__num">01</span><span class="badge badge--amber">Intermedio</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Crea una función <code>mkcd</code> que cree una carpeta y entre en ella, y hazla permanente.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> cat &gt;&gt; ~/.bashrc &lt;&lt; 'EOF'
+<span class="o">mkcd() { mkdir -p "$1" &amp;&amp; cd "$1"; }</span>
+<span class="o">EOF</span>
+<span class="p">$</span> source ~/.bashrc
+<span class="p">$</span> mkcd ~/nuevo/proyecto</pre><p class="ex__exp">Un alias no puede usar argumentos en medio; una función sí.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-2" data-level="3">
+            <header class="ex__head"><span class="ex__num">02</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Descubre en qué orden lee bash <code>~/.profile</code> (o <code>~/.bash_profile</code>) y <code>~/.bashrc</code> al iniciar una shell de login.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> echo 'echo "leyendo .bashrc"' &gt;&gt; ~/.bashrc
+<span class="p">$</span> echo 'echo "leyendo perfil"' &gt;&gt; ~/.profile
+<span class="p">$</span> bash -l
+<span class="o">leyendo .bashrc</span>
+<span class="o">leyendo perfil</span>
+<span class="p">$</span> exit
+<span class="c"># después borra esas líneas de prueba</span></pre><p class="ex__exp">En Ubuntu <code>~/.profile</code> carga <code>~/.bashrc</code> al principio, por eso aparece antes. En Arch y Fedora el fichero es <code>~/.bash_profile</code>.</p></div></details>
+        </li>
+        <li class="ex" data-ex-id="ej-retos-3" data-level="3">
+            <header class="ex__head"><span class="ex__num">03</span><span class="badge badge--red">Avanzado</span><label class="ex__done"><input type="checkbox" data-ex-done> Hecho</label></header>
+            <p class="ex__q">Lanza un programa con un entorno completamente limpio, solo con <code>PATH</code> y <code>HOME</code>.</p>
+            <details class="ex__sol"><summary>Ver solución</summary><div class="ex__body"><pre class="ex__code"><span class="p">$</span> env -i PATH=/usr/bin:/bin HOME=$HOME bash --noprofile --norc -c printenv</pre><p class="ex__exp"><code>env -i</code> vacía el entorno. Útil para depurar programas que dependen de variables.</p></div></details>
+        </li>
+            </ol>
+        </section>
+
+        <section id="ej-cuestionario" class="card" data-toc>
+            <h2 class="card__title">7. Cuestionario de la sección</h2>
+            <p>Elige una respuesta en cada pregunta: verás al instante si es correcta y por qué. Tus respuestas se guardan en este navegador.</p>
+            <div class="ex-toolbar">
+                <div class="quiz-score" data-quiz-score></div>
+                <div class="ex-toolbar__actions">
+                    <button class="btn btn--ghost" type="button" data-quiz-reset><i class="fas fa-rotate-left" aria-hidden="true"></i><span class="btn__label">Reintentar</span></button>
+                    <a class="btn btn--ghost" href="../secciones/seccion12.html"><i class="fas fa-book-open" aria-hidden="true"></i><span class="btn__label">Repasar teoría</span></a>
+                </div>
+            </div>
+            <ol class="quiz" data-quiz>
+                <li class="quiz__q" data-quiz-id="q1" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">01</span> ¿Qué hace <code>export VAR=valor</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>La muestra en pantalla</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>La guarda para siempre</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Borra la variable</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Crea la variable y la hereda a los procesos hijo</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>Para que sea permanente se escribe en <code>~/.bashrc</code>.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q2" data-ok="1">
+                    <p class="quiz__text"><span class="ex__num">02</span> ¿Qué ocurre al escribir <code>CURSO = linux</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Se crea la variable</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Error: bash interpreta <code>CURSO</code> como un comando</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Se crea una constante</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Se exporta la variable</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>No puede haber espacios alrededor de <code>=</code>.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q3" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">03</span> ¿Para qué sirve la variable <code>PATH</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Es la ruta del log</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Guarda el directorio actual</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Indica el directorio personal</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Lista los directorios donde se buscan los comandos</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q4" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">04</span> ¿Qué hace <code>source ~/.bashrc</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Recarga el fichero en la shell actual</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Abre el fichero en un editor</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Borra la configuración</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Crea una copia</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q5" data-ok="0">
+                    <p class="quiz__text"><span class="ex__num">05</span> ¿Qué fichero define variables globales para todos los usuarios en formato <code>VAR=valor</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>/etc/environment</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>~/.profile</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>/etc/passwd</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>~/.bashrc</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q6" data-ok="2">
+                    <p class="quiz__text"><span class="ex__num">06</span> ¿Qué comando cambia tu shell por defecto?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>chown</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>shell -s</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>chsh</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>chmod</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden>En Fedora <code>chsh</code> viene en el paquete <code>util-linux-user</code>.</p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q7" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">07</span> ¿Qué muestra <code>set</code> que no muestra <code>printenv</code>?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span>Solo variables de root</span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span>Los alias</span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span>Nada</span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span>Las variables locales y funciones de la shell</span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+                <li class="quiz__q" data-quiz-id="q8" data-ok="3">
+                    <p class="quiz__text"><span class="ex__num">08</span> ¿Qué fichero de usuario usa Arch/Fedora en lugar del <code>~/.profile</code> de Ubuntu para shells de login?</p>
+                    <div class="quiz__opts">
+                        <button class="quiz__opt" type="button" data-i="0"><span class="quiz__letter">A</span><span><code>~/.inputrc</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="1"><span class="quiz__letter">B</span><span><code>~/.bash_login</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="2"><span class="quiz__letter">C</span><span><code>~/.zshrc</code></span></button>
+                        <button class="quiz__opt" type="button" data-i="3"><span class="quiz__letter">D</span><span><code>~/.bash_profile</code></span></button>
+                    </div>
+                    <p class="quiz__exp" hidden></p>
+                </li>
+            </ol>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para la navegación y para guardar tu progreso.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/services/sound.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/exercises.js"></script>
+    <script defer src="../assets/js/data/search-index.js"></script>
+    <script defer src="../assets/js/components/search.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>

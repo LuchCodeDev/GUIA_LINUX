@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sección 17 · Shell Script: Control de Flujo — Linux Core Engine</title>
+    <meta name="description" content="if, test y sus expresiones, [[ ]], AND/OR/NOT, exit, bucles for, while y until, break y continue, case y el código del proyecto final.">
+    <script src="../assets/js/theme-boot.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="seccion17" data-root="../">
+
+    <main id="content" class="content">
+        <section id="if" class="card" data-toc>
+            <h2 class="card__title">1. Sentencia if</h2>
+            <p><code>if</code> ejecuta un bloque solo si una orden <strong>termina con éxito</strong> (código de salida <code>0</code>). En bash, <code>if</code> no evalúa «verdadero/falso» como otros lenguajes: evalúa el <strong>código de salida</strong> de un comando.</p>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> if_sentencia.sh</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+
+test_fun () {
+    <span class="sh-kw">return</span> 0          <span class="sh-com"># 0 = éxito = "verdadero"</span>
+}
+
+<span class="sh-kw">if</span> test_fun; <span class="sh-kw">then</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"Código que se ejecuta cuando la condición es true"</span>
+<span class="sh-kw">else</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"Código que se ejecuta cuando la condición es false"</span>
+<span class="sh-kw">fi</span>
+
+variable1=10
+
+<span class="sh-kw">if</span> [ <span class="sh-var">$variable1</span> -le 5 ]; <span class="sh-kw">then</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"variable1 es menor o igual que 5"</span>
+<span class="sh-kw">elif</span> [ <span class="sh-var">$variable1</span> -le 10 ]; <span class="sh-kw">then</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"variable1 está entre 6 y 10"</span>
+<span class="sh-kw">else</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"variable1 es mayor que 10"</span>
+<span class="sh-kw">fi</span></code></pre>
+            </figure>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">true, false y $? — Códigos de salida</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>true</code> siempre termina con <code>0</code> y <code>false</code> con <code>1</code>. <code>$?</code> guarda el código de la última orden; en una función se fija con <code>return N</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>if orden; then …; elif orden; then …; else …; fi</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Tomar decisiones según el resultado de un comando.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ true; echo $?<br>
+                                    $ false; echo $?<br>
+                                    $ if true; then echo "verdadero"; else echo "falso"; fi<br>
+                                    $ if grep -q root /etc/passwd; then echo "existe"; fi<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ true; echo $?<br>
+                                    $ false; echo $?<br>
+                                    $ if true; then echo "verdadero"; else echo "falso"; fi<br>
+                                    $ if grep -q root /etc/passwd; then echo "existe"; fi<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ true; echo $?<br>
+                                    $ false; echo $?<br>
+                                    $ if true; then echo "verdadero"; else echo "falso"; fi<br>
+                                    $ if grep -q root /etc/passwd; then echo "existe"; fi<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s17-true-false" data-title="tty // true-false" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="test" class="card" data-toc>
+            <h2 class="card__title">2. Sentencia if: comando test</h2>
+            <p>Para comparar valores se usa el comando <strong>test</strong>, que tiene una forma abreviada: los corchetes <code>[ … ]</code>. <code>[</code> es un comando de verdad (existe <code>/usr/bin/[</code>), por eso <strong>los espacios son obligatorios</strong>: <code>[ $a -lt 5 ]</code>.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">test / [ ] — Evaluar expresiones</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>test expresión</code> y <code>[ expresión ]</code> son equivalentes. Devuelven 0 si la expresión es verdadera y 1 si es falsa.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>test EXPR  |  [ EXPR ]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Comprobar números, textos y ficheros dentro de un <code>if</code>.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ls -la /usr/bin/test /usr/bin/[<br>
+                                    $ test 4 -lt 10; echo $?<br>
+                                    $ [ 4 -lt 10 ]; echo $?<br>
+                                    $ [ "texto" = "texto" ]; echo $?<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ ls -la /usr/bin/test /usr/bin/[<br>
+                                    $ test 4 -lt 10; echo $?<br>
+                                    $ [ 4 -lt 10 ]; echo $?<br>
+                                    $ [ "texto" = "texto" ]; echo $?<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ls -la /usr/bin/test /usr/bin/[<br>
+                                    $ test 4 -lt 10; echo $?<br>
+                                    $ [ 4 -lt 10 ]; echo $?<br>
+                                    $ [ "texto" = "texto" ]; echo $?<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s17-test-cmd" data-title="tty // test-cmd" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="red"><strong>Errores típicos:</strong> <code>[$a -lt 5]</code> (sin espacios) da error: *command not found*. Y entrecomilla las variables: <code>[ "$a" = "hola" ]</code>; si <code>$a</code> está vacía, sin comillas el test se rompe.</div>
+        </section>
+
+        <section id="expresiones-test" class="card" data-toc>
+            <h2 class="card__title">3. Expresiones para el comando test</h2>
+            <h3 class="subhead">Números</h3>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper"><tr><th>Expresión</th><th>Verdadero si…</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-blue"><code>a -eq b</code></td><td>a es igual a b</td></tr>
+                    <tr><td class="u-bold t-blue"><code>a -ne b</code></td><td>a es distinto de b</td></tr>
+                    <tr><td class="u-bold t-blue"><code>a -lt b</code> / <code>a -le b</code></td><td>a menor que b / menor o igual</td></tr>
+                    <tr><td class="u-bold t-blue"><code>a -gt b</code> / <code>a -ge b</code></td><td>a mayor que b / mayor o igual</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <h3 class="subhead">Cadenas de texto</h3>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper"><tr><th>Expresión</th><th>Verdadero si…</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-green"><code>s1 = s2</code></td><td>las cadenas son iguales</td></tr>
+                    <tr><td class="u-bold t-green"><code>s1 != s2</code></td><td>las cadenas son distintas</td></tr>
+                    <tr><td class="u-bold t-green"><code>-z s</code></td><td>la cadena está vacía</td></tr>
+                    <tr><td class="u-bold t-green"><code>-n s</code></td><td>la cadena no está vacía</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <h3 class="subhead">Ficheros</h3>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper"><tr><th>Expresión</th><th>Verdadero si…</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-amber"><code>-e f</code></td><td>el fichero existe</td></tr>
+                    <tr><td class="u-bold t-amber"><code>-f f</code></td><td>existe y es un fichero regular</td></tr>
+                    <tr><td class="u-bold t-amber"><code>-d f</code></td><td>existe y es un directorio</td></tr>
+                    <tr><td class="u-bold t-amber"><code>-r f</code> / <code>-w f</code> / <code>-x f</code></td><td>se puede leer / escribir / ejecutar</td></tr>
+                    <tr><td class="u-bold t-amber"><code>-s f</code></td><td>existe y no está vacío</td></tr>
+                    <tr><td class="u-bold t-amber"><code>f1 -nt f2</code></td><td>f1 es más nuevo que f2</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">Ejemplos de expresiones</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Consulta la lista completa en <code>man test</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>[ -f /etc/passwd ] &amp;&amp; echo "existe"</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Validar entradas y ficheros antes de usarlos.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ [ -d /etc ] &amp;&amp; echo "es directorio"<br>
+                                    $ [ -z "$VACIA" ] &amp;&amp; echo "vacía"<br>
+                                    $ [ 5 -ge 5 ] &amp;&amp; echo "mayor o igual"<br>
+                                    $ man test<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ [ -d /etc ] &amp;&amp; echo "es directorio"<br>
+                                    $ [ -z "$VACIA" ] &amp;&amp; echo "vacía"<br>
+                                    $ [ 5 -ge 5 ] &amp;&amp; echo "mayor o igual"<br>
+                                    $ man test<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ [ -d /etc ] &amp;&amp; echo "es directorio"<br>
+                                    $ [ -z "$VACIA" ] &amp;&amp; echo "vacía"<br>
+                                    $ [ 5 -ge 5 ] &amp;&amp; echo "mayor o igual"<br>
+                                    $ man test<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s17-test-files" data-title="tty // test-files" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="if-avanzado" class="card" data-toc>
+            <h2 class="card__title">4. Sentencia if: condiciones avanzadas</h2>
+            <p>Bash ofrece <code>[[ … ]]</code>, una versión mejorada de <code>[ ]</code>: no parte las variables por espacios (las comillas son opcionales), admite <code>&amp;&amp;</code> y <code>||</code> dentro, comparación con comodines (<code>==</code>) y <strong>expresiones regulares</strong> con <code>=~</code>.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">[[ ]] — Test extendido de bash</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>[[ $f =~ 1$ ]]</code> es verdadero si <code>$f</code> termina en 1 (regex). <code>[[ $f == *.txt ]]</code> usa comodines. Para aritmética también existe <code>(( … ))</code>: <code>(( a &lt; 10 ))</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>[[ EXPR ]]  |  (( EXPR ARITMÉTICA ))</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Condiciones más legibles y potentes en scripts de bash.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ [[ "fichero1" =~ 1$ ]]; echo $?<br>
+                                    $ [[ "fichero2" =~ 1$ ]]; echo $?<br>
+                                    $ [[ "foto.png" == *.png ]] &amp;&amp; echo "imagen"<br>
+                                    $ (( 4 &lt; 10 )) &amp;&amp; echo "menor"<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ [[ "fichero1" =~ 1$ ]]; echo $?<br>
+                                    $ [[ "fichero2" =~ 1$ ]]; echo $?<br>
+                                    $ [[ "foto.png" == *.png ]] &amp;&amp; echo "imagen"<br>
+                                    $ (( 4 &lt; 10 )) &amp;&amp; echo "menor"<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ [[ "fichero1" =~ 1$ ]]; echo $?<br>
+                                    $ [[ "fichero2" =~ 1$ ]]; echo $?<br>
+                                    $ [[ "foto.png" == *.png ]] &amp;&amp; echo "imagen"<br>
+                                    $ (( 4 &lt; 10 )) &amp;&amp; echo "menor"<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s17-dobles" data-title="tty // dobles" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="amber"><strong>Distros:</strong> <code>[[ ]]</code> y <code>(( ))</code> son de bash: no funcionan en <code>sh</code> de Ubuntu (dash). Si tu script los usa, el shebang debe ser <code>#!/bin/bash</code>.</div>
+            <p><strong>Aplicándolo al proyecto:</strong> si ya existe un <code>salida_nmap.raw</code> de hace menos de 30 minutos, no volvemos a escanear. <code>find fichero -mmin -30</code> imprime el nombre solo si se modificó en los últimos 30 minutos.</p>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> nmap-parser.sh (fragmento)</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-kw">if</span> [ -n <span class="sh-str">"<span class="sh-var">$(</span>find salida_nmap.raw -mmin -30 2&gt; /dev/null)"</span> ]; <span class="sh-kw">then</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"El fichero existe y tiene menos de 30 minutos."</span>
+<span class="sh-kw">else</span>
+    nmap_exec <span class="sh-str">"192.168.1.0/24"</span> <span class="sh-str">"salida_nmap.raw"</span>
+<span class="sh-kw">fi</span></code></pre>
+            </figure>
+        </section>
+
+        <section id="and-or-not" class="card" data-toc>
+            <h2 class="card__title">5. Combinando expresiones: AND, OR y NOT</h2>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper"><tr><th>Operador</th><th>Dentro de [ ]</th><th>Dentro de [[ ]]</th><th>Significado</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-violet">AND</td><td><code>-a</code></td><td><code>&amp;&amp;</code></td><td>ambas condiciones</td></tr>
+                    <tr><td class="u-bold t-violet">OR</td><td><code>-o</code></td><td><code>||</code></td><td>al menos una</td></tr>
+                    <tr><td class="u-bold t-violet">NOT</td><td><code>!</code></td><td><code>!</code></td><td>niega la condición</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">Combinar condiciones</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>También se pueden unir varios <code>[ ]</code> con <code>&amp;&amp;</code> y <code>||</code> de la shell: <code>[ $a -lt 10 ] &amp;&amp; [ "$b" = "x" ]</code>, la forma más recomendada y portable.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>[ A -a B ]  |  [[ A &amp;&amp; B ]]  |  [ A ] &amp;&amp; [ B ]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Expresar reglas como «entre 1 y 10» o «si no existe».</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ [ 4 -lt 10 -a "texto" = "texto" ]; echo $?<br>
+                                    $ [ 4 -lt 1 -o "texto" = "texto" ]; echo $?<br>
+                                    $ [ ! 4 -lt 10 ]; echo $?<br>
+                                    $ [[ 4 -lt 1 || "texto" = "texto2" ]]; echo $?<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ [ 4 -lt 10 -a "texto" = "texto" ]; echo $?<br>
+                                    $ [ 4 -lt 1 -o "texto" = "texto" ]; echo $?<br>
+                                    $ [ ! 4 -lt 10 ]; echo $?<br>
+                                    $ [[ 4 -lt 1 || "texto" = "texto2" ]]; echo $?<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ [ 4 -lt 10 -a "texto" = "texto" ]; echo $?<br>
+                                    $ [ 4 -lt 1 -o "texto" = "texto" ]; echo $?<br>
+                                    $ [ ! 4 -lt 10 ]; echo $?<br>
+                                    $ [[ 4 -lt 1 || "texto" = "texto2" ]]; echo $?<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s17-and-or" data-title="tty // and-or" data-cwd="~"></div>
+            </article>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> if_sentencia2.sh</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+<span class="sh-kw">if</span> [[ 4 -lt 10 &amp;&amp; <span class="sh-str">"texto"</span> = <span class="sh-str">"texto2"</span> ]]; <span class="sh-kw">then</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"Código si es verdadero"</span>
+<span class="sh-kw">else</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"Código si es falso"</span>
+<span class="sh-kw">fi</span></code></pre>
+            </figure>
+        </section>
+
+        <section id="exit" class="card" data-toc>
+            <h2 class="card__title">6. Comando exit</h2>
+            <p><code>exit N</code> termina <strong>todo el script</strong> con el código de salida <code>N</code> (0 = éxito, otro valor = error). <code>return</code> solo sale de la función. Quien ejecutó el script puede consultar el resultado con <code>$?</code>.</p>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> exit_test.sh</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+<span class="sh-kw">if</span> [ ! -r /etc/passwd ]; <span class="sh-kw">then</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"[ERROR] No se puede leer /etc/passwd"</span> &gt;&amp;2
+    <span class="sh-kw">exit</span> 1
+<span class="sh-kw">fi</span>
+<span class="sh-fn">echo</span> <span class="sh-str">"[OK] Fichero legible"</span>
+<span class="sh-kw">exit</span> 0</code></pre>
+            </figure>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">exit N — Terminar el script</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Los mensajes de error se envían a stderr con <code>&gt;&amp;2</code>. Usa códigos distintos para errores distintos.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>exit 0 | exit 1</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Detener el script si falta un requisito y avisar a quien lo llama.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ./exit_test.sh; echo "Código: $?"<br>
+                                    $ bash -c "exit 3"; echo $?<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ ./exit_test.sh; echo "Código: $?"<br>
+                                    $ bash -c "exit 3"; echo $?<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ./exit_test.sh; echo "Código: $?"<br>
+                                    $ bash -c "exit 3"; echo $?<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s17-exit" data-title="tty // exit" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="for" class="card" data-toc>
+            <h2 class="card__title">7. Bucle for</h2>
+            <p><code>for</code> repite un bloque <strong>una vez por cada elemento</strong> de una lista: palabras, rangos, ficheros o la salida de un comando. También existe la forma estilo C con contador.</p>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> for_test.sh</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+
+<span class="sh-kw">for</span> i <span class="sh-kw">in</span> 1 2 3 4; <span class="sh-kw">do</span> <span class="sh-fn">echo</span> <span class="sh-str">"Lista: <span class="sh-var">$i</span>"</span>; <span class="sh-kw">done</span>
+<span class="sh-kw">for</span> i <span class="sh-kw">in</span> {1..5}; <span class="sh-kw">do</span> <span class="sh-fn">echo</span> <span class="sh-str">"Rango: <span class="sh-var">$i</span>"</span>; <span class="sh-kw">done</span>
+<span class="sh-kw">for</span> i <span class="sh-kw">in</span> {a..e}; <span class="sh-kw">do</span> <span class="sh-fn">echo</span> <span class="sh-str">"Letra: <span class="sh-var">$i</span>"</span>; <span class="sh-kw">done</span>
+
+<span class="sh-kw">for</span> f <span class="sh-kw">in</span> /var/log/*.log; <span class="sh-kw">do</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"Esta iteración actúa sobre el fichero: <span class="sh-var">$f</span>"</span>
+<span class="sh-kw">done</span>
+
+<span class="sh-kw">for</span> f <span class="sh-kw">in</span> <span class="sh-var">$(</span>find /usr/bin -name <span class="sh-str">'*zip'</span>); <span class="sh-kw">do</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"Comando de compresión: <span class="sh-var">$f</span>"</span>
+<span class="sh-kw">done</span>
+
+<span class="sh-com"># Estilo C: inicio; condición; incremento</span>
+<span class="sh-kw">for</span> (( i=0; i &lt;= 6; i=i+2 )); <span class="sh-kw">do</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"Esta es la iteración: <span class="sh-var">$i</span>"</span>
+<span class="sh-kw">done</span></code></pre>
+            </figure>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">for variable in lista; do …; done</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>La variable toma cada valor en orden. Con <code>{1..20}</code> se generan rangos y con un comodín (<code>*.log</code>) los ficheros que coincidan.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>for VAR in LISTA; do ÓRDENES; done</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Procesar muchos ficheros, hosts o valores con el mismo código.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ for i in 1 2 3 4 5; do echo $i; done<br>
+                                    $ for f in *.sh; do echo "Script: $f"; done<br>
+                                    $ for (( i=0; i&lt;=6; i+=2 )); do echo $i; done<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ for i in 1 2 3 4 5; do echo $i; done<br>
+                                    $ for f in *.sh; do echo "Script: $f"; done<br>
+                                    $ for (( i=0; i&lt;=6; i+=2 )); do echo $i; done<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ for i in 1 2 3 4 5; do echo $i; done<br>
+                                    $ for f in *.sh; do echo "Script: $f"; done<br>
+                                    $ for (( i=0; i&lt;=6; i+=2 )); do echo $i; done<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s17-for" data-title="tty // for" data-cwd="~"></div>
+            </article>
+        </section>
+
+        <section id="proyecto-for" class="card" data-toc>
+            <h2 class="card__title">8. Complementando el proyecto</h2>
+            <p>Para analizar la salida de nmap la dividimos en un fichero por equipo con <strong>csplit</strong> (corta por cada línea vacía y crea <code>xx00</code>, <code>xx01</code>…). Después un <code>for</code> recorre esos ficheros y con <code>grep -E -o</code> extrae la IP y los puertos abiertos para construir filas de una tabla HTML.</p>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">csplit — Dividir un fichero por un patrón</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>csplit fichero '/^$/' '{*}'</code> corta en cada línea vacía tantas veces como sea posible. Viene en <code>coreutils</code>, instalado en las tres distribuciones.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>csplit fichero '/^$/' '{*}'</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Separar el informe de nmap en un bloque por host.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ csplit salida_nmap.raw '/^$/' '{*}' &gt; /dev/null<br>
+                                    $ ls xx*<br>
+                                    $ cat xx01<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ csplit salida_nmap.raw '/^$/' '{*}' &gt; /dev/null<br>
+                                    $ ls xx*<br>
+                                    $ cat xx01<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ csplit salida_nmap.raw '/^$/' '{*}' &gt; /dev/null<br>
+                                    $ ls xx*<br>
+                                    $ cat xx01<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s17-csplit" data-title="tty // csplit" data-cwd="~/shell_scripts"></div>
+            </article>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> result_parser</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code>result_parser () {
+    <span class="sh-kw">for</span> i <span class="sh-kw">in</span> xx*; <span class="sh-kw">do</span>
+        host_ip=<span class="sh-var">$(</span>grep -E <span class="sh-str">'Nmap scan report'</span> <span class="sh-str">"<span class="sh-var">$i</span>"</span> | grep -E -o <span class="sh-str">'[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}'</span>)
+        <span class="sh-kw">if</span> [ -n <span class="sh-str">"<span class="sh-var">$host_ip</span>"</span> ]; <span class="sh-kw">then</span>
+            <span class="sh-fn">echo</span> <span class="sh-str">"&lt;tr&gt;"</span>
+            <span class="sh-fn">echo</span> <span class="sh-str">"&lt;td&gt;<span class="sh-var">$host_ip</span>&lt;/td&gt;"</span>
+            <span class="sh-com"># Puertos abiertos</span>
+            puertos=<span class="sh-var">$(</span>grep -E -h <span class="sh-str">'^[0-9]{1,5}/(tcp|udp) open'</span> <span class="sh-str">"<span class="sh-var">$i</span>"</span> | grep -E -o <span class="sh-str">'^[0-9]{1,5}/(tcp|udp)'</span>)
+            <span class="sh-kw">if</span> [ -n <span class="sh-str">"<span class="sh-var">$puertos</span>"</span> ]; <span class="sh-kw">then</span>
+                <span class="sh-fn">echo</span> <span class="sh-str">"&lt;td&gt;<span class="sh-var">$puertos</span>&lt;/td&gt;"</span>
+            <span class="sh-kw">else</span>
+                <span class="sh-fn">echo</span> <span class="sh-str">"&lt;td&gt;No hay puertos abiertos&lt;/td&gt;"</span>
+            <span class="sh-kw">fi</span>
+            <span class="sh-fn">echo</span> <span class="sh-str">"&lt;/tr&gt;"</span>
+        <span class="sh-kw">fi</span>
+    <span class="sh-kw">done</span>
+}</code></pre>
+            </figure>
+            <p class="codefile__note">La función se llama dentro del here document con <code>$(result_parser)</code>, así las filas se insertan en la tabla del HTML.</p>
+            <div class="callout" data-tone="violet"><strong>Ejercicio:</strong> Mejora el script tú mismo (ejercicio de la sección): añade una tercera columna con los <strong>servicios</strong> detectados. La solución está en el tema «Código del proyecto final».</div>
+        </section>
+
+        <section id="while" class="card" data-toc>
+            <h2 class="card__title">9. Bucle while</h2>
+            <p><code>while</code> repite el bloque <strong>mientras</strong> la condición sea verdadera. Si la condición nunca cambia, el bucle es infinito: con <code>while true</code> se usa <code>break</code> para salir.</p>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> while_test.sh</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+
+var=4
+<span class="sh-kw">while</span> [ <span class="sh-var">$var</span> -lt 10 ]; <span class="sh-kw">do</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"El valor de la variable es: <span class="sh-var">$var</span>"</span>
+    var=<span class="sh-var">$((</span>var + 1))
+<span class="sh-kw">done</span>
+
+<span class="sh-com"># Menú: se repite hasta elegir "salir"</span>
+<span class="sh-kw">while</span> <span class="sh-fn">true</span>; <span class="sh-kw">do</span>
+    <span class="sh-fn">cat</span> &lt;&lt;EOF
+Por favor, seleccione una opción:
+    1. opción a
+    2. opción b
+    3. opción c
+    4. salir
+EOF
+    <span class="sh-fn">read</span> -p <span class="sh-str">"Introduce la opción [1-4]: "</span>
+    <span class="sh-kw">if</span> [ <span class="sh-str">"<span class="sh-var">$REPLY</span>"</span> = <span class="sh-str">"4"</span> ]; <span class="sh-kw">then</span>
+        <span class="sh-kw">break</span>
+    <span class="sh-kw">else</span>
+        <span class="sh-fn">echo</span> <span class="sh-str">"Has elegido la opción <span class="sh-var">$REPLY</span>"</span>
+    <span class="sh-kw">fi</span>
+<span class="sh-kw">done</span></code></pre>
+            </figure>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">while CONDICIÓN; do …; done</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong><code>$((var + 1))</code> es expansión aritmética. <code>read -p</code> muestra un mensaje y guarda lo escrito en <code>REPLY</code>. Para leer un fichero línea a línea: <code>while read -r linea; do …; done &lt; fichero</code>.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>while COND; do ÓRDENES; done</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Repetir hasta que algo cambie: contadores, menús, lectura de ficheros.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ i=1; while [ $i -le 3 ]; do echo $i; i=$((i+1)); done<br>
+                                    $ while read -r l; do echo "&gt; $l"; done &lt; /etc/hostname<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ i=1; while [ $i -le 3 ]; do echo $i; i=$((i+1)); done<br>
+                                    $ while read -r l; do echo "&gt; $l"; done &lt; /etc/hostname<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ i=1; while [ $i -le 3 ]; do echo $i; i=$((i+1)); done<br>
+                                    $ while read -r l; do echo "&gt; $l"; done &lt; /etc/hostname<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s17-while" data-title="tty // while" data-cwd="~"></div>
+            </article>
+            <div class="callout" data-tone="red"><strong>Error típico:</strong> El script original tenía <code>[ $REPLY = 4]</code>: falta el espacio antes de <code>]</code> y produce *missing <code>]'*. Escribe siempre </code>[ "$REPLY" = "4" ]`.</div>
+        </section>
+
+        <section id="break-continue" class="card" data-toc>
+            <h2 class="card__title">10. Break y Continue</h2>
+            <p><code>break</code> <strong>sale</strong> del bucle por completo. <code>continue</code> <strong>salta</strong> el resto de la iteración actual y pasa a la siguiente.</p>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> break_continue.sh</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+<span class="sh-kw">for</span> i <span class="sh-kw">in</span> {1..10}; <span class="sh-kw">do</span>
+    <span class="sh-kw">if</span> [ <span class="sh-var">$i</span> -eq 3 ]; <span class="sh-kw">then</span>
+        <span class="sh-kw">continue</span>        <span class="sh-com"># se salta el 3</span>
+    <span class="sh-kw">fi</span>
+    <span class="sh-kw">if</span> [ <span class="sh-var">$i</span> -eq 6 ]; <span class="sh-kw">then</span>
+        <span class="sh-kw">break</span>           <span class="sh-com"># termina al llegar al 6</span>
+    <span class="sh-kw">fi</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"Número: <span class="sh-var">$i</span>"</span>
+<span class="sh-kw">done</span></code></pre>
+            </figure>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">break / continue</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Funcionan en <code>for</code>, <code>while</code> y <code>until</code>. <code>break 2</code> sale de dos bucles anidados.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>break [N] | continue [N]</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Controlar bucles sin complicar la condición.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ./break_continue.sh<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ ./break_continue.sh<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ./break_continue.sh<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s17-break" data-title="tty // break" data-cwd="~/shell_scripts"></div>
+            </article>
+        </section>
+
+        <section id="proyecto-while" class="card" data-toc>
+            <h2 class="card__title">11. Complementando el proyecto II</h2>
+            <p>Si <code>salida_nmap.raw</code> es reciente, el script <strong>pregunta</strong> si se quiere sobrescribir. Un <code>while true</code> repite la pregunta hasta recibir una respuesta válida (<code>y</code> o <code>n</code>) y <code>break</code> sale del bucle.</p>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> nmap-parser.sh (fragmento)</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-kw">if</span> [ -n <span class="sh-str">"<span class="sh-var">$(</span>find salida_nmap.raw -mmin -30 2&gt; /dev/null)"</span> ]; <span class="sh-kw">then</span>
+    <span class="sh-kw">while</span> <span class="sh-fn">true</span>; <span class="sh-kw">do</span>
+        <span class="sh-fn">read</span> -p <span class="sh-str">"Existe salida_nmap.raw reciente. ¿Sobrescribir? [y/n]: "</span>
+        <span class="sh-kw">if</span> [ <span class="sh-str">"<span class="sh-var">$REPLY</span>"</span> = <span class="sh-str">"y"</span> ]; <span class="sh-kw">then</span>
+            nmap_report <span class="sh-str">"192.168.1.0/24"</span> <span class="sh-str">"salida_nmap.raw"</span>
+            <span class="sh-kw">break</span>
+        <span class="sh-kw">elif</span> [ <span class="sh-str">"<span class="sh-var">$REPLY</span>"</span> = <span class="sh-str">"n"</span> ]; <span class="sh-kw">then</span>
+            <span class="sh-fn">echo</span> <span class="sh-str">"[INFO] Utilizando el fichero salida_nmap.raw existente."</span>
+            <span class="sh-kw">break</span>
+        <span class="sh-kw">fi</span>
+    <span class="sh-kw">done</span>
+<span class="sh-kw">else</span>
+    nmap_report <span class="sh-str">"192.168.1.0/24"</span> <span class="sh-str">"salida_nmap.raw"</span>
+<span class="sh-kw">fi</span></code></pre>
+            </figure>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">Ejecutar el proyecto</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Antes de un nuevo análisis borra los ficheros <code>xx*</code> anteriores para no mezclar resultados.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>./nmap-parser.sh</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Probar el flujo completo: escanear, dividir y generar el HTML.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ rm -f xx*<br>
+                                    $ ./nmap-parser.sh<br>
+                                    $ xdg-open resultados_nmap.html<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ rm -f xx*<br>
+                                    $ ./nmap-parser.sh<br>
+                                    $ xdg-open resultados_nmap.html<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ rm -f xx*<br>
+                                    $ ./nmap-parser.sh<br>
+                                    $ xdg-open resultados_nmap.html<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s17-run-parser" data-title="tty // run-parser" data-cwd="~/shell_scripts"></div>
+            </article>
+        </section>
+
+        <section id="until" class="card" data-toc>
+            <h2 class="card__title">12. Bucle until</h2>
+            <p><code>until</code> es el contrario de <code>while</code>: repite el bloque <strong>hasta que</strong> la condición sea verdadera (mientras sea falsa).</p>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> until_test.sh</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+var=4
+<span class="sh-kw">until</span> [ <span class="sh-var">$var</span> -lt 1 ]; <span class="sh-kw">do</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"El valor de la variable es: <span class="sh-var">$var</span>"</span>
+    var=<span class="sh-var">$((</span>var - 1))
+<span class="sh-kw">done</span></code></pre>
+            </figure>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">until CONDICIÓN; do …; done</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Muy útil para esperar a que algo ocurra, por ejemplo hasta que un equipo responda a ping.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>until COND; do ÓRDENES; done</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Repetir hasta conseguir un resultado.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ./until_test.sh<br>
+                                    $ until ping -c1 -W1 192.168.1.1 &gt; /dev/null; do sleep 2; done; echo "responde"<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ ./until_test.sh<br>
+                                    $ until ping -c1 -W1 192.168.1.1 &gt; /dev/null; do sleep 2; done; echo "responde"<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ./until_test.sh<br>
+                                    $ until ping -c1 -W1 192.168.1.1 &gt; /dev/null; do sleep 2; done; echo "responde"<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s17-until" data-title="tty // until" data-cwd="~/shell_scripts"></div>
+            </article>
+        </section>
+
+        <section id="case" class="card" data-toc>
+            <h2 class="card__title">13. Sentencia case</h2>
+            <p><code>case</code> compara un valor con varios <strong>patrones</strong> y ejecuta el bloque del primero que coincida. Es más claro que muchos <code>elif</code>. Cada bloque termina con <code>;;</code> y <code>*)</code> captura cualquier otro valor.</p>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> case_test.sh</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+<span class="sh-fn">read</span> -p <span class="sh-str">"¿Continuar? [y/n]: "</span>
+<span class="sh-kw">case</span> <span class="sh-str">"<span class="sh-var">$REPLY</span>"</span> <span class="sh-kw">in</span>
+    y|Y|si)   <span class="sh-fn">echo</span> <span class="sh-str">"Continuamos"</span> ;;
+    n|N|no)   <span class="sh-fn">echo</span> <span class="sh-str">"Cancelado"</span> ;;
+    [0-9]*)   <span class="sh-fn">echo</span> <span class="sh-str">"Has escrito un número"</span> ;;
+    *)        <span class="sh-fn">echo</span> <span class="sh-str">"Opción no válida"</span> ;;
+<span class="sh-kw">esac</span></code></pre>
+            </figure>
+            <article class="cmd">
+                <header class="cmd__head">
+                    <span class="badge badge--blue">COMANDO</span>
+                    <h3 class="cmd__name">case VALOR in patrón) …;; esac</h3>
+                </header>
+                <p class="meta"><strong class="meta__label">Descripción:</strong>Los patrones usan comodines (<code>*</code>, <code>?</code>, <code>[ ]</code>) y <code>|</code> para varias opciones.</p>
+                <p class="meta"><strong class="meta__label">Uso:</strong><code>case "$VAR" in p1) …;; *) …;; esac</code></p>
+                <p class="meta"><strong class="meta__label">Para qué sirve:</strong>Menús y opciones de un script.</p>
+                <h4 class="eyebrow">Ejemplos por distribución</h4>
+                <div class="table-wrap">
+                    <table class="table table--distro">
+                        <thead class="u-upper"><tr><th><i class="fab fa-ubuntu t-orange"></i> Debian / Ubuntu</th><th><span class="icon-arch t-blue" role="img" aria-label="Arch Linux"></span> Arch Linux</th><th><i class="fab fa-fedora t-blue"></i> Fedora</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    $ ./case_test.sh<br>
+                                    <span class="t-green">Idéntico en las tres distribuciones.</span>
+                                </td>
+                                <td>
+                                    $ ./case_test.sh<br>
+                                    <span class="t-green">Igual en Arch Linux.</span>
+                                </td>
+                                <td>
+                                    $ ./case_test.sh<br>
+                                    <span class="t-green">Igual en Fedora.</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="term" data-sim="s17-case" data-title="tty // case" data-cwd="~/shell_scripts"></div>
+            </article>
+        </section>
+
+        <section id="proyecto-final" class="card" data-toc>
+            <h2 class="card__title">14. Código del proyecto final</h2>
+            <p>Versión completa de la sección: usa funciones, here documents, <code>if</code>, <code>for</code>, <code>while</code>, <code>case</code> y <code>csplit</code> para generar un informe HTML con IP, puertos y servicios de cada equipo.</p>
+            <figure class="codefile">
+                <figcaption class="codefile__bar"><span class="codefile__name"><i class="fas fa-file-code" aria-hidden="true"></i> nmap-parser.sh</span><span class="codefile__lang">bash</span></figcaption>
+                <pre class="codefile__body"><code><span class="sh-com">#!/bin/bash</span>
+<span class="sh-com"># Este programa parsea los resultados de nmap y construye un documento HTML</span>
+
+TITULO=<span class="sh-str">"Resultados nmap"</span>
+FECHA_ACTUAL=<span class="sh-str">"<span class="sh-var">$(</span>date)"</span>
+TIMESTAMP=<span class="sh-str">"Informe generado el <span class="sh-var">$FECHA_ACTUAL</span> por el usuario <span class="sh-var">$USER</span>"</span>
+
+nmap_report () {
+    <span class="sh-fn">echo</span> <span class="sh-str">"[INFO] Ejecutando nmap en la red <span class="sh-var">$1</span>, por favor espere unos segundos..."</span>
+    sudo nmap -sV <span class="sh-str">"<span class="sh-var">$1</span>"</span> &gt; <span class="sh-str">"<span class="sh-var">$2</span>"</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"[OK] Fichero <span class="sh-var">$2</span> generado correctamente"</span>
+    <span class="sh-com"># Dividimos el fichero por líneas vacías: xx00, xx01, ...</span>
+    <span class="sh-fn">echo</span> <span class="sh-str">"[INFO] Dividiendo el fichero <span class="sh-var">$2</span>..."</span>
+    csplit <span class="sh-str">"<span class="sh-var">$2</span>"</span> <span class="sh-str">'/^$/'</span> <span class="sh-str">'{*}'</span> &gt; /dev/null
+    <span class="sh-fn">echo</span> <span class="sh-str">"[OK] Fichero <span class="sh-var">$2</span> dividido en: <span class="sh-var">$(</span>echo xx*)"</span>
+    <span class="sh-kw">return</span> 0
+}
+
+result_parser () {
+    <span class="sh-kw">for</span> i <span class="sh-kw">in</span> xx*; <span class="sh-kw">do</span>
+        host_ip=<span class="sh-var">$(</span>grep -E <span class="sh-str">'Nmap scan report'</span> <span class="sh-str">"<span class="sh-var">$i</span>"</span> | grep -E -o <span class="sh-str">'[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}'</span>)
+        <span class="sh-kw">if</span> [ -n <span class="sh-str">"<span class="sh-var">$host_ip</span>"</span> ]; <span class="sh-kw">then</span>
+            <span class="sh-fn">echo</span> <span class="sh-str">"&lt;tr&gt;"</span>
+            <span class="sh-fn">echo</span> <span class="sh-str">"&lt;td&gt;<span class="sh-var">$host_ip</span>&lt;/td&gt;"</span>
+            puertos=<span class="sh-var">$(</span>grep -E -h <span class="sh-str">'^[0-9]{1,5}/(tcp|udp) open'</span> <span class="sh-str">"<span class="sh-var">$i</span>"</span> | grep -E -o <span class="sh-str">'^[0-9]{1,5}/(tcp|udp)'</span>)
+            <span class="sh-kw">if</span> [ -n <span class="sh-str">"<span class="sh-var">$puertos</span>"</span> ]; <span class="sh-kw">then</span>
+                <span class="sh-fn">echo</span> <span class="sh-str">"&lt;td&gt;<span class="sh-var">$puertos</span>&lt;/td&gt;"</span>
+            <span class="sh-kw">else</span>
+                <span class="sh-fn">echo</span> <span class="sh-str">"&lt;td&gt;No hay puertos abiertos&lt;/td&gt;"</span>
+            <span class="sh-kw">fi</span>
+            servicios=<span class="sh-var">$(</span>grep -E -h <span class="sh-str">'^[0-9]{1,5}/(tcp|udp) open'</span> <span class="sh-str">"<span class="sh-var">$i</span>"</span> | grep -E -o <span class="sh-str">'  .*  '</span>)
+            <span class="sh-kw">if</span> [ -n <span class="sh-str">"<span class="sh-var">$servicios</span>"</span> ]; <span class="sh-kw">then</span>
+                <span class="sh-fn">echo</span> <span class="sh-str">"&lt;td&gt;<span class="sh-var">$servicios</span>&lt;/td&gt;"</span>
+            <span class="sh-kw">else</span>
+                <span class="sh-fn">echo</span> <span class="sh-str">"&lt;td&gt;No hay servicios expuestos&lt;/td&gt;"</span>
+            <span class="sh-kw">fi</span>
+            <span class="sh-fn">echo</span> <span class="sh-str">"&lt;/tr&gt;"</span>
+        <span class="sh-kw">fi</span>
+    <span class="sh-kw">done</span>
+    <span class="sh-kw">return</span> 0
+}
+
+generar_html () {
+<span class="sh-fn">cat</span> &lt;&lt;EOF
+&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;<span class="sh-var">$TITULO</span>&lt;/title&gt;
+    &lt;style&gt;
+        table { font-family: arial, sans-serif; border-collapse: collapse; width: 100%; }
+        td, th { border: 1px solid <span class="sh-com">#dddddd; text-align: left; padding: 8px; }</span>
+        tr:nth-child(even) { background-color: <span class="sh-com">#dddddd; }</span>
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;<span class="sh-var">$TITULO</span>&lt;/h1&gt;
+    &lt;p&gt;<span class="sh-var">$TIMESTAMP</span>&lt;/p&gt;
+    &lt;table&gt;
+        &lt;tr&gt;&lt;th&gt;Host IP&lt;/th&gt;&lt;th&gt;Puertos abiertos&lt;/th&gt;&lt;th&gt;Servicio&lt;/th&gt;&lt;/tr&gt;
+        <span class="sh-var">$(</span>result_parser)
+    &lt;/table&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+EOF
+}
+
+<span class="sh-kw">if</span> [ -n <span class="sh-str">"<span class="sh-var">$(</span>find salida_nmap.raw -mmin -30 2&gt; /dev/null)"</span> ]; <span class="sh-kw">then</span>
+    <span class="sh-kw">while</span> <span class="sh-fn">true</span>; <span class="sh-kw">do</span>
+        <span class="sh-fn">read</span> -p <span class="sh-str">"Existe salida_nmap.raw con antigüedad menor a 30 minutos. ¿Sobrescribir? [y/n]: "</span>
+        <span class="sh-kw">case</span> <span class="sh-str">"<span class="sh-var">$REPLY</span>"</span> <span class="sh-kw">in</span>
+            y)  nmap_report <span class="sh-str">"192.168.1.0/24"</span> <span class="sh-str">"salida_nmap.raw"</span>
+                <span class="sh-kw">break</span>
+                ;;
+            n)  <span class="sh-fn">echo</span> <span class="sh-str">"[INFO] Utilizando el fichero salida_nmap.raw existente"</span>
+                <span class="sh-kw">break</span>
+                ;;
+        <span class="sh-kw">esac</span>
+    <span class="sh-kw">done</span>
+<span class="sh-kw">else</span>
+    nmap_report <span class="sh-str">"192.168.1.0/24"</span> <span class="sh-str">"salida_nmap.raw"</span>
+<span class="sh-kw">fi</span>
+
+<span class="sh-fn">echo</span> <span class="sh-str">"[INFO] Generando reporte html..."</span>
+generar_html &gt; resultados_nmap.html
+<span class="sh-fn">echo</span> <span class="sh-str">"[OK] Reporte resultados_nmap.html generado correctamente"</span></code></pre>
+            </figure>
+            <div class="callout" data-tone="blue"><strong>Para probarlo:</strong> Cambia <code>192.168.1.0/24</code> por tu red (la ves con <code>ip -br a</code>). En la sección 18 lo convertiremos para recibir la red y los ficheros como <strong>argumentos</strong>.</div>
+        </section>
+
+        <section id="cheatsheet" class="card" data-toc>
+            <h2 class="card__title">15. Resumen Rápido — Cheatsheet Sección 17</h2>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead class="u-upper"><tr><th>Comando</th><th>Función</th><th>Categoría</th></tr></thead>
+                    <tbody>
+                    <tr><td class="u-bold t-blue">if …; then …; elif …; else …; fi</td><td>Condicional</td><td class="t-muted u-xs">Condiciones</td></tr>
+                    <tr><td class="u-bold t-blue">[ EXPR ] · test EXPR</td><td>Evaluar expresiones</td><td class="t-muted u-xs">Condiciones</td></tr>
+                    <tr><td class="u-bold t-green">-eq -ne -lt -le -gt -ge</td><td>Comparar números</td><td class="t-muted u-xs">test</td></tr>
+                    <tr><td class="u-bold t-green">= != -z -n</td><td>Comparar cadenas</td><td class="t-muted u-xs">test</td></tr>
+                    <tr><td class="u-bold t-green">-e -f -d -r -w -x -s</td><td>Comprobar ficheros</td><td class="t-muted u-xs">test</td></tr>
+                    <tr><td class="u-bold t-cyan">[[ … ]] · =~ · ==</td><td>Test extendido y regex</td><td class="t-muted u-xs">Condiciones</td></tr>
+                    <tr><td class="u-bold t-violet">&amp;&amp; || !  (-a -o !)</td><td>AND, OR, NOT</td><td class="t-muted u-xs">Lógica</td></tr>
+                    <tr><td class="u-bold t-red">exit N · return N</td><td>Salir del script / función</td><td class="t-muted u-xs">Control</td></tr>
+                    <tr><td class="u-bold t-amber">for x in lista; do …; done</td><td>Recorrer una lista</td><td class="t-muted u-xs">Bucles</td></tr>
+                    <tr><td class="u-bold t-amber">while COND; do …; done</td><td>Repetir mientras</td><td class="t-muted u-xs">Bucles</td></tr>
+                    <tr><td class="u-bold t-amber">until COND; do …; done</td><td>Repetir hasta</td><td class="t-muted u-xs">Bucles</td></tr>
+                    <tr><td class="u-bold t-amber">break · continue</td><td>Salir / saltar iteración</td><td class="t-muted u-xs">Bucles</td></tr>
+                    <tr><td class="u-bold t-orange">case $v in p) …;; esac</td><td>Selección por patrones</td><td class="t-muted u-xs">Condiciones</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <noscript><p style="padding:1rem;text-align:center">Esta guía necesita JavaScript para mostrar la navegación y las terminales interactivas.</p></noscript>
+
+    <script defer src="../assets/js/core/namespace.js"></script>
+    <script defer src="../assets/js/core/storage.js"></script>
+    <script defer src="../assets/js/services/theme.js"></script>
+    <script defer src="../assets/js/services/sound.js"></script>
+    <script defer src="../assets/js/config/site.js"></script>
+    <script defer src="../assets/js/data/simulations/seccion17.js"></script>
+    <script defer src="../assets/js/components/terminal.js"></script>
+    <script defer src="../assets/js/components/exercises.js"></script>
+    <script defer src="../assets/js/data/search-index.js"></script>
+    <script defer src="../assets/js/components/search.js"></script>
+    <script defer src="../assets/js/components/app-shell.js"></script>
+    <script defer src="../assets/js/components/topic-view.js"></script>
+    <script defer src="../assets/js/app.js"></script>
+</body>
+</html>
